@@ -1,0 +1,25 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "types": [
+      "node"
+    ],
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@pulsight-xyz/sdk/stream": [
+        "./src/stream/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/stream/**/*",
+    "src/errors.ts",
+    "test/**/*",
+    "e2e/**/*",
+    "examples/**/*",
+    "vitest.config.ts"
+  ]
+}
