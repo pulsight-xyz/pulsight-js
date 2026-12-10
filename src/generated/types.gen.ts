@@ -1418,6 +1418,13 @@ export type PulsightInternalCoreDomainAggregatorMintRow = {
      */
     short_windows_through?: string;
     /**
+     * SniperPct is the share of circulating supply the mint's snipers hold, in
+     * percent (0..100), off the same holder-stats plane as Top10Pct — the
+     * figure the risk card's sniper cohort reads. nil until the plane has
+     * measured the mint's sniper cohort.
+     */
+    sniper_pct?: number;
+    /**
      * Windowed stats bundle keyed by window, the same MintStatsByWindow
      * struct GET /api/mints/:pubkey/stats returns. /api/mints (ListActive)
      * fills the requested window and the short 1m/5m/1h windows; the other
