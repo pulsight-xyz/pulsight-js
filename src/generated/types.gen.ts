@@ -132,6 +132,23 @@ export type InternalAdaptersPrimaryHttpHandlerBacktestSettingsResponse = {
     };
 };
 
+export type InternalAdaptersPrimaryHttpHandlerBacktestSubmitErrorResponse = {
+    /**
+     * Code is CREDIT_EXHAUSTED on a 402 and BACKTEST_LIMIT on a 429.
+     */
+    code?: string;
+    /**
+     * Cost is the credits the submission holds, on a 402: the run's price over
+     * its scope's token slots.
+     */
+    cost?: number;
+    error?: string;
+    /**
+     * Limit is the plan's number of runs pending or running at once, on a 429.
+     */
+    limit?: number;
+};
+
 export type InternalAdaptersPrimaryHttpHandlerBestRunRef = {
     backtest_id?: string;
     pnl_sol?: number;
@@ -1518,6 +1535,89 @@ export type PulsightInternalCoreDomainAggregatorMintRow = {
     verified?: boolean;
 };
 
+export type PulsightInternalCoreDomainAggregatorMintSelectionStats = {
+    bought_sol?: number;
+    bought_usd?: number;
+    buyers?: number;
+    buys?: number;
+    first_ts?: string;
+    last_ts?: string;
+    realized_sol?: number;
+    realized_usd?: number;
+    sellers?: number;
+    sells?: number;
+    sold_sol?: number;
+    sold_usd?: number;
+    tokens_net?: string;
+    traders?: number;
+};
+
+export type PulsightInternalCoreDomainAggregatorMintSelectionTrader = {
+    /**
+     * ArbTxCount is the position's arbitrage-flagged trade rows, as on
+     * TraderTokenPosition.ArbTxCount: shown alongside buy/sell, never
+     * subtracted.
+     */
+    arb_tx_count?: number;
+    buy_tx_count?: number;
+    cost_basis_lamports?: string;
+    /**
+     * The Usd twins are the position's figures on its trades' USD stamps
+     * (micro-USD); HoldingPnlUsd is the same realizable exit marked in USD.
+     */
+    cost_basis_usd?: string;
+    /**
+     * DirectionalBuyTxCount / DirectionalSellTxCount carry the same position
+     * counters as buy_tx_count / sell_tx_count.
+     */
+    directional_buy_tx_count?: number;
+    directional_sell_tx_count?: number;
+    first_buy_ts?: string;
+    holding_pnl_lamports?: number;
+    holding_pnl_usd?: number;
+    /**
+     * InitialPctOfSupply is a bundler's net launch acquisition as % of total
+     * supply, set only on the bundlers path.
+     */
+    initial_pct_of_supply?: number;
+    is_bundler?: boolean;
+    is_insider?: boolean;
+    is_sniper?: boolean;
+    /**
+     * Label/LabelType identify a known wallet (CEX/fee/...) from the
+     * known-addresses registry; empty when unknown.
+     */
+    label?: string;
+    label_type?: string;
+    last_active_ts?: string;
+    /**
+     * PctOfSupply is the holder's % of circulating supply, set on the
+     * top-holders and cohort paths (from the on-chain `holder_accounts`).
+     * nil on the top-traders path. IsSniper/IsBundler/IsInsider flag cohort
+     * membership on every per-mint trader list.
+     */
+    pct_of_supply?: number;
+    realized_profit?: number;
+    realized_profit_usd?: number;
+    selection?: PulsightInternalCoreDomainAggregatorSelectionActivity;
+    sell_tx_count?: number;
+    token_balance?: string;
+    token_pnl?: number;
+    token_pnl_usd?: number;
+    total_fees?: number;
+    total_fees_usd?: number;
+    total_invested?: number;
+    total_invested_usd?: number;
+    trader?: string;
+};
+
+export type PulsightInternalCoreDomainAggregatorMintSelectionTraders = {
+    has_more?: boolean;
+    ranked_within?: number;
+    stats?: PulsightInternalCoreDomainAggregatorMintSelectionStats;
+    traders?: Array<PulsightInternalCoreDomainAggregatorMintSelectionTrader>;
+};
+
 export type PulsightInternalCoreDomainAggregatorMintStatsByWindow = {
     '12h'?: PulsightInternalCoreDomainAggregatorMintWindowStats;
     '1h'?: PulsightInternalCoreDomainAggregatorMintWindowStats;
@@ -1980,6 +2080,20 @@ export type PulsightInternalCoreDomainAggregatorSafetyEvent = {
     signer?: string;
     slot?: number;
     timestamp?: string;
+};
+
+export type PulsightInternalCoreDomainAggregatorSelectionActivity = {
+    bought_sol?: number;
+    bought_usd?: number;
+    buys?: number;
+    first_ts?: string;
+    last_ts?: string;
+    realized_sol?: number;
+    realized_usd?: number;
+    sells?: number;
+    sold_sol?: number;
+    sold_usd?: number;
+    tokens_net?: string;
 };
 
 export type PulsightInternalCoreDomainAggregatorServiceDominanceRow = {
@@ -3587,6 +3701,12 @@ export type PulsightInternalCorePortsInputFilterUpdateRequest = {
 export type PulsightInternalCorePortsInputPlanLimitsRead = {
     can_use_tag_event_filters?: boolean;
     can_view_full_data?: boolean;
+    /**
+     * MaxConcurrentBacktests caps the account's backtest runs pending or
+     * running at once, 0 meaning unlimited. It carries the per-tier
+     * `tier_plan_limits` override, not the compiled-in default.
+     */
+    max_concurrent_backtests?: number;
     max_filters?: number;
     /**
      * MaxStrategies is the strategy cap, 0 meaning UNLIMITED (see
@@ -3775,16 +3895,26 @@ export type PulsightInternalCoreUsecasesBacktestBacktestDecline = {
 
 export type PulsightInternalCoreUsecasesBacktestBacktestEstimate = {
     /**
-     * Credits is what the run would debit: one api credit per estimated tick.
+     * Credits is what the run is expected to cost in api credits: the
+     * token-days it simulates over the tokens its scope admits, at 10 credits
+     * per token-day (20 below a one-minute timeframe), doubled for a per-pool
+     * run, at least 100, and never more than CreditsHold.
      */
     credits?: number;
+    /**
+     * CreditsHold is what the submission debits before the run starts: the
+     * same price over the scope's token slots. The part above the run's price
+     * is refunded once its token selection resolves.
+     */
+    credits_hold?: number;
     /**
      * EstimatedTicks is the run's tick count: candles in the window times
      * the scope's token slots (times the pools per mint on a per-pool run).
      */
     estimated_ticks?: number;
     /**
-     * MaxTickBudget is the per-run tick ceiling, the most a run may cost.
+     * MaxTickBudget is the per-run tick ceiling, an admission limit on a
+     * run's size that is independent of its price.
      */
     max_tick_budget?: number;
     /**
@@ -3841,6 +3971,13 @@ export type PulsightInternalCoreUsecasesBacktestBacktestPosition = {
 
 export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     created_at?: string;
+    /**
+     * CreditsCharged is what the run costs in api credits: the hold debited at
+     * submit, lowered to the run's price once its token selection resolves,
+     * and 0 once a failed run is refunded. Absent on a run that was not
+     * metered.
+     */
+    credits_charged?: number;
     error?: string;
     /**
      * ExecutionCosts is the execution-cost profile stamped at submit, nil on a
@@ -4497,13 +4634,10 @@ export type PulsightInternalCoreUsecasesBacktestTipSubmission = 'spam' | 'failov
 export type PulsightInternalCoreUsecasesBacktestTokenScope = {
     kind?: PulsightInternalCoreUsecasesBacktestTokenScopeKind;
     /**
-     * MaxMints — on a Strategy scope this is STAMPED BY THE RUNNER at submit
-     * (from the def's Universe node / mirror default) so the tick-budget and
-     * credit math have a mint bound; requests don't set it. Legacy kinds
-     * carried it on the wire. (The other legacy payload fields — trader,
-     * window, include/exclude filters — were dropped 2026-07-28 with the
-     * standalone resolution path; unknown keys on old persisted rows are
-     * ignored on decode, so tolerant reads are unaffected.)
+     * MaxMints is the strategy scope's token slot cap, stamped by the runner
+     * at submit from the def's concurrency cap so the tick budget and the
+     * credit hold have a token bound; requests don't set it. Legacy kinds
+     * carried it on the wire.
      */
     max_mints?: number;
     /**
@@ -5044,11 +5178,19 @@ export type PostBacktestsErrors = {
     /**
      * Bad Request
      */
-    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    400: InternalAdaptersPrimaryHttpHandlerBacktestSubmitErrorResponse;
+    /**
+     * Payment Required
+     */
+    402: InternalAdaptersPrimaryHttpHandlerBacktestSubmitErrorResponse;
     /**
      * Not Found
      */
-    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    404: InternalAdaptersPrimaryHttpHandlerBacktestSubmitErrorResponse;
+    /**
+     * Too Many Requests
+     */
+    429: InternalAdaptersPrimaryHttpHandlerBacktestSubmitErrorResponse;
 };
 
 export type PostBacktestsError = PostBacktestsErrors[keyof PostBacktestsErrors];
@@ -6453,6 +6595,85 @@ export type GetMintsByPubkeySafetyEventsResponses = {
 };
 
 export type GetMintsByPubkeySafetyEventsResponse = GetMintsByPubkeySafetyEventsResponses[keyof GetMintsByPubkeySafetyEventsResponses];
+
+export type GetMintsByPubkeySelectionTradersData = {
+    body?: never;
+    path: {
+        /**
+         * Mint pubkey
+         */
+        pubkey: string;
+    };
+    query: {
+        /**
+         * Comma-separated from-to unix-second spans, end exclusive
+         */
+        ranges: string;
+        /**
+         * Restrict to trades whose primary pool is one of these (repeat or comma-separate)
+         */
+        pool?: Array<string>;
+        /**
+         * all|buyers|sellers|both|buy_only|sell_only (default all)
+         */
+        side?: string;
+        /**
+         * Floor on bought plus sold inside the selection, in whole units of unit
+         */
+        min_volume?: number;
+        /**
+         * volume|bought|sold|net|swaps|realized|pnl|first (default volume)
+         */
+        sort?: string;
+        /**
+         * asc|desc
+         */
+        order?: string;
+        /**
+         * sol|usd (default sol)
+         */
+        unit?: string;
+        /**
+         * Max rows (default 50, max 100)
+         */
+        limit?: number;
+        /**
+         * Page offset (default 0, offset + limit <= 500)
+         */
+        offset?: number;
+    };
+    url: '/api/mints/{pubkey}/selection-traders';
+};
+
+export type GetMintsByPubkeySelectionTradersErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unprocessable Entity
+     */
+    422: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetMintsByPubkeySelectionTradersError = GetMintsByPubkeySelectionTradersErrors[keyof GetMintsByPubkeySelectionTradersErrors];
+
+export type GetMintsByPubkeySelectionTradersResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainAggregatorMintSelectionTraders;
+};
+
+export type GetMintsByPubkeySelectionTradersResponse = GetMintsByPubkeySelectionTradersResponses[keyof GetMintsByPubkeySelectionTradersResponses];
 
 export type GetMintsByPubkeySnipersData = {
     body?: never;
