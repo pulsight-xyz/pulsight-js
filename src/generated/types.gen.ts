@@ -3214,9 +3214,12 @@ export type PulsightInternalCoreDomainTokenviewFilter = {
     id?: string;
     is_default?: boolean;
     name?: string;
+    scope?: 'listing' | 'pulse_new' | 'pulse_final' | 'pulse_migrated';
     updated_at?: string;
     user_id?: string;
 };
+
+export type PulsightInternalCoreDomainTokenviewScope = 'listing' | 'pulse_new' | 'pulse_final' | 'pulse_migrated';
 
 export type PulsightInternalCoreDomainTraderFilter = {
     created_at?: string;
@@ -3780,6 +3783,12 @@ export type PulsightInternalCorePortsInputSubscriptionInfo = {
     label?: string;
     limits?: PulsightInternalCorePortsInputPlanLimitsRead;
     /**
+     * PaidTier is the plan the account's card or crypto subscription is paid
+     * at, kept once it is canceled or lapsed so a resubscribe can offer it
+     * again. Absent when the account never had one.
+     */
+    paid_tier?: PulsightInternalCoreDomainSubscriptionSubscriptionTier;
+    /**
      * PendingAt is when the scheduled change takes effect: the end of the paid
      * period.
      */
@@ -3797,6 +3806,16 @@ export type PulsightInternalCorePortsInputSubscriptionInfo = {
     status?: string;
     tier?: PulsightInternalCoreDomainSubscriptionSubscriptionTier;
     usage?: PulsightInternalCorePortsInputUsageCounts;
+};
+
+export type PulsightInternalCorePortsInputTokenFilterCreateRequest = {
+    filters?: Array<number>;
+    is_default?: boolean;
+    name?: string;
+    /**
+     * Surface the preset belongs to; listing when omitted.
+     */
+    scope?: 'listing' | 'pulse_new' | 'pulse_final' | 'pulse_migrated';
 };
 
 export type PulsightInternalCorePortsInputUsageCounts = {
@@ -5111,8 +5130,6 @@ export type PulsightInternalCoreUsecasesTraderTraderPnlDistributionRow = {
     trader?: string;
     window_label?: string;
 };
-
-export type PulsightInternalCorePortsInputFilterCreateRequest2 = PulsightInternalCorePortsInputFilterCreateRequest;
 
 export type PulsightInternalCorePortsInputFilterUpdateRequest2 = PulsightInternalCorePortsInputFilterUpdateRequest;
 
@@ -7781,11 +7798,20 @@ export type GetTipsServicesSeriesResponse = GetTipsServicesSeriesResponses[keyof
 export type GetTokenFiltersData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Surface the presets belong to: the listing or one pulse column
+         */
+        scope?: 'listing' | 'pulse_new' | 'pulse_final' | 'pulse_migrated';
+    };
     url: '/api/token-filters/';
 };
 
 export type GetTokenFiltersErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
      * Unauthorized
      */
@@ -7811,7 +7837,7 @@ export type PostTokenFiltersData = {
     /**
      * Filter preset details
      */
-    body: PulsightInternalCorePortsInputFilterCreateRequest2;
+    body: PulsightInternalCorePortsInputTokenFilterCreateRequest;
     path?: never;
     query?: never;
     url: '/api/token-filters/';
@@ -8009,7 +8035,7 @@ export type PostTraderFiltersData = {
     /**
      * Filter preset details
      */
-    body: PulsightInternalCorePortsInputFilterCreateRequest2;
+    body: PulsightInternalCorePortsInputFilterCreateRequest;
     path?: never;
     query?: never;
     url: '/api/trader-filters/';

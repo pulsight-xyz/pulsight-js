@@ -666,7 +666,7 @@ export const getTipsServicesSeries = <ThrowOnError extends boolean = false>(opti
 /**
  * List Token Filters
  *
- * Returns all saved Tokens-board filter presets belonging to the authenticated user.
+ * Returns the saved Tokens-board filter presets of one surface belonging to the authenticated user.
  */
 export const getTokenFilters = <ThrowOnError extends boolean = false>(options?: Options<GetTokenFiltersData, ThrowOnError>) => (options?.client ?? client).get<GetTokenFiltersResponses, GetTokenFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -677,7 +677,7 @@ export const getTokenFilters = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Create Token Filter
  *
- * Creates a new Tokens-board filter preset for the authenticated user.
+ * Creates a new Tokens-board filter preset for the authenticated user, on one surface: the listing or one pulse column. The plan's saved-filter cap and the single default are per surface.
  */
 export const postTokenFilters = <ThrowOnError extends boolean = false>(options: Options<PostTokenFiltersData, ThrowOnError>) => (options.client ?? client).post<PostTokenFiltersResponses, PostTokenFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
