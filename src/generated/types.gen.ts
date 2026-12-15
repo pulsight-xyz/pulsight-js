@@ -1159,6 +1159,12 @@ export type PulsightInternalCoreDomainAggregatorMintHoneypot = {
     transfer_fee_bps?: number;
 };
 
+export type PulsightInternalCoreDomainAggregatorMintIdentityCounts = {
+    fomo?: number;
+    kol?: number;
+    pumpfun?: number;
+};
+
 export type PulsightInternalCoreDomainAggregatorMintInsiders = {
     pct_of_supply?: number;
     wallets?: number;
@@ -6251,6 +6257,99 @@ export type GetMintsByPubkeyBundlersResponses = {
 };
 
 export type GetMintsByPubkeyBundlersResponse = GetMintsByPubkeyBundlersResponses[keyof GetMintsByPubkeyBundlersResponses];
+
+export type GetMintsByPubkeyIdentitiesData = {
+    body?: never;
+    path: {
+        /**
+         * Mint pubkey
+         */
+        pubkey: string;
+    };
+    query?: never;
+    url: '/api/mints/{pubkey}/identities';
+};
+
+export type GetMintsByPubkeyIdentitiesErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetMintsByPubkeyIdentitiesError = GetMintsByPubkeyIdentitiesErrors[keyof GetMintsByPubkeyIdentitiesErrors];
+
+export type GetMintsByPubkeyIdentitiesResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainAggregatorMintIdentityCounts;
+};
+
+export type GetMintsByPubkeyIdentitiesResponse = GetMintsByPubkeyIdentitiesResponses[keyof GetMintsByPubkeyIdentitiesResponses];
+
+export type GetMintsByPubkeyIdentitiesByCategoryData = {
+    body?: never;
+    path: {
+        /**
+         * Mint pubkey
+         */
+        pubkey: string;
+        /**
+         * Identity category
+         */
+        category: 'pumpfun' | 'fomo' | 'kol';
+    };
+    query?: {
+        /**
+         * Sort key (balance|holding_pnl|pnl|volume|swaps|recent, default pnl)
+         */
+        sort?: string;
+        /**
+         * Max rows (default 50, max 500)
+         */
+        limit?: number;
+        /**
+         * Page offset (default 0)
+         */
+        offset?: number;
+    };
+    url: '/api/mints/{pubkey}/identities/{category}';
+};
+
+export type GetMintsByPubkeyIdentitiesByCategoryErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetMintsByPubkeyIdentitiesByCategoryError = GetMintsByPubkeyIdentitiesByCategoryErrors[keyof GetMintsByPubkeyIdentitiesByCategoryErrors];
+
+export type GetMintsByPubkeyIdentitiesByCategoryResponses = {
+    /**
+     * OK
+     */
+    200: Array<PulsightInternalCoreDomainAggregatorMintTraderRow>;
+};
+
+export type GetMintsByPubkeyIdentitiesByCategoryResponse = GetMintsByPubkeyIdentitiesByCategoryResponses[keyof GetMintsByPubkeyIdentitiesByCategoryResponses];
 
 export type GetMintsByPubkeyInsidersData = {
     body?: never;
