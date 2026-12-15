@@ -4220,6 +4220,12 @@ export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
      */
     copies_skipped_unpriced?: number;
     /**
+     * Edge is the per-position expectancy, Sharpe, t-statistic and probabilistic
+     * and deflated Sharpe of the run's closed positions; absent on a run from
+     * before it was measured.
+     */
+    edge?: PulsightInternalCoreUsecasesBacktestEdgeStats;
+    /**
      * EmitBuysDeclined counts the candle closes on which an Emit buy whose
      * rule held was refused by a rule or the run's cash — sizing,
      * max_buys_per_open_position, exposure cap, bracket placement, rate limit,
@@ -4477,6 +4483,49 @@ export type PulsightInternalCoreUsecasesBacktestBacktestTrade = {
 export type PulsightInternalCoreUsecasesBacktestCapitalModel = 'portfolio' | 'unlimited';
 
 export type PulsightInternalCoreUsecasesBacktestDeclineReason = 'cooldown' | 'unpriced' | 'non_sol_quote' | 'pool_not_simulated' | 'zero_size' | 'size_out_of_range' | 'max_buys_per_position' | 'exposure_cap' | 'no_bracket' | 'rate_limited' | 'reverted' | 'unmirrored' | 'curve_complete' | 'insufficient_balance' | 'not_landed';
+
+export type PulsightInternalCoreUsecasesBacktestEdgeStats = {
+    /**
+     * ClosedPositions is the sample size: positions opened and sold back to flat.
+     */
+    closed_positions?: number;
+    /**
+     * DeflatedSharpe is the probability, between 0 and 1, that the true Sharpe beats the best Sharpe expected by luck across Trials runs of the strategy.
+     */
+    deflated_sharpe?: number;
+    /**
+     * ExpectancyPct is the mean per-position return, in percent of the SOL committed.
+     */
+    expectancy_pct?: number;
+    /**
+     * ExpectancySol is the mean net PnL per closed position, in SOL.
+     */
+    expectancy_sol?: number;
+    /**
+     * ProbabilisticSharpe is the probability, between 0 and 1, that the true Sharpe is above zero given the sample's length, skewness and kurtosis.
+     */
+    probabilistic_sharpe?: number;
+    /**
+     * ReturnKurtosis is the returns' kurtosis (fourth standardised moment, 3 for a normal law).
+     */
+    return_kurtosis?: number;
+    /**
+     * ReturnSkewness is the returns' skewness (third standardised moment).
+     */
+    return_skewness?: number;
+    /**
+     * Sharpe is the mean per-position return over its sample standard deviation.
+     */
+    sharpe?: number;
+    /**
+     * TStat is the t-statistic of the mean return against zero: Sharpe × √n.
+     */
+    t_stat?: number;
+    /**
+     * Trials is the number of finished backtests of the strategy the deflation counts, this one included.
+     */
+    trials?: number;
+};
 
 export type PulsightInternalCoreUsecasesBacktestEquityCurve = {
     max_drawdown_at?: string;
