@@ -3342,6 +3342,21 @@ export type PulsightInternalCoreDomainTokenviewFilter = {
 
 export type PulsightInternalCoreDomainTokenviewScope = 'listing' | 'pulse_new' | 'pulse_final' | 'pulse_migrated';
 
+export type PulsightInternalCoreDomainTraderAccountCounts = {
+    /**
+     * Favorited counts the accounts that have the wallet in their favorites.
+     */
+    favorited?: number;
+    /**
+     * Renamed counts the accounts that gave the wallet a name of their own.
+     */
+    renamed?: number;
+    /**
+     * Tracked counts the accounts whose live tracker list holds the wallet, whatever its switches.
+     */
+    tracked?: number;
+};
+
 export type PulsightInternalCoreDomainTraderFilter = {
     created_at?: string;
     filters?: {
@@ -4931,6 +4946,11 @@ export type PulsightInternalCoreUsecasesTraderPnlSeriesResult = {
 };
 
 export type PulsightInternalCoreUsecasesTraderTraderListItem = {
+    /**
+     * AccountCounts is the row's wallet's Tracked · Renamed · Fav counters, set only on a
+     * session-less traders board read, whose caller cannot read the counters' own route.
+     */
+    account_counts?: PulsightInternalCoreDomainTraderAccountCounts;
     arb_tx_ratio_1d?: number;
     arb_tx_ratio_30d?: number;
     arb_tx_ratio_7d?: number;
