@@ -1,7 +1,20 @@
 {
   "name": "@pulsight-xyz/sdk",
-  "version": "0.2.0",
-  "description": "Official JavaScript/TypeScript client for the Pulsight public API (data, backtests, strategies).",
+  "version": "0.2.1",
+  "description": "Official TypeScript and JavaScript client for the Pulsight Solana Data API and Datastream: wallet PnL and leaderboards, tokens, candles, swaps and backtests.",
+  "keywords": [
+    "solana",
+    "solana-api",
+    "solana-sdk",
+    "solana-websocket",
+    "dex",
+    "defi",
+    "pnl",
+    "wallet-tracker",
+    "trading",
+    "backtesting",
+    "pulsight"
+  ],
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -25,7 +38,7 @@
     "type": "git",
     "url": "git+https://github.com/pulsight-xyz/pulsight-js.git"
   },
-  "homepage": "https://pulsight.xyz",
+  "homepage": "https://pulsight.xyz/solana-data-api",
   "engines": {
     "node": ">=22"
   },

@@ -4,6 +4,121 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type ServiceIncident = {
+    /**
+     * ID identifies the incident.
+     */
+    id?: string;
+    /**
+     * Impact is how badly the named services are affected while the incident is open.
+     */
+    impact?: 'degraded' | 'outage';
+    /**
+     * ResolvedAt is when it was resolved; null while open.
+     */
+    resolved_at?: string;
+    /**
+     * Services are the keys of the services affected.
+     */
+    services?: Array<string>;
+    /**
+     * StartedAt is when the incident was opened.
+     */
+    started_at?: string;
+    /**
+     * Status is where the incident stands.
+     */
+    status?: 'investigating' | 'identified' | 'monitoring' | 'resolved';
+    /**
+     * Title names the incident.
+     */
+    title?: string;
+    /**
+     * Updates are the incident's messages, newest first.
+     */
+    updates?: Array<ServiceIncidentUpdate>;
+};
+
+export type ServiceIncidentUpdate = {
+    /**
+     * CreatedAt is when it was posted.
+     */
+    created_at?: string;
+    /**
+     * Message is the update's text.
+     */
+    message?: string;
+    /**
+     * Status is the status the update moved the incident to.
+     */
+    status?: 'investigating' | 'identified' | 'monitoring' | 'resolved';
+};
+
+export type ServiceStatus = {
+    /**
+     * CheckedAt is when the services were last checked.
+     */
+    checked_at?: string;
+    /**
+     * Incidents are the open incidents and those of the history window, newest first.
+     */
+    incidents?: Array<ServiceIncident>;
+    /**
+     * Services are the public services in display order.
+     */
+    services?: Array<ServiceStatusEntry>;
+    /**
+     * State is the worst state among the services.
+     */
+    state?: 'operational' | 'degraded' | 'outage';
+};
+
+export type ServiceStatusDay = {
+    /**
+     * Date is the UTC date, YYYY-MM-DD.
+     */
+    date?: string;
+    /**
+     * DegradedMinutes counts the minutes checked degraded.
+     */
+    degraded_minutes?: number;
+    /**
+     * OutageMinutes counts the minutes checked in outage.
+     */
+    outage_minutes?: number;
+    /**
+     * State colours the day: outage from 10 minutes of outage, degraded from 5 minutes of either, no_data without checks.
+     */
+    state?: 'operational' | 'degraded' | 'outage' | 'no_data';
+    /**
+     * Uptime is the percentage of the day's checked minutes not in outage; null without any.
+     */
+    uptime?: number;
+};
+
+export type ServiceStatusEntry = {
+    /**
+     * Days is the history, oldest first, one day per UTC date; empty while the history is unreadable.
+     */
+    days?: Array<ServiceStatusDay>;
+    /**
+     * Key identifies the service.
+     */
+    key?: 'website' | 'api' | 'data' | 'backtests' | 'datastream' | 'mcp';
+    /**
+     * Name is the service's public name.
+     */
+    name?: string;
+    /**
+     * State is the service's state now, an open incident naming it included.
+     */
+    state?: 'operational' | 'degraded' | 'outage';
+    /**
+     * Uptime is the percentage of checked minutes not in outage over the history window; null without any.
+     */
+    uptime?: number;
+};
+
 export type InternalAdaptersPrimaryHttpHandlerConfluencePreviewRequest = {
     /**
      * Node is the node's data, as the strategy holds it.
@@ -7359,6 +7474,31 @@ export type GetSolPriceResponses = {
 };
 
 export type GetSolPriceResponse = GetSolPriceResponses[keyof GetSolPriceResponses];
+
+export type GetStatusData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/status';
+};
+
+export type GetStatusErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetStatusError = GetStatusErrors[keyof GetStatusErrors];
+
+export type GetStatusResponses = {
+    /**
+     * OK
+     */
+    200: ServiceStatus;
+};
+
+export type GetStatusResponse = GetStatusResponses[keyof GetStatusResponses];
 
 export type GetStrategiesData = {
     body?: never;

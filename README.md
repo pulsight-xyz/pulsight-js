@@ -1,7 +1,9 @@
 # @pulsight-xyz/sdk
 
-Official JavaScript/TypeScript client for the [Pulsight](https://pulsight.xyz)
-public API (data reads, backtests, strategies).
+Official TypeScript and JavaScript client for the [Pulsight](https://pulsight.xyz)
+[Solana Data API](https://pulsight.xyz/solana-data-api) and
+[Datastream](https://pulsight.xyz/solana-datastream): wallet PnL and leaderboards, tokens,
+candles, swaps and backtests, plus the live WebSocket stream.
 
 📦 **[npmjs.com/package/@pulsight-xyz/sdk](https://www.npmjs.com/package/@pulsight-xyz/sdk)** — `npm install @pulsight-xyz/sdk`
 
