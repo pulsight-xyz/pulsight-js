@@ -736,6 +736,14 @@ export type PulsightInternalCoreDomainAggregatorCashbackBoardRow = {
      * (micro-USD).
      */
     earned_usd?: number;
+    /**
+     * Figures are the figures the request's `f=` clauses compared on this
+     * wallet, keyed by each clause's key as sent (`net_profit_7d`). Absent
+     * without a clause on a figure; a `tags` or `label` clause has none.
+     */
+    figures?: {
+        [key: string]: PulsightInternalCoreDomainAggregatorClauseFigure;
+    };
     first_seen_ms?: number;
     holder_reward_payouts?: number;
     /**
@@ -901,6 +909,18 @@ export type PulsightInternalCoreDomainAggregatorCashbackProgramTotals = {
     program?: string;
     total_claimed_lamports?: number;
     total_earned_lamports?: number;
+};
+
+export type PulsightInternalCoreDomainAggregatorClauseFigure = {
+    /**
+     * Value is null when the wallet has no such measure.
+     */
+    value?: number;
+    /**
+     * ValueUsd is the same figure read in USD (micro-USD for money), present
+     * only where the currency changes it.
+     */
+    value_usd?: number;
 };
 
 export type PulsightInternalCoreDomainAggregatorCohortStat = {
@@ -5734,7 +5754,7 @@ export type GetCashbackLeaderboardData = {
          */
         unit?: string;
         /**
-         * rewards_total|holder_rewards|holder_reward_payouts|cashback|cashback_claimed|cashback_share|cashback_claim_count|cashback_volume (default rewards_total)
+         * rewards_total|holder_rewards|holder_reward_payouts|cashback|cashback_claimed|cashback_share|cashback_claim_count|cashback_volume over the board's window, or the key of a clause in `f=` as sent, e.g. `net_profit_7d` (default rewards_total)
          */
         sort_by?: string;
         /**
@@ -5750,7 +5770,7 @@ export type GetCashbackLeaderboardData = {
          */
         offset?: number;
         /**
-         * Filter clause key|op|value, repeatable
+         * Filter clause key|op|value, repeatable; `label|any|*` keeps the wallets the known-address registry labels, `label|any|kol` only its KOLs
          */
         f?: Array<string>;
     };
@@ -8533,7 +8553,7 @@ export type GetTradersData = {
          */
         window?: '1d' | '7d' | '30d' | 'all';
         /**
-         * Filter clauses `key[_window]|op|value[|value2]`, AND-combined. A windowed key without a suffix compiles at 30d when window=30d and at 7d otherwise; a buy-impact key without a suffix is refused on a 1d or all page.
+         * Filter clauses `key[_window]|op|value[|value2]`, AND-combined. A windowed key without a suffix compiles at 30d when window=30d and at 7d otherwise; a buy-impact key without a suffix is refused on a 1d or all page. `label|any|<category>[,<category>]` keeps the wallets the known-address registry labels in one of those categories (such as kol, pumpfun or fomo), and `label|any|*` every labelled wallet, the view the app's board opens on.
          */
         f?: Array<string>;
         /**

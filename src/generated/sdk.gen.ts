@@ -136,7 +136,7 @@ export const getBacktestsByIdTrades = <ThrowOnError extends boolean = false>(opt
 /**
  * Pump rewards leaderboard
  *
- * Wallets ranked by what pump paid them over a window, across both programs: holder rewards received and cashback claimed. The default rank is their sum, both cash basis — never cashback earned, which is an accrual of the same money. Accepts the same composable `f=` filter clauses as /api/traders (repeated `f=key|op|value`), plus the rewards sorts.
+ * Wallets ranked by what pump paid them over a window, across both programs: holder rewards received and cashback claimed. The default rank is their sum, both cash basis — never cashback earned, which is an accrual of the same money. Accepts the same composable `f=` filter clauses as /api/traders (repeated `f=key|op|value`), plus the rewards sorts. Each row carries the figures its clauses compared under `figures`, and `sort_by` can rank on any of them.
  */
 export const getCashbackLeaderboard = <ThrowOnError extends boolean = false>(options?: Options<GetCashbackLeaderboardData, ThrowOnError>) => (options?.client ?? client).get<GetCashbackLeaderboardResponses, GetCashbackLeaderboardErrors, ThrowOnError>({
     querySerializer: { parameters: { f: { array: { explode: false } } } },
