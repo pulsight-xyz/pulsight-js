@@ -6209,7 +6209,7 @@ export type GetMintsData = {
          */
         sort?: string;
         /**
-         * Restrict to mints traded on any of these DEXes (repeatable)
+         * Restrict to mints traded on any of these DEXes (repeatable); the values are listed at https://pulsight.xyz/docs/data-coverage
          */
         dex?: Array<string>;
         /**
@@ -7225,7 +7225,7 @@ export type GetOhlcvData = {
          */
         mint: string;
         /**
-         * Timeframe (e.g. 1m, 5m, 1h)
+         * Candle interval: 1s, 5s, 15s, 30s, 1m, 5m, 15m, 30m, 1h, 2h, 4h, 6h, 12h or 24h
          */
         tf: string;
         /**
