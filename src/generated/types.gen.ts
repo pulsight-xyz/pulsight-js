@@ -3729,12 +3729,30 @@ export type PulsightInternalCoreDomainTraderTraitValue = {
 export type PulsightInternalCoreDomainWebhookNotifier = {
     created_at?: string;
     /**
+     * DeliveryBrokenAt is set once the platform refuses the destination for
+     * good: nothing is sent until the destination is edited or is_active is
+     * sent as true.
+     */
+    delivery_broken_at?: string;
+    /**
+     * DeliveryError says why the last delivery failed, until one succeeds.
+     */
+    delivery_error?: string;
+    /**
+     * DeliveryFailedAt is when that delivery failed.
+     */
+    delivery_failed_at?: string;
+    /**
      * Solana trader filter
      */
     filter_preset_id?: string;
     id?: string;
     interval_hours?: number;
     is_active?: boolean;
+    /**
+     * LastSentAt is the time of the hourly run whose message was last
+     * delivered; a run that matches nobody or fails to deliver leaves it.
+     */
     last_sent_at?: string;
     /**
      * LatestActivitySeconds restricts delivery to traders whose most recent
@@ -3945,8 +3963,15 @@ export type PulsightInternalCorePortsInputSubscriptionInfo = {
      */
     paid_tier?: PulsightInternalCoreDomainSubscriptionSubscriptionTier;
     /**
+     * PaidUntil is the end of the time the account paid for: a new checkout is
+     * refused until 7 days before it. Days won or given on a cancelled plan extend
+     * ExpiresAt, never PaidUntil. Absent when no paid time is running.
+     */
+    paid_until?: string;
+    /**
      * PendingAt is when the scheduled change takes effect: the end of the paid
-     * period.
+     * period, or of the access where days won or given on a cancelled plan
+     * make it run longer.
      */
     pending_at?: string;
     /**
@@ -9356,6 +9381,10 @@ export type PatchWebhookNotifiersByIdErrors = {
      * Unauthorized
      */
     401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Forbidden
+     */
+    403: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
      * Not Found
      */
