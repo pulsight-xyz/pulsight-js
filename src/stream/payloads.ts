@@ -37,6 +37,8 @@ const arb = obj({
   notional: money,
   priced: 'boolean',
   pools: 'int',
+  program: optional(nullable(address)),
+  compute_units: optional('int'),
 });
 
 const trade = obj({

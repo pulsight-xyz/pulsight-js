@@ -1648,10 +1648,10 @@ export type PulsightInternalCoreDomainAggregatorMintRow = {
      */
     top10_pct?: number;
     /**
-     * TopDex is the venue slug the token actually trades on: on the listing
-     * the mint's dominant pool's venue, on the detail page its graduation
-     * target or else its launchpad. Same vocabulary as `?dex=`; look up the
-     * display label via DEX_LABEL. nil when unknown.
+     * TopDex is the slug of the DEX the token mostly trades on: that of its
+     * busiest pool by volume, or, once the token has graduated, that of the pool
+     * it graduated to for as long as its closed launch curve is the busiest.
+     * Same vocabulary as `?dex=`. Absent when unknown.
      */
     top_dex?: string;
     /**
@@ -1877,7 +1877,9 @@ export type PulsightInternalCoreDomainAggregatorMintWindowStats = {
     pool_sol?: number;
     pool_usd?: number;
     /**
-     * (close - open) / open × 100 over the window.
+     * (close - open) / open × 100 over the window, from trades in pools that
+     * still have liquidity. null without both prices, for a token whose
+     * liquidity is gone, and on the token listing for any token without a price.
      */
     price_change_pct?: number;
     sell_swap_count?: number;
@@ -4228,6 +4230,12 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     per_pool?: boolean;
     progress_note?: string;
     progress_pct?: number;
+    /**
+     * Restarts is how many times the run started over from the beginning by
+     * itself, at no extra credits, after an interruption on our side. Absent when
+     * it never did.
+     */
+    restarts?: number;
     scope?: PulsightInternalCoreUsecasesBacktestTokenScope;
     started_at?: string;
     starting_balance_sol?: number;
@@ -4246,12 +4254,7 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     unlimited_capital?: boolean;
     user_id?: string;
     /**
-     * Venue / PerPool / LatencySlots echo the submitted run parameters. They
-     * are persisted because the NATS worker path REBUILDS the BacktestRequest
-     * from this record — an unpersisted request field silently reverts to its
-     * zero value on that path (which is exactly what happened to Venue and
-     * PerPool before they were added here). Also what the frontend's Re-run
-     * prefill reads.
+     * Venue / PerPool / LatencySlots echo the submitted run parameters.
      */
     venue?: PulsightInternalCoreDomainStrategyVenueId;
 };

@@ -477,7 +477,7 @@ export const getMintsByPubkeyTradersByTrader = <ThrowOnError extends boolean = f
 /**
  * List OHLCV Candles
  *
- * Returns OHLCV buckets for a mint at the given timeframe within `[from, to)`. Both time params are optional; omitting them returns the last ~500 candles. Candles go back 90 days.
+ * Returns OHLCV buckets for a mint at the given timeframe within `[from, to)`. Both time params are optional; omitting them returns the last ~500 candles. Candles go back 90 days. A trade in a pool whose liquidity is gone (under 0.01 SOL left) is in no candle: nobody could trade at its price.
  */
 export const getOhlcv = <ThrowOnError extends boolean = false>(options: Options<GetOhlcvData, ThrowOnError>) => (options.client ?? client).get<GetOhlcvResponses, GetOhlcvErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
