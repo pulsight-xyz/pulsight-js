@@ -532,7 +532,7 @@ export const getPerpsMarketsBySymbolBook = <ThrowOnError extends boolean = false
 /**
  * Candles of a perps market
  *
- * Candles of a market, oldest first. The price is one venue's, named in `price_venue`: pass it back to keep a chart on that venue. The other figures add up every venue asked for. An interval in which nothing happened has no candle. To page back, pass the oldest `time` as `to` until `at_start` is true.
+ * Candles of a market, oldest first. The price is one venue's, named in `price_venue`: pass it back to keep a chart on that venue. The other figures add up every venue asked for. A `mark` or `index` candle opens at the last price before it, a `trade` candle at its first trade. An interval in which nothing happened has no candle. To page back, pass the oldest `time` as `to` until `at_start` is true.
  */
 export const getPerpsMarketsBySymbolCandles = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolCandlesData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolCandlesResponses, GetPerpsMarketsBySymbolCandlesErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -576,7 +576,7 @@ export const getPerpsMarketsBySymbolLiquidations = <ThrowOnError extends boolean
 /**
  * Orders of a perps market
  *
- * The orders placed on a market over the last 90 days, the last placed first, each with what became of it. Orders that never wait (market, immediate or cancel), market makers, and accounts with more than 1,000 orders or trades a day are left out. Page by passing `next_before` as `before` until it is null.
+ * The orders placed on a market over the last 90 days, the last placed first, each with what became of it. Orders that never wait (market, immediate or cancel), market makers, and accounts with more than 1,000 orders or trades a day are left out, unless `trader` or `tracked_only` names their wallets: the list is then every order of these wallets. Page by passing `next_before` as `before` until it is null.
  */
 export const getPerpsMarketsBySymbolOrders = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolOrdersData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolOrdersResponses, GetPerpsMarketsBySymbolOrdersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -587,7 +587,7 @@ export const getPerpsMarketsBySymbolOrders = <ThrowOnError extends boolean = fal
 /**
  * Open positions of a perps market
  *
- * The positions open now on a market, valued at its last mark, with how they split between longs and shorts. Market makers are left out.
+ * The positions open now on a market, valued at its last mark, with how they split between longs and shorts. Market makers are left out, unless `trader` or `tracked_only` names their wallets.
  */
 export const getPerpsMarketsBySymbolPositions = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolPositionsData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolPositionsResponses, GetPerpsMarketsBySymbolPositionsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -609,7 +609,7 @@ export const getPerpsMarketsBySymbolTopTraders = <ThrowOnError extends boolean =
 /**
  * Trades of a perps market
  *
- * The trades of a market over the last 90 days, newest first. A row is all a transaction did to its trader's position; the makers on the other side are not listed. Page by passing `next_before` as `before` until it is null.
+ * The trades of a market over the last 90 days, newest first. A row is all a transaction did to its trader's position. The makers on the other side are listed only when `trader` or `tracked_only` names them: the list is then all these wallets did. Page by passing `next_before` as `before` until it is null.
  */
 export const getPerpsMarketsBySymbolTrades = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolTradesData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolTradesResponses, GetPerpsMarketsBySymbolTradesErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -1022,7 +1022,7 @@ export const putTokenFiltersById = <ThrowOnError extends boolean = false>(option
 /**
  * List Trader Filters
  *
- * Returns your trader filter presets.
+ * Returns your trader filter presets for one of the two traders boards.
  */
 export const getTraderFilters = <ThrowOnError extends boolean = false>(options?: Options<GetTraderFiltersData, ThrowOnError>) => (options?.client ?? client).get<GetTraderFiltersResponses, GetTraderFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -1033,7 +1033,7 @@ export const getTraderFilters = <ThrowOnError extends boolean = false>(options?:
 /**
  * Create Trader Filter
  *
- * Creates a trader filter preset.
+ * Creates a trader filter preset for one of the two traders boards. Each has its own default preset and its own limit, set by your plan.
  */
 export const postTraderFilters = <ThrowOnError extends boolean = false>(options: Options<PostTraderFiltersData, ThrowOnError>) => (options.client ?? client).post<PostTraderFiltersResponses, PostTraderFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],

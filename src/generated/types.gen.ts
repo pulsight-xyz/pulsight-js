@@ -2829,11 +2829,20 @@ export type PulsightInternalCoreDomainPerpsBoardRow = {
     cancels?: number;
     closed?: number;
     /**
+     * The net PnL of each of the last seven UTC days, today last.
+     */
+    daily_net?: Array<PulsightInternalCoreDomainPerpsMoney>;
+    /**
      * The deepest fall of the realized result from its highest point.
      */
     drawdown?: PulsightInternalCoreDomainPerpsMoney;
     drawdown_share?: number | null;
     expiries?: number;
+    /**
+     * The same figures over the other periods asked for, the shortest first. A period
+     * without a trade is left out.
+     */
+    extra_periods?: Array<PulsightInternalCoreDomainPerpsFigures>;
     fees?: PulsightInternalCoreDomainPerpsMoney;
     fills?: number;
     /**
@@ -2877,7 +2886,8 @@ export type PulsightInternalCoreDomainPerpsBoardRow = {
     peak_leverage?: number | null;
     period?: PulsightInternalCoreDomainPerpsPeriod;
     /**
-     * The largest positions open now, up to four.
+     * Up to four positions open now, the largest first. Those on the market and the side asked
+     * for come before the others.
      */
     positions?: Array<PulsightInternalCoreDomainPerpsHeldPosition>;
     /**
@@ -4203,6 +4213,7 @@ export type PulsightInternalCoreDomainTraderFilter = {
     id?: string;
     is_default?: boolean;
     name?: string;
+    scope?: 'spot' | 'perps';
     updated_at?: string;
     user_id?: string;
 };
@@ -4212,6 +4223,8 @@ export type PulsightInternalCoreDomainTraderMoneyTraitValue = {
     value?: number;
     value_usd?: number;
 };
+
+export type PulsightInternalCoreDomainTraderScope = 'spot' | 'perps';
 
 export type PulsightInternalCoreDomainTraderSimilarity = {
     buy_size?: PulsightInternalCoreDomainTraderMoneyTraitValue;
@@ -4665,6 +4678,10 @@ export type PulsightInternalCorePortsInputFilterCreateRequest = {
     filters?: Array<number>;
     is_default?: boolean;
     name?: string;
+    /**
+     * The traders board the preset is for: `spot`, when absent, or `perps`.
+     */
+    scope?: 'spot' | 'perps';
 };
 
 export type PulsightInternalCorePortsInputFilterUpdateRequest = {
@@ -8067,7 +8084,7 @@ export type GetPerpsMarketsBySymbolCandlesData = {
         /**
          * Length of a candle
          */
-        interval?: '1m' | '5m' | '15m' | '30m' | '1h' | '4h' | '1d';
+        interval?: '1s' | '5s' | '15s' | '30s' | '1m' | '5m' | '15m' | '30m' | '1h' | '2h' | '4h' | '6h' | '12h' | '1d';
         /**
          * One venue; all of them together when absent
          */
@@ -8089,7 +8106,7 @@ export type GetPerpsMarketsBySymbolCandlesData = {
          */
         to?: number;
         /**
-         * Most candles returned, at most 1500: the run goes back that many intervals; 500 when `from` is absent too, 1500 otherwise
+         * Most candles returned, at most 1500; 500 when `from` is absent too, 1500 otherwise. They are the newest ones, however far back they go
          */
         limit?: number;
     };
@@ -8246,6 +8263,10 @@ export type GetPerpsMarketsBySymbolLiquidationsData = {
          */
         side?: 'long' | 'short';
         /**
+         * Only these wallets, repeated or comma-separated
+         */
+        trader?: string;
+        /**
          * Smallest liquidation, in dollars; the list then goes back 30 days
          */
         min_usd?: number;
@@ -8317,6 +8338,18 @@ export type GetPerpsMarketsBySymbolOrdersData = {
          */
         side?: 'long' | 'short';
         /**
+         * Only these wallets, repeated or comma-separated
+         */
+        trader?: string;
+        /**
+         * known keeps the wallets that carry a public label
+         */
+        scope?: 'known' | 'all';
+        /**
+         * Only the caller's tracked wallets (authenticated only)
+         */
+        tracked_only?: boolean;
+        /**
          * Only orders placed before this time, Unix milliseconds
          */
         before?: number;
@@ -8333,6 +8366,10 @@ export type GetPerpsMarketsBySymbolOrdersErrors = {
      * Bad Request
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
      * no such market
      */
@@ -8372,11 +8409,23 @@ export type GetPerpsMarketsBySymbolPositionsData = {
          */
         side?: 'long' | 'short';
         /**
+         * Only these wallets, repeated or comma-separated
+         */
+        trader?: string;
+        /**
+         * known keeps the wallets that carry a public label
+         */
+        scope?: 'known' | 'all';
+        /**
+         * Only the caller's tracked wallets (authenticated only)
+         */
+        tracked_only?: boolean;
+        /**
          * Figure the positions are ordered on
          */
         sort?: 'size' | 'open_pnl' | 'nearest_liquidation' | 'leverage';
         /**
-         * Order; the nearest liquidation comes first when it is absent, the largest figure otherwise
+         * Order. When absent, the lowest first for `nearest_liquidation`, the highest first for the rest.
          */
         order?: 'asc' | 'desc';
         /**
@@ -8396,6 +8445,10 @@ export type GetPerpsMarketsBySymbolPositionsErrors = {
      * Bad Request
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
      * no such market
      */
@@ -8489,6 +8542,10 @@ export type GetPerpsMarketsBySymbolTradesData = {
          * Side of the position the trade moved
          */
         side?: 'long' | 'short';
+        /**
+         * Only these wallets, repeated or comma-separated
+         */
+        trader?: string;
         /**
          * Smallest trade, in dollars; the list then goes back 30 days
          */
@@ -8620,9 +8677,13 @@ export type GetPerpsTradersData = {
     path?: never;
     query?: {
         /**
-         * Period
+         * Period the traders are ranked and filtered over
          */
         period?: '1d' | '7d' | '30d' | 'all';
+        /**
+         * Other periods to state each trader's figures over, in the `extra_periods` of its row (repeatable or comma-separated)
+         */
+        extra_periods?: Array<'1d' | '7d' | '30d' | 'all'>;
         /**
          * One venue; all of them together when absent
          */
@@ -8654,9 +8715,9 @@ export type GetPerpsTradersData = {
         /**
          * Figure the traders are ranked on; return leaves out those whose margin is not known
          */
-        sort?: 'net_pnl' | 'return' | 'win_rate' | 'profit_factor' | 'volume' | 'funding' | 'closed' | 'active_days' | 'median_hold' | 'median_leverage' | 'drawdown' | 'liquidations' | 'last_active' | 'size_held' | 'open_pnl' | 'nearest_liquidation';
+        sort?: 'net_pnl' | 'realized' | 'long_net' | 'short_net' | 'return' | 'win_rate' | 'profit_factor' | 'best' | 'worst' | 'volume' | 'fees' | 'funding' | 'maker_share' | 'long_share' | 'closed' | 'fills' | 'active_days' | 'markets' | 'median_hold' | 'median_leverage' | 'peak_leverage' | 'largest_position' | 'drawdown' | 'liquidations' | 'last_active' | 'size_held' | 'open_pnl' | 'nearest_liquidation';
         /**
-         * Order; the nearest liquidation comes first when it is absent, the largest figure otherwise
+         * Order. When absent, the lowest first for `worst` and `nearest_liquidation`, the highest first for the rest.
          */
         order?: 'asc' | 'desc';
         /**
@@ -10330,11 +10391,20 @@ export type PutTokenFiltersByIdResponse = PutTokenFiltersByIdResponses[keyof Put
 export type GetTraderFiltersData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The traders board the presets are for: spot trades or perpetuals
+         */
+        scope?: 'spot' | 'perps';
+    };
     url: '/api/trader-filters/';
 };
 
 export type GetTraderFiltersErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
      * Unauthorized
      */
