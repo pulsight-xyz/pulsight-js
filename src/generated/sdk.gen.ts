@@ -65,7 +65,7 @@ export const postBacktestsEstimate = <ThrowOnError extends boolean = false>(opti
 /**
  * Get Backtest Limits
  *
- * Returns the per-run backtest size limit (the most ticks a run may replay: time range × tokens ÷ timeframe, each simulated pool counted) and the per-timeframe maximum run window in seconds, so clients can show and pre-check them. An absent timeframe is unlimited. Neither prices a run: a run costs credits per token-day.
+ * Returns the largest run accepted, in ticks (time range × tokens ÷ timeframe, each simulated pool counted), and the longest window of each timeframe, in seconds. A timeframe that is absent has no limit. The price of a run does not depend on either.
  */
 export const getBacktestsLimits = <ThrowOnError extends boolean = false>(options?: Options<GetBacktestsLimitsData, ThrowOnError>) => (options?.client ?? client).get<GetBacktestsLimitsResponses, GetBacktestsLimitsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -89,7 +89,7 @@ export const postBacktestsPickTokens = <ThrowOnError extends boolean = false>(op
 /**
  * Cancel Backtest
  *
- * Stops a pending or running backtest, which keeps the trades it recorded and ends cancelled. A run cancelled before its token selection resolves is refunded the credits it was charged; one cancelled later keeps its price. Idempotent.
+ * Stops a pending or running backtest. The trades it recorded stay. If its tokens are not known yet, its credits are refunded; later, it keeps its price. You can call it twice without harm.
  */
 export const deleteBacktestsById = <ThrowOnError extends boolean = false>(options: Options<DeleteBacktestsByIdData, ThrowOnError>) => (options.client ?? client).delete<DeleteBacktestsByIdResponses, unknown, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -136,7 +136,7 @@ export const getBacktestsByIdTrades = <ThrowOnError extends boolean = false>(opt
 /**
  * Pump rewards leaderboard
  *
- * Wallets ranked by what pump paid them over a window, across both programs: holder rewards received and cashback claimed. The default rank is their sum, both cash basis — never cashback earned, which is an accrual of the same money. Accepts the same composable `f=` filter clauses as /api/traders (repeated `f=key|op|value`), plus the rewards sorts. Each row carries the figures its clauses compared under `figures`, and `sort_by` can rank on any of them.
+ * Wallets ranked by what pump.fun paid them over a window: holder rewards received plus cashback claimed. Takes the same `f=key|op|value` filters as `/api/traders`, repeated as needed. Each row carries the figures its filters compared under `figures`, and `sort_by` can rank on any of them.
  */
 export const getCashbackLeaderboard = <ThrowOnError extends boolean = false>(options?: Options<GetCashbackLeaderboardData, ThrowOnError>) => (options?.client ?? client).get<GetCashbackLeaderboardResponses, GetCashbackLeaderboardErrors, ThrowOnError>({
     querySerializer: { parameters: { f: { array: { explode: false } } } },
@@ -145,16 +145,16 @@ export const getCashbackLeaderboard = <ThrowOnError extends boolean = false>(opt
 });
 
 /**
- * Pump rewards board summary
+ * Pump rewards summary
  *
- * Pool totals across both programs, the median wallet and the top earner for a window.
+ * The total cashback and holder rewards paid over a window, with the median wallet and the one that earned the most.
  */
 export const getCashbackSummary = <ThrowOnError extends boolean = false>(options?: Options<GetCashbackSummaryData, ThrowOnError>) => (options?.client ?? client).get<GetCashbackSummaryResponses, GetCashbackSummaryErrors, ThrowOnError>({ url: '/api/cashback/summary', ...options });
 
 /**
  * Get Datastream usage
  *
- * The calling account's Datastream usage in the current UTC month: each room class's bytes, weighted bytes and multiplier in force now, their weighted total, the month's debited and shadow credits, the plan's monthly data cap and what is left of it, the metering mode, and the streams open now against the plan's cap. Read with a session or an api token carrying the stream:read scope, for the caller's own account only. Costs no credits.
+ * Your account's Datastream usage in the current UTC month: the bytes and the multiplier of each room class, the credits, and what is left of the monthly data cap. It also counts the streams open now. Read it with a session or an api token that has the `stream:read` scope. Costs no credits.
  */
 export const getDatastreamUsage = <ThrowOnError extends boolean = false>(options?: Options<GetDatastreamUsageData, ThrowOnError>) => (options?.client ?? client).get<GetDatastreamUsageResponses, GetDatastreamUsageErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -165,21 +165,21 @@ export const getDatastreamUsage = <ThrowOnError extends boolean = false>(options
 /**
  * Get Health
  *
- * Evaluates the connectivity of backing services and returns a system status overview.
+ * Says whether the API and what it depends on work.
  */
 export const getHealth = <ThrowOnError extends boolean = false>(options?: Options<GetHealthData, ThrowOnError>) => (options?.client ?? client).get<GetHealthResponses, GetHealthErrors, ThrowOnError>({ url: '/api/health', ...options });
 
 /**
  * Liveness
  *
- * Process-level liveness: 200 whenever the HTTP server responds. No dependency checks.
+ * Answers 200 whenever the API is up.
  */
 export const getHealthLive = <ThrowOnError extends boolean = false>(options?: Options<GetHealthLiveData, ThrowOnError>) => (options?.client ?? client).get<GetHealthLiveResponses, unknown, ThrowOnError>({ url: '/api/health/live', ...options });
 
 /**
  * List the exportable days of DEX legs
  *
- * Lists the complete UTC days of DEX legs the export serves, every venue the ledger records (inside the ledger's 90-day history), and how many parts each day is split into. Free. Needs an api token with the `data:export` scope on an account the export is granted to.
+ * Lists the UTC days you can download, within the last 89, and how many parts each day is split into. Free. Needs an api token with the `data:export` scope, on an account that has the export.
  */
 export const getLegsExport = <ThrowOnError extends boolean = false>(options?: Options<GetLegsExportData, ThrowOnError>) => (options?.client ?? client).get<GetLegsExportResponses, GetLegsExportErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -190,7 +190,7 @@ export const getLegsExport = <ThrowOnError extends boolean = false>(options?: Op
 /**
  * Download the quotes launch venues declared
  *
- * Streams, as Parquet (zstd), every mint a pool of a venue that names its base — PumpSwap, the pump bonding curve, Raydium LaunchLab, Meteora DBC — quotes in, with the earliest first swap of such a pool the ledger saw: mint_id (u64 ledger id), mint (base58) and first_slot. A pool counts by its merged ledger row, when it names a quote and its base is neither that quote nor a money mint (WSOL or a ledger dollar). The set only grows, except where a backfill dates a declaration earlier. Free, and refused like the parts (400, 403, 429) before streaming.
+ * Downloads, as a Parquet file, the tokens that PumpSwap, pump.fun bonding curve, Raydium LaunchLab and Meteora DBC pools are quoted in, each with the first slot it was seen as a quote. Free. The columns are described at https://pulsight.xyz/docs/legs-export
  */
 export const getLegsExportDeclaredQuotes = <ThrowOnError extends boolean = false>(options?: Options<GetLegsExportDeclaredQuotesData, ThrowOnError>) => (options?.client ?? client).get<GetLegsExportDeclaredQuotesResponses, GetLegsExportDeclaredQuotesErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -201,7 +201,7 @@ export const getLegsExportDeclaredQuotes = <ThrowOnError extends boolean = false
 /**
  * Download one token facts file of a day
  *
- * Streams, as Parquet (zstd), one token facts file of the UTC day, for the mints traded that day on any venue. `minutes`: per mint and minute with trades, buys, swaps (transactions counted per trader and side), fees_sol and volume_sol (lamports, a transaction's fee and value counted once), new_traders (traders whose first ledger trade of the mint falls in the minute), trades and tipped_trades (non-arb buys and sells, and those whose transaction paid a tip). `mints`: mint_id, mint (base58), created_ms, first_trade_ms, supply (raw units, 0 = unknown), dev_known and dev_first_sell_ms (0 = none), transfer_fee_bps and transfer_fee_known (the mint's Token-2022 transfer fee in basis points; known with 0 for a mint whose account was read without one), mint_authority_revoked_ms and freeze_authority_revoked_ms (when the mint's mint authority and freeze authority were revoked: the time of the first recorded revocation, 1 when the mint's account names no such authority and no revocation is recorded, 0 while the authority is held or the mint's account has not been read). `bundles`: each sealed bundle cohort generation's sealed_ms and initial holding (raw units). `insiders`: per insider wallet (32 raw bytes) and minute of the day, found_ms (when the wallet became an insider of the mint) and its net token flow (trades and transfers). `insider_flows`: the same rows with every trade counted once, a later-corrected trade included, each with its wallet's hop (its distance from the mint's creator in the insider walk) and first_slot (the slot of the transfer that made it an insider), plus one row with flow 0 at the minute of its reach for an insider reached that day with no move in the file. `activity`: per mint and minute with trades, swaps, buys, fees_sol and volume_sol (lamports) as the live activity figures count them, tip_trades and tipped_trades (non-arb buys and sells whose landing tip is recorded, and those that paid one). `activity_base`: per mint, the same six figures over everything before the day. `activity_slots`: the `activity` figures per mint and slot instead of per minute, with ts_ms (the slot's time) and dev_sells (the mint's dev's sells in the slot). Timestamps are unix milliseconds. The catalog's `facts` lists the files a day carries, and a new file can join it. A request refused before streaming (400, 403, 429) is not charged, and one the server fails to deliver is refunded.
+ * Downloads one token facts file of a UTC day, as Parquet, for the tokens traded that day. The catalog's `facts` lists the files, and new ones can be added. The columns of each are described at https://pulsight.xyz/docs/legs-export. A request refused before the download starts (400, 403, 429) is not charged, and a file Pulsight fails to deliver is refunded.
  */
 export const getLegsExportByDayFactsByDataset = <ThrowOnError extends boolean = false>(options: Options<GetLegsExportByDayFactsByDatasetData, ThrowOnError>) => (options.client ?? client).get<GetLegsExportByDayFactsByDatasetResponses, GetLegsExportByDayFactsByDatasetErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -212,7 +212,7 @@ export const getLegsExportByDayFactsByDataset = <ThrowOnError extends boolean = 
 /**
  * Download one part of a day's DEX legs
  *
- * Streams, as Parquet (zstd), every DEX leg of the UTC day, on every venue the ledger records, whose pool_id modulo the catalog's parts equals `part`, sorted by pool_id, slot, tx_index, ix_index. A pool's legs are in the same part every day. Columns: pool_id, mint_id, quote_mint_id (u64 ledger ids), dex, ts_ms, slot, tx_index, ix_index, trader (32 raw bytes), is_buy (the base side), base_amount, quote_amount, base_reserve_pre, quote_reserve_pre, base_reserve_post, quote_reserve_post (raw units), value_sol (lamports), swap_fee_bps (0 = unknown), flags, marginal_price_q (f64, raw quote units per raw base unit after the leg: the pool's marginal price, else the leg's own quote_amount / base_amount; 0 = unknown), mayhem (flags & 1: the leg traded a pump.fun bonding curve or PumpSwap pool the ledger knows is in mayhem mode; false when it is not or its mode is unknown), custodial (the leg is pump.fun's Mayhem agent trading through its custody program, not a wallet trading for itself). A request refused before streaming (400, 403, 429) is not charged, and one the server fails to deliver is refunded.
+ * Downloads, as Parquet, the swap legs of a UTC day whose `pool_id` modulo the catalog's `parts` equals `part`, ordered by pool_id, slot, tx_index and ix_index. A pool is in the same part every day. The columns are described at https://pulsight.xyz/docs/legs-export. A request refused before the download starts (400, 403, 429) is not charged, and a file Pulsight fails to deliver is refunded.
  */
 export const getLegsExportByDayLegsByPart = <ThrowOnError extends boolean = false>(options: Options<GetLegsExportByDayLegsByPartData, ThrowOnError>) => (options.client ?? client).get<GetLegsExportByDayLegsByPartResponses, GetLegsExportByDayLegsByPartErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -223,7 +223,7 @@ export const getLegsExportByDayLegsByPart = <ThrowOnError extends boolean = fals
 /**
  * Download the pools of a day's DEX legs
  *
- * Streams, as Parquet (zstd), every pool with a leg on the UTC day, on any venue: pool_id, pool (base58), dex, mint_id and mint (the base, base58), quote_mint_id and quote_mint (base58), first_slot (the pool's first swap the ledger saw, which may predate the 90-day history). A request refused before streaming (400, 403, 429) is not charged, and one the server fails to deliver is refunded.
+ * Downloads, as Parquet, every pool with a swap on the UTC day, with its address, venue, token, quote token and first swap. The columns are described at https://pulsight.xyz/docs/legs-export. A request refused before the download starts (400, 403, 429) is not charged, and a file Pulsight fails to deliver is refunded.
  */
 export const getLegsExportByDayPools = <ThrowOnError extends boolean = false>(options: Options<GetLegsExportByDayPoolsData, ThrowOnError>) => (options.client ?? client).get<GetLegsExportByDayPoolsResponses, GetLegsExportByDayPoolsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -234,7 +234,7 @@ export const getLegsExportByDayPools = <ThrowOnError extends boolean = false>(op
 /**
  * Get My Credits
  *
- * Returns the caller's credit balance, per-cycle allowance and current period for the api credit pool.
+ * Returns your credit balance, the credits of your plan and the current period.
  */
 export const getMeCredits = <ThrowOnError extends boolean = false>(options?: Options<GetMeCreditsData, ThrowOnError>) => (options?.client ?? client).get<GetMeCreditsResponses, GetMeCreditsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -243,9 +243,9 @@ export const getMeCredits = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
- * Get My Credit Ledger
+ * Get My Credit History
  *
- * Returns one page of the caller's credit ledger entries (grants, consumes, refunds), newest first, alongside the total the request matches. `from` and `to` are RFC3339 and bound a half-open [from, to) window; either may be omitted to leave that side unbounded, and `total` counts the window rather than the whole ledger.
+ * Returns one page of your credit movements (grants, uses, refunds), newest first, with the total that matches. `from` and `to` are RFC3339 dates: `from` is included, `to` is not, and you can leave out either.
  */
 export const getMeCreditsLedger = <ThrowOnError extends boolean = false>(options?: Options<GetMeCreditsLedgerData, ThrowOnError>) => (options?.client ?? client).get<GetMeCreditsLedgerResponses, GetMeCreditsLedgerErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -256,7 +256,7 @@ export const getMeCreditsLedger = <ThrowOnError extends boolean = false>(options
 /**
  * List Active Mints
  *
- * Returns the active-mint catalog with windowed stats: one page of the `mint_board` rows that traded inside the `hours` activity gate, ordered by distinct traders desc (the wash-resistant default — pass `sort=trades` for raw swap-count order). By default the list hides low-liquidity (dust / drained-pool) mints — see `min_pool`. Money floors and money sorts are read in `unit`; every row carries both currencies.
+ * Returns the tokens that traded in the last `hours`, with their stats, ordered by number of traders. Pass `sort=trades` for the number of trades. Tokens with little liquidity are left out by default: see `min_pool`. Money filters and sorts are read in `unit`, and every row carries both currencies.
  */
 export const getMints = <ThrowOnError extends boolean = false>(options: Options<GetMintsData, ThrowOnError>) => (options.client ?? client).get<GetMintsResponses, GetMintsErrors, ThrowOnError>({
     querySerializer: { parameters: { dex: { array: { explode: false } } } },
@@ -268,7 +268,7 @@ export const getMints = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * Get Mint
  *
- * Returns the mint's identity row (symbol, name, logo_uri, decimals, creator) with its `mint_wide` decorations. 404 when the mint is in neither the mint catalog nor the metadata catalog.
+ * Returns one token: symbol, name, logo, decimals, creator, price, liquidity, tax and risk figures. 404 when Pulsight does not know the token.
  */
 export const getMintsByPubkey = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyResponses, GetMintsByPubkeyErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -279,7 +279,7 @@ export const getMintsByPubkey = <ThrowOnError extends boolean = false>(options: 
 /**
  * Mint Activity Seed
  *
- * Returns the mint's per-minute swap count + network fees (tx fee + MEV tip, in lamports and in micro-USD as stamped at execution) over [from, to), plus the lifetime totals strictly before `from`. Range capped at 25 hours. `fields` opts into more: `tips` (the tipped-share counts per minute and before the range), `traders` (each minute's trading wallets as packed keys), `trader_base` (the keys of every wallet that traded before the range) and `launch` (the sealed launch bundle and the first trade); the response's `fields` names what it carries.
+ * Returns the token's trades and network fees per minute over [from, to), in lamports and in micro-USD, with the totals before `from`. At most 25 hours. `fields` adds more: `tips`, `traders` (each minute's wallets as packed keys), `trader_base` (the wallets that traded before the range) and `launch` (the launch bundle and the first trade). The response's `fields` names what it carries.
  */
 export const getMintsByPubkeyActivity = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyActivityData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyActivityResponses, GetMintsByPubkeyActivityErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -290,7 +290,7 @@ export const getMintsByPubkeyActivity = <ThrowOnError extends boolean = false>(o
 /**
  * List Mint Bundlers
  *
- * Launch bundlers of one mint (wallets that bought in a same-slot cluster of ≥3 buyers taking ≥5% of supply within 300s of the first observed swap) — the SAME set `/risk` counts — in the top-traders row shape plus `initial_pct_of_supply` (net launch acquisition as % of total supply). sort ∈ {balance,holding_pnl,pnl,volume,swaps,recent} (default balance). Paged via offset. Login required (reveals wallet addresses).
+ * The launch bundlers of a token: at least three wallets that bought in the same slot, within 300 seconds of the first swap, and took 5% of the supply or more together. They are the wallets `/risk` counts. Each row is a top-traders row plus `initial_pct_of_supply`, the share it bought at launch. Paged with `offset`. Login required, as it shows wallet addresses.
  */
 export const getMintsByPubkeyBundlers = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyBundlersData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyBundlersResponses, GetMintsByPubkeyBundlersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -301,7 +301,7 @@ export const getMintsByPubkeyBundlers = <ThrowOnError extends boolean = false>(o
 /**
  * Count Mint Identity Traders
  *
- * How many wallets labelled in each identity category of the known-address registry (pump.fun profiles, fomo profiles, KOLs) hold a position on the mint. Served from a per-mint memo refreshed every two minutes and whenever the registry changes. Login required.
+ * How many known wallets of each category (pump.fun profiles, fomo profiles, KOLs) hold a position on the token. Refreshed every two minutes. Login required.
  */
 export const getMintsByPubkeyIdentities = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyIdentitiesData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyIdentitiesResponses, GetMintsByPubkeyIdentitiesErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -312,7 +312,7 @@ export const getMintsByPubkeyIdentities = <ThrowOnError extends boolean = false>
 /**
  * List Mint Identity Traders
  *
- * The wallets labelled in one identity category (pumpfun, fomo or kol) that hold a position on the mint — the SAME set `/identities` counts, at most 1000 — in the top-traders row shape: on-chain balance and % of circulating supply, and the position's PnL and first buy. sort ∈ {balance,holding_pnl,pnl,volume,swaps,recent} (default pnl). Paged via offset. Login required (reveals wallet addresses).
+ * The known wallets of one category (pumpfun, fomo or kol) that hold a position on the token, at most 1,000: the wallets `/identities` counts. Each row gives the balance, its share of the supply, the PnL and the first buy. Paged with `offset`. Login required, as it shows wallet addresses.
  */
 export const getMintsByPubkeyIdentitiesByCategory = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyIdentitiesByCategoryData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyIdentitiesByCategoryResponses, GetMintsByPubkeyIdentitiesByCategoryErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -323,7 +323,7 @@ export const getMintsByPubkeyIdentitiesByCategory = <ThrowOnError extends boolea
 /**
  * List Mint Insiders
  *
- * Insiders of one mint (wallets reached from the creator over token transfers, pool inventory and the burn address excluded, up to 500 closest to the creator first) — the SAME set `/risk` counts — in the top-traders row shape. A wallet joins within about a minute of the transfer that reaches it and never leaves. sort ∈ {balance,holding_pnl,pnl,volume,swaps,recent} (default balance). Paged via offset. Login required (reveals wallet addresses).
+ * The insiders of a token: wallets that received it from its creator, directly or through other wallets, at most 500, the closest to the creator first. They are the wallets `/risk` counts. A wallet joins within about a minute of the transfer and never leaves. Paged with `offset`. Login required, as it shows wallet addresses.
  */
 export const getMintsByPubkeyInsiders = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyInsidersData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyInsidersResponses, GetMintsByPubkeyInsidersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -334,7 +334,7 @@ export const getMintsByPubkeyInsiders = <ThrowOnError extends boolean = false>(o
 /**
  * Get Mint Live Metrics
  *
- * Returns the mint's live header figures — latest price, market cap and lifetime distinct traders — on the same basis as the corresponding fields of GET /api/mints/{pubkey}, from sources that update with ingest rather than on a refresh cadence. Intended for polling: it reads none of the identity row's enrichment (authorities, bonding curve, dev holdings, risk cohorts). Fields are independently optional — an unpriceable mint reports no price, and a quote-registry mint (WSOL, the USD stables) reports no trader count.
+ * Returns the token's latest price, market cap and number of traders, the same figures as `GET /api/mints/{pubkey}` but refreshed with each trade. Made to be polled. A figure that is unknown is absent, and SOL and the dollar stablecoins have no number of traders.
  */
 export const getMintsByPubkeyLive = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyLiveData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyLiveResponses, GetMintsByPubkeyLiveErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -345,7 +345,7 @@ export const getMintsByPubkeyLive = <ThrowOnError extends boolean = false>(optio
 /**
  * List Mint LP Events
  *
- * Recent liquidity-pool add/remove/burn events for a mint (newest first), from `lp_events`. Sparse where upstream doesn't yet extract LP for a DEX; returns an empty array then.
+ * The token's latest additions, removals and burns of liquidity, newest first. Empty when there is none, or when Pulsight does not read them for that DEX.
  */
 export const getMintsByPubkeyLpEvents = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyLpEventsData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyLpEventsResponses, GetMintsByPubkeyLpEventsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -356,7 +356,7 @@ export const getMintsByPubkeyLpEvents = <ThrowOnError extends boolean = false>(o
 /**
  * List Mint Markets
  *
- * Returns per-(pool, dex) rollup with SOL-volume share (0..1) for a single mint over the requested window. `window=all` lists every market the mint ever traded on — use it to resolve markets for tokens with no recent activity. At most one pool carries `is_default: true` (window-independent): the mint's default market, the same pool an unpinned `/api/ohlcv` chart resolves to, whose address `X-Default-Pool` carries whether or not it is on the page. A window shorter than `all` lists only the markets that traded in it unless `include_idle` is set. Every row carries the `tax` a trade of the mint pays on that pool (its swap fee plus the mint's transfer fee). `q`, `pool` and `min_tax`/`max_tax` filter every market of the window before `sort` ranks them and `limit`/`offset` page them; `X-Total-Count` is the number of markets the filters keep, and `sol_volume_share` stays a share of every market's volume. Without `limit` the response holds every market the filters keep.
+ * Returns the token's markets over the window, each with its volume, its share of the token's SOL volume (0 to 1) and the `tax` a trade pays there. `window=all` lists every market the token ever traded on; a shorter one lists those that traded in it, unless you set `include_idle`. `is_default` marks the market `/api/ohlcv` charts when you name none, and `X-Default-Pool` gives its address. `X-Total-Count` is the number of markets your filters keep.
  */
 export const getMintsByPubkeyMarkets = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyMarketsData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyMarketsResponses, GetMintsByPubkeyMarketsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -367,7 +367,7 @@ export const getMintsByPubkeyMarkets = <ThrowOnError extends boolean = false>(op
 /**
  * List Mint Migrations
  *
- * Returns bonding-curve → AMM graduation events (PumpFun → PumpSwap, Raydium Launchpad → CPMM, Meteora DBC → DAMM v2, etc.) for a single mint.
+ * Returns the token's graduations: when it moved from a launch curve to an AMM pool, such as pump.fun to PumpSwap, Raydium LaunchLab to CPMM, or Meteora DBC to DAMM v2.
  */
 export const getMintsByPubkeyMigrations = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyMigrationsData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyMigrationsResponses, GetMintsByPubkeyMigrationsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -378,7 +378,7 @@ export const getMintsByPubkeyMigrations = <ThrowOnError extends boolean = false>
 /**
  * Token Risk Report
  *
- * Scored token risk assessment: normalised score + named risks, top-10 concentration, dev %, mint/freeze authority state, snipers, liquidity, honeypot/copycat. Wallet lists are behind /risk/cohorts.
+ * The token's risk score and the risks found, with the share of the top 10 holders, the creator's holdings, the mint and freeze authorities, the snipers, the liquidity, and signs of a honeypot or a copy. The wallets are listed by /risk/cohorts.
  */
 export const getMintsByPubkeyRisk = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyRiskData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyRiskResponses, GetMintsByPubkeyRiskErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -389,7 +389,7 @@ export const getMintsByPubkeyRisk = <ThrowOnError extends boolean = false>(optio
 /**
  * Token Risk Cohort Wallets
  *
- * Wallet list for one risk cohort. group ∈ {snipers,bundlers,insiders,holders}. Login required (reveals wallet addresses).
+ * The wallets behind one group of the risk report: snipers, bundlers, insiders or holders. Login required, as it shows wallet addresses.
  */
 export const getMintsByPubkeyRiskCohorts = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyRiskCohortsData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyRiskCohortsResponses, GetMintsByPubkeyRiskCohortsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -400,7 +400,7 @@ export const getMintsByPubkeyRiskCohorts = <ThrowOnError extends boolean = false
 /**
  * List Mint Safety Events
  *
- * Recent token-safety events (burn|mint_to|freeze|thaw|authority_change) for a mint (newest first), from `mint_safety_events`.
+ * The token's latest safety events, newest first: burn, mint_to, freeze, thaw or authority_change.
  */
 export const getMintsByPubkeySafetyEvents = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeySafetyEventsData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeySafetyEventsResponses, GetMintsByPubkeySafetyEventsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -411,7 +411,7 @@ export const getMintsByPubkeySafetyEvents = <ThrowOnError extends boolean = fals
 /**
  * List Mint Selection Traders
  *
- * Wallets that bought or sold the mint inside the given time ranges (chart candles), read off the ledger's `trades` rows: each wallet's buys, sells, values and realized PnL inside the selection beside its whole position on the mint (the top-traders row) and its token PnL (realized plus holding PnL when known), with the selection's totals over every wallet whatever the side filter. ranges = comma-separated `from-to` unix seconds, end exclusive, at most 200, within the last 89 days. sort ∈ {volume,bought,sold,net,swaps,realized,pnl,first} (default volume), order ∈ {asc,desc} (default desc, asc for first); money sorts and min_volume are in `unit`. A pnl-sorted page ranks the selection's 2000 largest wallets by volume and says so in `ranked_within`. A selection over 3,000,000 trades is refused with 422. Paged by offset, 100 rows a page, 500 deep. Login required (reveals wallet addresses).
+ * The wallets that bought or sold the token inside time ranges you choose, such as chart candles. Each row gives their buys, sells and realized PnL inside the selection, beside their whole position on the token. `ranges` is a comma-separated list of `from-to` in unix seconds, end excluded: at most 200, within the last 89 days. A sort by PnL ranks the 2,000 largest wallets by volume, as `ranked_within` says. A selection of more than 3,000,000 trades is refused with 422. Paged with `offset`, 100 rows a page, 500 at most. Login required, as it shows wallet addresses.
  */
 export const getMintsByPubkeySelectionTraders = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeySelectionTradersData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeySelectionTradersResponses, GetMintsByPubkeySelectionTradersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -422,7 +422,7 @@ export const getMintsByPubkeySelectionTraders = <ThrowOnError extends boolean = 
 /**
  * List Mint Snipers
  *
- * Launch snipers of one mint (wallets whose first buy is within 30s of the mint's first observed swap) — the SAME set `/risk` counts — in the top-traders row shape: on-chain balance and % of circulating supply, and the position's PnL and first buy. sort ∈ {balance,holding_pnl,pnl,volume,swaps,recent} (default balance). Paged via offset. Login required (reveals wallet addresses).
+ * The launch snipers of a token: wallets whose first buy is within 30 seconds of its first swap. They are the wallets `/risk` counts. Each row gives the balance, its share of the supply, the PnL and the first buy. Paged with `offset`. Login required, as it shows wallet addresses.
  */
 export const getMintsByPubkeySnipers = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeySnipersData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeySnipersResponses, GetMintsByPubkeySnipersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -433,7 +433,7 @@ export const getMintsByPubkeySnipers = <ThrowOnError extends boolean = false>(op
 /**
  * Find Mint Stats Bundle
  *
- * Returns per-mint windowed stats (volume, price_change, swap_count, buy/sell split) for every window (1m/5m/30m/1h/6h/12h/24h) in one response.
+ * Returns the token's stats for every window (1m, 5m, 30m, 1h, 6h, 12h, 24h): volume, price change, trades, buys and sells.
  */
 export const getMintsByPubkeyStats = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyStatsData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyStatsResponses, GetMintsByPubkeyStatsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -444,7 +444,7 @@ export const getMintsByPubkeyStats = <ThrowOnError extends boolean = false>(opti
 /**
  * List Mint Top Holders
  *
- * Current holders of one mint by on-chain balance (`holder_accounts`, pool inventory excluded), each with its position figures. sort ∈ {balance,holding_pnl,recent} (default balance). Paged via offset.
+ * The token's holders by balance, pools left out, each with the figures of its position. Paged with `offset`.
  */
 export const getMintsByPubkeyTopHolders = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyTopHoldersData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyTopHoldersResponses, GetMintsByPubkeyTopHoldersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -455,7 +455,7 @@ export const getMintsByPubkeyTopHolders = <ThrowOnError extends boolean = false>
 /**
  * List Mint Top Traders
  *
- * Per-(trader) leaderboard for one mint off its `trader_positions` rows (all positions, closed ones included). sort ∈ {pnl,volume,swaps,recent} (default pnl). Paged via offset.
+ * The token's traders, with the figures of their position, closed ones included. Paged with `offset`.
  */
 export const getMintsByPubkeyTopTraders = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyTopTradersData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyTopTradersResponses, GetMintsByPubkeyTopTradersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -466,7 +466,7 @@ export const getMintsByPubkeyTopTraders = <ThrowOnError extends boolean = false>
 /**
  * Get Mint Trader Stats
  *
- * Single per-(trader, mint) stats row (same shape as a top-traders row). 404 when the trader neither traded nor holds the mint.
+ * One wallet's figures on one token, in the same shape as a top-traders row. 404 when the wallet neither traded nor holds it.
  */
 export const getMintsByPubkeyTradersByTrader = <ThrowOnError extends boolean = false>(options: Options<GetMintsByPubkeyTradersByTraderData, ThrowOnError>) => (options.client ?? client).get<GetMintsByPubkeyTradersByTraderResponses, GetMintsByPubkeyTradersByTraderErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -477,7 +477,7 @@ export const getMintsByPubkeyTradersByTrader = <ThrowOnError extends boolean = f
 /**
  * List OHLCV Candles
  *
- * Returns OHLCV buckets for a mint at the given timeframe within `[from, to)`. Both time params are optional; omitting them returns the last ~500 candles. Candles go back 90 days. A trade in a pool whose liquidity is gone (under 0.01 SOL left) is in no candle: nobody could trade at its price.
+ * Returns the token's candles over [from, to). Without dates, returns the last 500. Candles go back 90 days. The trades of a pool whose liquidity is gone (under 0.01 SOL left) are left out: nobody could trade at their price.
  */
 export const getOhlcv = <ThrowOnError extends boolean = false>(options: Options<GetOhlcvData, ThrowOnError>) => (options.client ?? client).get<GetOhlcvResponses, GetOhlcvErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -493,35 +493,35 @@ export const getProgramLogosByProgramId = <ThrowOnError extends boolean = false>
 /**
  * Programs leaderboard
  *
- * On-chain programs ranked over a window: volume (SOL-projected; venue-executed for AMM-category programs, tx-level otherwise), unique users, revenue (category-gated: net arb extraction for arbitrage programs, decoded venue fees for AMMs, 0 = not measured for routers/unknowns), landed tx count, success / spam / non-swap rates, and a resolved category (assigned identity > curated AMM seed > 7d arb-share auto-rule > unknown). Numeric filters are flat query params; SOL values in whole SOL, rates in percent. The windows reach 3 months back. The DEXs whose swaps are read are listed at https://pulsight.xyz/docs/data-coverage
+ * On-chain programs ranked over a window, up to 3 months: volume, users, revenue, transactions, and the rates of success, spam and transactions that are not swaps. Revenue is the net profit of an arbitrage program and the fees of a DEX; 0 means not measured. SOL filters are in whole SOL, rates in percent. The DEXs covered are listed at https://pulsight.xyz/docs/data-coverage
  */
 export const getProgramsLeaderboard = <ThrowOnError extends boolean = false>(options?: Options<GetProgramsLeaderboardData, ThrowOnError>) => (options?.client ?? client).get<GetProgramsLeaderboardResponses, GetProgramsLeaderboardErrors, ThrowOnError>({ url: '/api/programs/leaderboard', ...options });
 
 /**
- * Programs board summary
+ * Programs summary
  *
- * Board-level aggregates (volume routed, revert share, revenue extracted, programs indexed, new today, median, top-10 concentration) plus the log-binned volume distribution and per-metric filter histograms, computed over the same derived rows the leaderboard serves.
+ * The totals of the programs board (volume, share of failed transactions, revenue, programs, new today, median, share of the top 10), with the distribution of the volume and of each filter's figure.
  */
 export const getProgramsSummary = <ThrowOnError extends boolean = false>(options?: Options<GetProgramsSummaryData, ThrowOnError>) => (options?.client ?? client).get<GetProgramsSummaryResponses, GetProgramsSummaryErrors, ThrowOnError>({ url: '/api/programs/summary', ...options });
 
 /**
  * Program daily stats
  *
- * One program's per-day activity over the trailing 3 months: landed txs by kind (swap/arb/other), unique users, SOL-projected volume for both attribution roles, the raw arb + fee revenue components (the client folds them by the program's resolved category), and the failed side (failed swaps/arbs/other, landed no-CPI probes, fees burned). Days with no activity are absent. Also carries the derived per-window figures ("7d"/"30d"/"3m" — volume both roles, users, category-gated revenue, landed/failed txs, success/spam/non-swap rates), computed with the same formulas as the leaderboard rows.
+ * One program's activity per day over the last 3 months: transactions by kind (swap, arb, other), users, volume, revenue, failed transactions and the fees they burned. Days without activity are absent. The same figures over 7 days, 30 days and 3 months come with it.
  */
 export const getProgramsByProgramIdDaily = <ThrowOnError extends boolean = false>(options: Options<GetProgramsByProgramIdDailyData, ThrowOnError>) => (options.client ?? client).get<GetProgramsByProgramIdDailyResponses, GetProgramsByProgramIdDailyErrors, ThrowOnError>({ url: '/api/programs/{program_id}/daily', ...options });
 
 /**
  * Get the SOL/USD reference rate
  *
- * Returns USD per 1 SOL — the rate the ledger stamped on the newest landed transaction. Every stored USD figure is the stamp of its own row; this rate converts only a figure that has none. `sol_usd` is `null` when no stamped transaction exists yet; it is never `0`.
+ * Returns the USD price of 1 SOL at the newest transaction. Use it only for a figure that has no USD value of its own: every other USD figure is fixed when the trade executes. `sol_usd` is `null` when the price is unknown, never `0`.
  */
 export const getSolPrice = <ThrowOnError extends boolean = false>(options?: Options<GetSolPriceData, ThrowOnError>) => (options?.client ?? client).get<GetSolPriceResponses, GetSolPriceErrors, ThrowOnError>({ url: '/api/sol-price', ...options });
 
 /**
  * Service status
  *
- * Each public service's state, its uptime and daily history over the last 90 days, and the incidents of that window, newest first. No authentication required.
+ * Each public service's state, its uptime and daily history over the last 90 days, and the incidents of that period, newest first. No sign-in needed.
  */
 export const getStatus = <ThrowOnError extends boolean = false>(options?: Options<GetStatusData, ThrowOnError>) => (options?.client ?? client).get<GetStatusResponses, GetStatusErrors, ThrowOnError>({ url: '/api/status', ...options });
 
@@ -638,7 +638,7 @@ export const putStrategiesById = <ThrowOnError extends boolean = false>(options:
 /**
  * Get My Subscription
  *
- * Returns the current user's subscription info including limits and usage.
+ * Returns your plan, its limits and what you have used.
  */
 export const getSubscriptionsMe = <ThrowOnError extends boolean = false>(options?: Options<GetSubscriptionsMeData, ThrowOnError>) => (options?.client ?? client).get<GetSubscriptionsMeResponses, GetSubscriptionsMeErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -649,7 +649,7 @@ export const getSubscriptionsMe = <ThrowOnError extends boolean = false>(options
 /**
  * List Swaps
  *
- * Returns the ledger's trade rows filtered by `mint` and/or one-or-more `trader` params (AND-combined; at least one required). `trader` may be repeated (trader=a&trader=b) or comma-separated. `pool` narrows to one or more markets by the trade's primary pool and accepts the same repeated/comma-separated forms, OR-combined — pass the whole set when a token's market spans several pools (a graduated token's bonding curve plus the pool it migrated to). Every money field is a `{sol, usd}` pair fixed at execution (lamports and micro-USD); each figure is null only when the row is flagged unpriced in that currency and the figure is 0, so a row flagged unpriced still states the fees and costs it paid. A quote-registry mint (SOL or a registered dollar) lists the legs whose base it is, keyed by the leg, with no realized PnL. All time params are optional; with none supplied the latest rows are returned. Trades go back 90 days. Supports RFC3339 from/to, Unix epoch from_ts/to_ts, and cursor-based before_ts (returns the latest rows strictly older than the cursor — no lower bound, so pagination crosses activity gaps). A page never ends inside a second: when `limit` falls inside a second, the page stops before it and the next page returns it whole, so a page can hold fewer than `limit` rows while older rows remain, and a page that is a single second returns that whole second, up to 5000 rows. Page by passing the oldest returned row's second (`floor(ts_ms / 1000)`) as before_ts until a page comes back empty; no row is skipped or repeated.
+ * Returns trades filtered by `mint`, by one or more `trader`, or both; at least one is required. `trader` and `pool` can be repeated or comma-separated, and several pools are combined with OR. Each amount is a `{sol, usd}` pair fixed at execution, in lamports and micro-USD, `null` when it has no price. Trades go back 90 days; without dates, the latest come first. To page, pass the second of the oldest row (`floor(ts_ms / 1000)`) as `before_ts` until a page is empty. A page never stops inside a second, so it can hold fewer rows than `limit`, or up to 5,000 when they all share one second.
  */
 export const getSwaps = <ThrowOnError extends boolean = false>(options?: Options<GetSwapsData, ThrowOnError>) => (options?.client ?? client).get<GetSwapsResponses, GetSwapsErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -660,42 +660,42 @@ export const getSwaps = <ThrowOnError extends boolean = false>(options?: Options
 /**
  * Tip adoption series
  *
- * The share of landed transactions and of traded value that paid a tip, per bucket of at least an hour (at most about 180 buckets), with the counts and volumes in both currencies behind each share. A share is null where its denominator is zero; the last bucket is still filling.
+ * The share of transactions and of traded value that paid a tip, over time, in steps of an hour or more, with the counts and volumes behind it. A share is `null` when nothing traded. The last step is still filling.
  */
 export const getTipsAdoption = <ThrowOnError extends boolean = false>(options?: Options<GetTipsAdoptionData, ThrowOnError>) => (options?.client ?? client).get<GetTipsAdoptionResponses, GetTipsAdoptionErrors, ThrowOnError>({ url: '/api/tips/adoption', ...options });
 
 /**
  * Global tip stats
  *
- * The window's tipped transactions, tips and priority fees in both currencies, the median, 90th and 99th percentile tip, and the share of landed transactions and traded value that tipped; `previous` carries the same figures over the window of equal length before it (absent for `all` and when the ledger does not cover it). `all` is the last 90 days.
+ * The window's tipped transactions, tips and priority fees in both currencies, the median, 90th and 99th percentile tip, and the share of transactions and of traded value that tipped. `previous` has the same figures for the window before it; it is absent for `all`, which is the last 90 days.
  */
 export const getTipsGlobal = <ThrowOnError extends boolean = false>(options?: Options<GetTipsGlobalData, ThrowOnError>) => (options?.client ?? client).get<GetTipsGlobalResponses, GetTipsGlobalErrors, ThrowOnError>({ url: '/api/tips/global', ...options });
 
 /**
  * Tip series
  *
- * The window's tip figures per bucket (60 s up to 4 h, or a day for the 90-day window; at most 180 buckets): tipped transactions, tips and priority fees in both currencies, and the median, 90th and 99th percentile tip. Buckets without a tipped transaction are absent; the last bucket is still filling.
+ * The window's tips over time, in at most 180 steps of 60 seconds to a day: transactions, tips and priority fees in both currencies, and the median, 90th and 99th percentile tip. Steps without a tipped transaction are absent. The last one is still filling.
  */
 export const getTipsSeries = <ThrowOnError extends boolean = false>(options?: Options<GetTipsSeriesData, ThrowOnError>) => (options?.client ?? client).get<GetTipsSeriesResponses, GetTipsSeriesErrors, ThrowOnError>({ url: '/api/tips/series', ...options });
 
 /**
  * Tip service dominance
  *
- * Every tip service with a tipped transaction in the window, by tipped transactions descending: its share of the tipped transactions and of the tips paid, the tips in both currencies, the mean, median and 90th percentile tip, and `prev_share_pct`, its share over the window of equal length before (null for `all` and when the ledger does not cover it).
+ * Every tip service used in the window, most used first. Each has its share of the tipped transactions and of the tips paid, its tips in both currencies, and the mean, median and 90th percentile tip. `prev_share_pct` is its share over the window before, `null` for `all`.
  */
 export const getTipsServices = <ThrowOnError extends boolean = false>(options?: Options<GetTipsServicesData, ThrowOnError>) => (options?.client ?? client).get<GetTipsServicesResponses, GetTipsServicesErrors, ThrowOnError>({ url: '/api/tips/services', ...options });
 
 /**
  * Tip service series
  *
- * Each tip service's tipped transactions per bucket over the window, on the bucket grid of /api/tips/series: `buckets` lists every bucket start and each service's counts align with it, zero-filled. Services are ordered by the window's tipped transactions, descending.
+ * Each tip service's tipped transactions over time, on the same steps as /api/tips/series. `buckets` lists the start of every step, and each service has one count per step, 0 included. The most used service comes first.
  */
 export const getTipsServicesSeries = <ThrowOnError extends boolean = false>(options?: Options<GetTipsServicesSeriesData, ThrowOnError>) => (options?.client ?? client).get<GetTipsServicesSeriesResponses, GetTipsServicesSeriesErrors, ThrowOnError>({ url: '/api/tips/services/series', ...options });
 
 /**
  * List Token Filters
  *
- * Returns the saved Tokens-board filter presets of one surface belonging to the authenticated user.
+ * Returns your token filter presets for the listing or one of its columns.
  */
 export const getTokenFilters = <ThrowOnError extends boolean = false>(options?: Options<GetTokenFiltersData, ThrowOnError>) => (options?.client ?? client).get<GetTokenFiltersResponses, GetTokenFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -706,7 +706,7 @@ export const getTokenFilters = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Create Token Filter
  *
- * Creates a new Tokens-board filter preset for the authenticated user, on one surface: the listing or one pulse column. The plan's saved-filter cap and the single default are per surface.
+ * Creates a token filter preset for the listing or one of its three columns. Each has its own default preset and its own limit, set by your plan.
  */
 export const postTokenFilters = <ThrowOnError extends boolean = false>(options: Options<PostTokenFiltersData, ThrowOnError>) => (options.client ?? client).post<PostTokenFiltersResponses, PostTokenFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -721,7 +721,7 @@ export const postTokenFilters = <ThrowOnError extends boolean = false>(options: 
 /**
  * Delete Token Filter
  *
- * Permanently removes a Tokens-board filter preset belonging to the authenticated user.
+ * Deletes one of your token filter presets.
  */
 export const deleteTokenFiltersById = <ThrowOnError extends boolean = false>(options: Options<DeleteTokenFiltersByIdData, ThrowOnError>) => (options.client ?? client).delete<DeleteTokenFiltersByIdResponses, DeleteTokenFiltersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -732,7 +732,7 @@ export const deleteTokenFiltersById = <ThrowOnError extends boolean = false>(opt
 /**
  * Get Token Filter
  *
- * Returns a specific Tokens-board filter preset by ID.
+ * Returns one of your token filter presets.
  */
 export const getTokenFiltersById = <ThrowOnError extends boolean = false>(options: Options<GetTokenFiltersByIdData, ThrowOnError>) => (options.client ?? client).get<GetTokenFiltersByIdResponses, GetTokenFiltersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -743,7 +743,7 @@ export const getTokenFiltersById = <ThrowOnError extends boolean = false>(option
 /**
  * Update Token Filter
  *
- * Replaces an existing Tokens-board filter preset for the authenticated user.
+ * Replaces one of your token filter presets.
  */
 export const putTokenFiltersById = <ThrowOnError extends boolean = false>(options: Options<PutTokenFiltersByIdData, ThrowOnError>) => (options.client ?? client).put<PutTokenFiltersByIdResponses, PutTokenFiltersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -758,7 +758,7 @@ export const putTokenFiltersById = <ThrowOnError extends boolean = false>(option
 /**
  * List Trader Filters
  *
- * Returns all saved filter presets belonging to the authenticated user.
+ * Returns your trader filter presets.
  */
 export const getTraderFilters = <ThrowOnError extends boolean = false>(options?: Options<GetTraderFiltersData, ThrowOnError>) => (options?.client ?? client).get<GetTraderFiltersResponses, GetTraderFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -769,7 +769,7 @@ export const getTraderFilters = <ThrowOnError extends boolean = false>(options?:
 /**
  * Create Trader Filter
  *
- * Creates a new filter preset for the authenticated user.
+ * Creates a trader filter preset.
  */
 export const postTraderFilters = <ThrowOnError extends boolean = false>(options: Options<PostTraderFiltersData, ThrowOnError>) => (options.client ?? client).post<PostTraderFiltersResponses, PostTraderFiltersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -784,7 +784,7 @@ export const postTraderFilters = <ThrowOnError extends boolean = false>(options:
 /**
  * Delete Trader Filter
  *
- * Permanently removes a filter preset belonging to the authenticated user.
+ * Deletes one of your trader filter presets.
  */
 export const deleteTraderFiltersById = <ThrowOnError extends boolean = false>(options: Options<DeleteTraderFiltersByIdData, ThrowOnError>) => (options.client ?? client).delete<DeleteTraderFiltersByIdResponses, DeleteTraderFiltersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -806,7 +806,7 @@ export const getTraderFiltersById = <ThrowOnError extends boolean = false>(optio
 /**
  * Update Trader Filter
  *
- * Replaces an existing filter preset for the authenticated user.
+ * Replaces one of your trader filter presets.
  */
 export const putTraderFiltersById = <ThrowOnError extends boolean = false>(options: Options<PutTraderFiltersByIdData, ThrowOnError>) => (options.client ?? client).put<PutTraderFiltersByIdResponses, PutTraderFiltersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -821,7 +821,7 @@ export const putTraderFiltersById = <ThrowOnError extends boolean = false>(optio
 /**
  * List Traders
  *
- * Retrieves a list of traders supporting advanced filtering and sorting. The page is ranked by `sort_by` at `window`; every row carries its 7d and 30d figures, plus the 1d and lifetime families the window or `extra_windows` names.
+ * Returns traders, filtered, and ranked by `sort_by` over `window`. Every row carries its figures over 7 and 30 days, plus those of the window and of `extra_windows`.
  */
 export const getTraders = <ThrowOnError extends boolean = false>(options?: Options<GetTradersData, ThrowOnError>) => (options?.client ?? client).get<GetTradersResponses, GetTradersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -832,7 +832,7 @@ export const getTraders = <ThrowOnError extends boolean = false>(options?: Optio
 /**
  * Get Trader by Wallet
  *
- * Retrieves a trader's aggregated statistics by their wallet address.
+ * Returns one trader's figures.
  */
 export const getTradersByWalletByWalletAddress = <ThrowOnError extends boolean = false>(options: Options<GetTradersByWalletByWalletAddressData, ThrowOnError>) => (options.client ?? client).get<GetTradersByWalletByWalletAddressResponses, GetTradersByWalletByWalletAddressErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -843,7 +843,7 @@ export const getTradersByWalletByWalletAddress = <ThrowOnError extends boolean =
 /**
  * Search Traders
  *
- * Finds leaderboard traders by wallet address: a full base58 address matches exactly, anything shorter matches as an address prefix.
+ * Finds traders by wallet address, whole or by its first characters.
  */
 export const getTradersSearch = <ThrowOnError extends boolean = false>(options?: Options<GetTradersSearchData, ThrowOnError>) => (options?.client ?? client).get<GetTradersSearchResponses, GetTradersSearchErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -868,7 +868,7 @@ export const getTradersByWalletAddressCashback = <ThrowOnError extends boolean =
 /**
  * Reward history of a wallet
  *
- * One wallet's reward events, newest first, paged: both its claim_cashback executions and the holder-reward payouts pushed to it, interleaved in one timestamp order and told apart by `kind`. A claim carries the pump program it swept; a payout carries the coin that paid it. Read from the `cashback_claims` and `holder_reward_payouts` ledgers. `amount` is in the event's quote-mint base units, `amount_lamports` and `amount_usd` are its value stamped at execution, and `amount_lamports` is zero on an event whose quote could not be priced in SOL — `priced` says which.
+ * One wallet's rewards, newest first: the cashback it claimed and the holder rewards it received, told apart by `kind`. A claim names the pump.fun program it came from, a payout the coin that paid it. `amount` is in base units of the token paid, `amount_lamports` and `amount_usd` are its value at execution. When it has no SOL price, `amount_lamports` is 0 and `priced` is false.
  */
 export const getTradersByWalletAddressCashbackClaims = <ThrowOnError extends boolean = false>(options: Options<GetTradersByWalletAddressCashbackClaimsData, ThrowOnError>) => (options.client ?? client).get<GetTradersByWalletAddressCashbackClaimsResponses, GetTradersByWalletAddressCashbackClaimsErrors, ThrowOnError>({ url: '/api/traders/{walletAddress}/cashback/claims', ...options });
 
@@ -884,7 +884,7 @@ export const getTradersByWalletAddressCopyRelations = <ThrowOnError extends bool
 /**
  * List Trader Created Tokens
  *
- * Mints created by this wallet (from `mint_creators`), newest first, each with a graduation flag. Empty array for non-creators.
+ * The tokens this wallet created, newest first, and whether each graduated. Empty when it created none.
  */
 export const getTradersByWalletAddressCreatedTokens = <ThrowOnError extends boolean = false>(options: Options<GetTradersByWalletAddressCreatedTokensData, ThrowOnError>) => (options.client ?? client).get<GetTradersByWalletAddressCreatedTokensResponses, GetTradersByWalletAddressCreatedTokensErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -900,7 +900,7 @@ export const getTradersByWalletAddressNeighbours = <ThrowOnError extends boolean
 /**
  * Get Trader Daily PnL Series
  *
- * Returns daily realised PnL points (oldest first) for a trader, folded from its `trader_hourly` rows: realized PnL with the arb take-home, the cost lines, the rewards, net PnL and the transaction record, in both currencies.
+ * Returns a trader's PnL per day, oldest first, in both currencies: realized PnL with arbitrage, costs, rewards, net PnL and transactions.
  */
 export const getTradersByWalletAddressPnlSeries = <ThrowOnError extends boolean = false>(options: Options<GetTradersByWalletAddressPnlSeriesData, ThrowOnError>) => (options.client ?? client).get<GetTradersByWalletAddressPnlSeriesResponses, GetTradersByWalletAddressPnlSeriesErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -948,7 +948,7 @@ export const getTradersByWalletAddressTokens = <ThrowOnError extends boolean = f
 /**
  * List Webhook Notifiers
  *
- * Returns a list of webhook notifiers belonging to the authenticated user.
+ * Returns your webhook notifiers.
  */
 export const getWebhookNotifiers = <ThrowOnError extends boolean = false>(options?: Options<GetWebhookNotifiersData, ThrowOnError>) => (options?.client ?? client).get<GetWebhookNotifiersResponses, GetWebhookNotifiersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -959,7 +959,7 @@ export const getWebhookNotifiers = <ThrowOnError extends boolean = false>(option
 /**
  * Create Webhook Notifier
  *
- * Creates a new webhook notifier for the authenticated user.
+ * Creates a webhook notifier.
  */
 export const postWebhookNotifiers = <ThrowOnError extends boolean = false>(options: Options<PostWebhookNotifiersData, ThrowOnError>) => (options.client ?? client).post<PostWebhookNotifiersResponses, PostWebhookNotifiersErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -974,7 +974,7 @@ export const postWebhookNotifiers = <ThrowOnError extends boolean = false>(optio
 /**
  * Delete Webhook Notifier
  *
- * Deletes a webhook notifier owned by the authenticated user.
+ * Deletes one of your webhook notifiers.
  */
 export const deleteWebhookNotifiersById = <ThrowOnError extends boolean = false>(options: Options<DeleteWebhookNotifiersByIdData, ThrowOnError>) => (options.client ?? client).delete<DeleteWebhookNotifiersByIdResponses, DeleteWebhookNotifiersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -985,7 +985,7 @@ export const deleteWebhookNotifiersById = <ThrowOnError extends boolean = false>
 /**
  * Get Webhook Notifier
  *
- * Returns a specific webhook notifier owned by the authenticated user.
+ * Returns one of your webhook notifiers.
  */
 export const getWebhookNotifiersById = <ThrowOnError extends boolean = false>(options: Options<GetWebhookNotifiersByIdData, ThrowOnError>) => (options.client ?? client).get<GetWebhookNotifiersByIdResponses, GetWebhookNotifiersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
@@ -996,7 +996,7 @@ export const getWebhookNotifiersById = <ThrowOnError extends boolean = false>(op
 /**
  * Update Webhook Notifier
  *
- * Updates an existing webhook notifier owned by the authenticated user.
+ * Updates one of your webhook notifiers.
  */
 export const patchWebhookNotifiersById = <ThrowOnError extends boolean = false>(options: Options<PatchWebhookNotifiersByIdData, ThrowOnError>) => (options.client ?? client).patch<PatchWebhookNotifiersByIdResponses, PatchWebhookNotifiersByIdErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],

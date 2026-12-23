@@ -10,23 +10,23 @@ export type ServiceIncident = {
      */
     id?: string;
     /**
-     * Impact is how badly the named services are affected while the incident is open.
+     * How badly the named services are affected while the incident is open.
      */
     impact?: 'degraded' | 'outage';
     /**
-     * ResolvedAt is when it was resolved; null while open.
+     * When it was resolved. Null while open.
      */
     resolved_at?: string;
     /**
-     * Services are the keys of the services affected.
+     * The keys of the services affected.
      */
     services?: Array<string>;
     /**
-     * StartedAt is when the incident was opened.
+     * When the incident was opened.
      */
     started_at?: string;
     /**
-     * Status is where the incident stands.
+     * Where the incident stands.
      */
     status?: 'investigating' | 'identified' | 'monitoring' | 'resolved';
     /**
@@ -34,71 +34,72 @@ export type ServiceIncident = {
      */
     title?: string;
     /**
-     * Updates are the incident's messages, newest first.
+     * The incident's messages, newest first.
      */
     updates?: Array<ServiceIncidentUpdate>;
 };
 
 export type ServiceIncidentUpdate = {
     /**
-     * CreatedAt is when it was posted.
+     * When it was posted.
      */
     created_at?: string;
     /**
-     * Message is the update's text.
+     * The update's text.
      */
     message?: string;
     /**
-     * Status is the status the update moved the incident to.
+     * The status the update moved the incident to.
      */
     status?: 'investigating' | 'identified' | 'monitoring' | 'resolved';
 };
 
 export type ServiceStatus = {
     /**
-     * CheckedAt is when the services were last checked.
+     * When the services were last checked.
      */
     checked_at?: string;
     /**
-     * Incidents are the open incidents and those of the history window, newest first.
+     * The open incidents and the recent ones, newest first.
      */
     incidents?: Array<ServiceIncident>;
     /**
-     * Services are the public services in display order.
+     * The public services in display order.
      */
     services?: Array<ServiceStatusEntry>;
     /**
-     * State is the worst state among the services.
+     * The worst state among the services.
      */
     state?: 'operational' | 'degraded' | 'outage';
 };
 
 export type ServiceStatusDay = {
     /**
-     * Date is the UTC date, YYYY-MM-DD.
+     * The UTC date, YYYY-MM-DD.
      */
     date?: string;
     /**
-     * DegradedMinutes counts the minutes checked degraded.
+     * The number of minutes the service was degraded.
      */
     degraded_minutes?: number;
     /**
-     * OutageMinutes counts the minutes checked in outage.
+     * The number of minutes the service was down.
      */
     outage_minutes?: number;
     /**
-     * State colours the day: outage from 10 minutes of outage, degraded from 5 minutes of either, no_data without checks.
+     * The day's state: `outage` from 10 minutes of outage, `degraded` from 5 minutes of either,
+     * `no_data` when nothing was checked.
      */
     state?: 'operational' | 'degraded' | 'outage' | 'no_data';
     /**
-     * Uptime is the percentage of the day's checked minutes not in outage; null without any.
+     * The share of the day without an outage, in percent. Null when nothing was checked.
      */
     uptime?: number;
 };
 
 export type ServiceStatusEntry = {
     /**
-     * Days is the history, oldest first, one day per UTC date; empty while the history is unreadable.
+     * One entry per UTC day, oldest first. Empty while the history cannot be read.
      */
     days?: Array<ServiceStatusDay>;
     /**
@@ -106,22 +107,22 @@ export type ServiceStatusEntry = {
      */
     key?: 'website' | 'api' | 'data' | 'backtests' | 'datastream' | 'mcp';
     /**
-     * Name is the service's public name.
+     * The service's public name.
      */
     name?: string;
     /**
-     * State is the service's state now, an open incident naming it included.
+     * The service's state now, with any open incident.
      */
     state?: 'operational' | 'degraded' | 'outage';
     /**
-     * Uptime is the percentage of checked minutes not in outage over the history window; null without any.
+     * The share of the last days without an outage, in percent. Null when nothing was checked.
      */
     uptime?: number;
 };
 
 export type InternalAdaptersPrimaryHttpHandlerConfluencePreviewRequest = {
     /**
-     * Node is the node's data, as the strategy holds it.
+     * The node's data, as the strategy holds it.
      */
     node?: PulsightInternalCoreDomainStrategyWalletConfluenceCondition;
 };
@@ -144,8 +145,8 @@ export type InternalAdaptersPrimaryHttpHandlerPaginatedCreditLedger = {
 
 export type InternalAdaptersPrimaryHttpHandlerSimulationAssumptionsResponse = {
     /**
-     * SimulationAssumptions is the list every run's
-     * summary.simulation_assumptions and every preview carry.
+     * What a backtest leaves out, in plain sentences. It is the same list as in each run's
+     * `summary.simulation_assumptions`.
      */
     simulation_assumptions?: Array<string>;
 };
@@ -158,18 +159,17 @@ export type InternalAdaptersPrimaryHttpHandlerStrategyListItem = {
 export type InternalAdaptersPrimaryHttpHandlerStrategyRunPoint = {
     backtest_id?: string;
     /**
-     * CreatedAt is when the run was submitted, the key the series is
-     * ordered by.
+     * When the run was submitted. The series is in this order.
      */
     created_at?: string;
     roi_pct?: number;
     /**
-     * TimeFrom and TimeTo bound the window the run replayed.
+     * The start of the window the run replayed.
      */
     time_from?: string;
     time_to?: string;
     /**
-     * TotalPnlSol is the run's summary.total_pnl_sol, not a running sum.
+     * The run's own `summary.total_pnl_sol`.
      */
     total_pnl_sol?: number;
 };
@@ -177,35 +177,29 @@ export type InternalAdaptersPrimaryHttpHandlerStrategyRunPoint = {
 export type InternalAdaptersPrimaryHttpHandlerStrategyStats = {
     draft?: boolean;
     /**
-     * LastRunAt is when that run finished, or when it was submitted
-     * while it has not finished.
+     * When that run finished, or when it was submitted if it has not.
      */
     last_run_at?: string;
     /**
-     * LastRunPnlSol is that run's summary.total_pnl_sol; null until
-     * the run has a summary.
+     * That run's `summary.total_pnl_sol`. Null until the run has a summary.
      */
     last_run_pnl_sol?: number;
     /**
-     * LastRunStatus is the status of the newest run by created_at,
-     * whatever its outcome.
+     * The status of the newest run.
      */
     last_run_status?: string;
     /**
-     * LastRunTrades is that run's summary.trades: every fill, buys
-     * included.
+     * That run's `summary.trades`: every fill, buys included.
      */
     last_run_trades?: number;
     /**
-     * LastRunWinRatePct is that run's wins / (wins + losses) × 100, the
-     * win rate the run page shows; null until the run has closed a trade.
+     * That run's win rate, in percent: wins / (wins + losses). Null until the run has closed a
+     * trade.
      */
     last_run_win_rate_pct?: number;
     /**
-     * RunPoints is one point per `done` run among the newest 20 by
-     * created_at, in ascending created_at order. Each point carries
-     * that run's own total_pnl_sol, never a running sum: runs differ
-     * in window and scope, so their PnL does not add up to an equity.
+     * One point per `done` run among the 20 newest, oldest first. Each has that run's own
+     * `total_pnl_sol`: do not add them up, since runs differ in window and tokens.
      */
     run_points?: Array<InternalAdaptersPrimaryHttpHandlerStrategyRunPoint>;
     total_runs?: number;
@@ -249,17 +243,16 @@ export type InternalAdaptersPrimaryHttpHandlerBacktestSettingsResponse = {
 
 export type InternalAdaptersPrimaryHttpHandlerBacktestSubmitErrorResponse = {
     /**
-     * Code is CREDIT_EXHAUSTED on a 402 and BACKTEST_LIMIT on a 429.
+     * `CREDIT_EXHAUSTED` on a 402, `BACKTEST_LIMIT` on a 429.
      */
     code?: string;
     /**
-     * Cost is the credits the submission holds, on a 402: the run's price over
-     * its scope's token slots.
+     * On a 402, the credits the run needs to start.
      */
     cost?: number;
     error?: string;
     /**
-     * Limit is the plan's number of runs pending or running at once, on a 429.
+     * On a 429, how many runs your plan lets wait or run at once.
      */
     limit?: number;
 };
@@ -279,21 +272,15 @@ export type InternalAdaptersPrimaryHttpHandlerNeighborRowResponse = {
     follow_rate?: number;
     hits?: number;
     /**
-     * MedSlotDelta is the median signed slot gap (neighbour minus subject), so
-     * a negative value means the neighbour traded first. Real copy-trading
-     * clusters at 1-2 slots, while coincidence scatters over tens of slots.
-     * Zero means the SAME block, the
-     * tightest gap this endpoint can report: the source data carries no
-     * transaction index, so which of the two went first inside that block is
-     * unknown, not absent.
+     * The median gap in slots between the two wallets' trades. A negative value means the neighbour
+     * traded first. Copy trading sits at 1 or 2 slots, coincidence spreads over tens. Zero means
+     * the same block, where the order is unknown.
      */
     med_slot_delta?: number;
     mutual_rate?: number;
     neighbor_entries?: number;
     /**
-     * Stats is the neighbour's own 30d record. Omitted entirely when unknown
-     * — a wallet with no activity in the window, or a failed stats read. The
-     * client renders that as "—", never as zeroes.
+     * The neighbour's own figures over 30 days. Absent when they are unknown.
      */
     stats?: InternalAdaptersPrimaryHttpHandlerNeighborStatsResponse;
     wallet?: string;
@@ -301,7 +288,7 @@ export type InternalAdaptersPrimaryHttpHandlerNeighborRowResponse = {
 
 export type InternalAdaptersPrimaryHttpHandlerNeighborStatsResponse = {
     /**
-     * LAMPORTS — named for the unit, unlike the TraderStats field it comes from.
+     * In lamports.
      */
     realized_pnl_lamports?: number;
     realized_roi_pct?: number;
@@ -311,7 +298,8 @@ export type InternalAdaptersPrimaryHttpHandlerNeighborStatsResponse = {
 export type InternalAdaptersPrimaryHttpHandlerOhlcvRow = {
     base_reserve?: number;
     /**
-     * The Sol volumes and depth are in lamports, their Usd twins in micro-USD.
+     * The volume bought during the candle, in lamports. The fields that end in `_usd` are in
+     * micro-USD.
      */
     buy_volume_sol?: number;
     buy_volume_usd?: number;
@@ -321,18 +309,16 @@ export type InternalAdaptersPrimaryHttpHandlerOhlcvRow = {
     high?: number;
     low?: number;
     /**
-     * Open, High, Low and Close are the price of one whole token in the
-     * `quote` asked for.
+     * The price of one whole token at the start of the candle, in the `quote` you asked for.
      */
     open?: number;
     quote_reserve?: number;
     sell_volume_sol?: number;
     sell_volume_usd?: number;
     /**
-     * SwapCount is every swap executed in the charted market over the bucket,
-     * the hops of routed trades and arbitrage included. A token's stats count
-     * trades instead, one per wallet and transaction with arbitrage left out,
-     * so the candles of a busy market add up to more than they do.
+     * Every swap in the charted market during the candle, with the steps of routed trades and
+     * arbitrage. A token's stats count trades instead, one per wallet and transaction without
+     * arbitrage, so they add up to less.
      */
     swap_count?: number;
     time?: number;
@@ -371,7 +357,7 @@ export type InternalAdaptersPrimaryHttpHandlerSnapshotRow = {
      */
     avg_rp_1d?: number;
     /**
-     * micro-USD twins of the eight figures above
+     * micro-USD
      */
     avg_rp_1d_usd?: number;
     /**
@@ -444,9 +430,8 @@ export type InternalAdaptersPrimaryHttpHandlerSnapshotRow = {
     med_sells_per_token?: number;
     median_buy_impact_pct_30d?: number;
     /**
-     * Buy-impact figures of the snapshot's wallet, the same fields and null
-     * rules as the trader listing: percent price move per constant-product
-     * buy, quote reserve before it in SOL, buys measured.
+     * The median price move of the wallet's buys over the last 7 days, in percent, as in the list
+     * of traders.
      */
     median_buy_impact_pct_7d?: number;
     median_entry_pool_sol_30d?: number;
@@ -456,7 +441,7 @@ export type InternalAdaptersPrimaryHttpHandlerSnapshotRow = {
     p90_buy_impact_pct_7d?: number;
     pnl_distribution?: Array<number>;
     /**
-     * the buckets measured on the USD stamps
+     * the same spread, measured in USD
      */
     pnl_distribution_usd?: Array<number>;
     /**
@@ -493,10 +478,8 @@ export type InternalAdaptersPrimaryHttpHandlerSolPriceResponse = {
 
 export type InternalAdaptersPrimaryHttpHandlerStrategyCreateRequest = {
     /**
-     * Config carries the visual node-graph DSL. Tagged `def` on the
-     * wire to match the frontend contract (pulsight/new-front/src/
-     * api/client.ts sends `{name, description, def}`); the Go field
-     * keeps its existing name so callers don't have to churn.
+     * The strategy definition. Its format is described at
+     * https://pulsight.xyz/docs/ai/strategy-json
      */
     def?: PulsightInternalCoreDomainStrategyStrategyDef;
     description?: string;
@@ -505,10 +488,8 @@ export type InternalAdaptersPrimaryHttpHandlerStrategyCreateRequest = {
 
 export type InternalAdaptersPrimaryHttpHandlerStrategyUpdateRequest = {
     /**
-     * Config carries the visual node-graph DSL. Tagged `def` on the
-     * wire to match the frontend contract (pulsight/new-front/src/
-     * api/client.ts sends `{name, description, def}`); the Go field
-     * keeps its existing name so callers don't have to churn.
+     * The strategy definition. Its format is described at
+     * https://pulsight.xyz/docs/ai/strategy-json
      */
     def?: PulsightInternalCoreDomainStrategyStrategyDef;
     description?: string;
@@ -517,9 +498,7 @@ export type InternalAdaptersPrimaryHttpHandlerStrategyUpdateRequest = {
 
 export type InternalAdaptersPrimaryHttpHandlerTokensRow = {
     /**
-     * The position's arbitrage-flagged trade rows. Shown alongside buy/sell,
-     * never subtracted from them: an arbitrage buy or sell is also counted
-     * there. The frontend hides the segment at 0.
+     * How many of the position's trades were arbitrage. They are also in the buy and sell counts.
      */
     arb_tx_count?: number;
     buy_tx_count?: number;
@@ -547,10 +526,8 @@ export type InternalAdaptersPrimaryHttpHandlerTokensRow = {
     mint_symbol?: string;
     pool_liquidity?: string;
     /**
-     * Rug-aware effective quote reserves of the mint's pool (lamports) and the
-     * exitability tier derived from them server-side. Together they let the row
-     * explain WHY a bag marks at ~0. null / "" mean unknown; the frontend
-     * renders no badge rather than a false rug.
+     * The SOL left in the token's pool, in lamports. With `pool_liquidity`, it says whether the
+     * position can still be sold. Null when unknown.
      */
     pool_quote_reserves?: number;
     realized_profit?: number;
@@ -622,66 +599,53 @@ export type PulsightInternalCoreDomainAggregatorAuthorityStat = {
 
 export type PulsightInternalCoreDomainAggregatorBondingCurveState = {
     /**
-     * The curve's condition is met: its program latched it, a price-target pool
-     * reached its target, or a graduation out of this curve is on file. It never
-     * returns to false.
+     * True once the curve is complete, or the token graduated from it. It never goes back to false.
      */
     complete?: boolean;
     /**
-     * How far the curve has gone, in its measure (decimal string): the tokens
-     * sold, the quote held, or the sqrt price's rise above the pool's opening
-     * one, 0 below it. null when no event of the curve stated it.
+     * How far the curve has gone, as a decimal string: the tokens sold, the quote raised, or the
+     * rise of the price, according to the curve's measure. Null when unknown.
      */
     done?: string;
     /**
-     * True iff a graduation is on file for this mint.
+     * True when the token graduated.
      */
     graduated?: boolean;
     /**
-     * Destination dex of the graduation; nil when not graduated.
+     * The DEX the token graduated to. Null when it has not graduated.
      */
     graduation_target_dex?: string;
     /**
-     * Curve venue slug — pumpfun_amm | raydium_launchpad | meteora_dbc | meteora_dlmm_pro.
+     * The launch venue: pumpfun_amm, raydium_launchpad, meteora_dbc or meteora_dlmm_pro.
      */
     launchpad?: string;
     /**
-     * The quantity done and target count: the base token's raw units for
-     * base_sold, the quote token's for quote_reserve, the pool's Q64.64 sqrt
-     * price for price_target.
+     * What `done` and `target` count: `base_sold` for tokens sold, in raw units, `quote_reserve`
+     * for the quote raised, in raw units, `price_target` for the pool's square root price, in
+     * Q64.64.
      */
     measure?: 'base_sold' | 'quote_reserve' | 'price_target';
     /**
-     * The curve's pool address, the value a Datastream curve frame carries in
-     * pool: this is the curve a frame reports when the two are equal. null when
-     * the address cannot be resolved, as for a graduation with no curve on file.
+     * The curve's pool address. It is the `pool` of the curve's Datastream events. Null when
+     * unknown.
      */
     pool?: string;
     /**
-     * How far the curve is toward completion, 0–100: the tokens sold over the
-     * sale allocation on a base_sold curve, the quote raised over the migration
-     * threshold on a quote_reserve one, the sqrt price's rise above the pool's
-     * opening one over the rise its price-target phase requires on a
-     * price_target one, as min(done ÷ target, 1) × 100, and 100 once complete.
-     * null when it is unknown, never 0.
+     * How close the curve is to completion, from 0 to 100. Null when unknown, never 0.
      */
     progress_pct?: number;
     /**
-     * The quantity at which the curve completes, in its measure (decimal
-     * string): the sale allocation, the migration threshold, or the rise of the
-     * sqrt price the pool's price-target phase requires, the opening sqrt price
-     * × (target_increase_bps − 10 000) ÷ 10 000. null when no event of the
-     * curve stated it.
+     * The amount at which the curve completes, in the same measure as `done`, as a decimal string.
+     * Null when unknown.
      */
     target?: string;
     /**
-     * Latest observed quote reserve of a pump.fun, LaunchLab or DBC curve, in
-     * lamports. 0 on a DLMM Pro pool and for a graduation with no curve trade on file.
+     * The latest SOL reserve of a pump.fun, LaunchLab or DBC curve, virtual SOL included, in
+     * lamports. 0 on a DLMM Pro pool, and when the curve has no known trade.
      */
     virtual_sol_lamports?: number;
     /**
-     * Latest observed base reserve of the curve (decimal string for JSON
-     * safety). "0" when no curve trade is on file.
+     * The latest token reserve of the curve, as a decimal string. "0" when it has no known trade.
      */
     virtual_token?: string;
 };
@@ -691,9 +655,8 @@ export type PulsightInternalCoreDomainAggregatorBundlerEntry = {
     initial_balance?: string;
     initial_pct_of_supply?: number;
     /**
-     * Label/LabelType identify a known wallet (e.g. "Bybit"/"cex") from the
-     * known-addresses registry; empty when unknown. Same provenance as
-     * HolderEntry.Label.
+     * The name of a known wallet, such as "Bybit". `label_type` gives its kind, such as "cex".
+     * Empty when unknown.
      */
     label?: string;
     label_type?: string;
@@ -716,8 +679,7 @@ export type PulsightInternalCoreDomainAggregatorCashbackBoardPage = {
     offset?: number;
     total?: number;
     /**
-     * Unit is the currency the page was ranked and filtered in (sol|usd);
-     * every row carries both.
+     * The currency the page was ranked and filtered in (sol or usd). Every row carries both.
      */
     unit?: string;
     window?: PulsightInternalCoreDomainAggregatorWindow;
@@ -725,34 +687,30 @@ export type PulsightInternalCoreDomainAggregatorCashbackBoardPage = {
 
 export type PulsightInternalCoreDomainAggregatorCashbackBoardRow = {
     /**
-     * CashbackVolumeLamports over TotalVolumeLamports is VolumeShare — nil
-     * when the window moved no volume (no share, which is not a 0% share).
+     * The window's volume on coins that pay cashback. Divided by `total_volume_lamports`, it gives
+     * `volume_share`, which is null when the wallet traded nothing.
      */
     cashback_volume_lamports?: number;
     cashback_volume_usd?: number;
     censored?: boolean;
     claim_count?: number;
     /**
-     * ClaimedLamports / ClaimCount — the cashback the wallet kept from its
-     * claims in the window, and how many claims.
+     * The cashback the wallet kept from its claims in the window. `claim_count` is the number of
+     * claims.
      */
     claimed_lamports?: number;
     claimed_usd?: number;
     /**
-     * EarnedLamports — cashback accrued in the window TO THIS WALLET'S OWN
-     * accumulator (executor-routed fills whose accumulator belongs to the
-     * filler are excluded).
+     * The cashback the wallet earned in the window, claimed or not.
      */
     earned_lamports?: number;
     /**
-     * The Usd twins are the same families on the row's USD stamps
-     * (micro-USD).
+     * The cashback earned, in micro-USD at execution, like every field that ends in `_usd`.
      */
     earned_usd?: number;
     /**
-     * Figures are the figures the request's `f=` clauses compared on this
-     * wallet, keyed by each clause's key as sent (`net_profit_7d`). Absent
-     * without a clause on a figure; a `tags` or `label` clause has none.
+     * The figures your `f=` filters compared on this wallet, under each filter's key, such as
+     * `net_profit_7d`. Absent without a filter on a figure.
      */
     figures?: {
         [key: string]: PulsightInternalCoreDomainAggregatorClauseFigure;
@@ -760,42 +718,32 @@ export type PulsightInternalCoreDomainAggregatorCashbackBoardRow = {
     first_seen_ms?: number;
     holder_reward_payouts?: number;
     /**
-     * HolderRewardsLamports / HolderRewardPayouts — what pump PAID this wallet
-     * in holder rewards in the window, in priced lamports, and the
-     * number of payouts behind it. Holder rewards are pushed, not claimed, so
-     * this one figure is already a receipt. RewardsTotalLamports is the board's
-     * default rank: cashback CLAIMED plus holder rewards RECEIVED, both cash
-     * basis — never cashback earned, which is an accrual of the same money.
+     * The holder rewards the wallet received in the window, in lamports. `holder_reward_payouts` is
+     * the number of payouts. `rewards_total_lamports`, the default ranking, adds the cashback
+     * claimed.
      */
     holder_rewards_lamports?: number;
     holder_rewards_usd?: number;
     last_active_ms?: number;
     pump_image?: string;
     /**
-     * Pump.fun profile enrichment (server-side, cached): the wallet's pump
-     * username and avatar when it has a profile. Always nil on a censored
-     * row — enrichment runs only on rows whose identity ships.
+     * The wallet's pump.fun user name, when it has a profile. Null on a row whose wallet is hidden.
      */
     pump_username?: string;
     /**
-     * Rank is 1-based within the requested window + filters (offset-aware).
+     * The row's rank in the window with your filters, starting at 1 and following `offset`.
      */
     rank?: number;
     rewards_total_lamports?: number;
     rewards_total_usd?: number;
     /**
-     * Tags are the derived classification tags (`deriveTags`), resolved for
-     * the whole page in one round trip so a row states what the wallet is
-     * without being expanded. Empty on a censored row, and nil when the
-     * enrichment query failed — best-effort by contract, never an error the
-     * board surfaces.
+     * The wallet's tags. Empty on a row whose wallet is hidden, null when they could not be read.
      */
     tags?: Array<string>;
     total_volume_lamports?: number;
     total_volume_usd?: number;
     /**
-     * Trader is empty on a censored landing row (Censored true): the figures
-     * stay real, the identity is withheld server-side.
+     * The wallet. Empty when `censored` is true: the figures are real, the wallet is hidden.
      */
     trader?: string;
     volume_share?: number;
@@ -804,32 +752,29 @@ export type PulsightInternalCoreDomainAggregatorCashbackBoardRow = {
 export type PulsightInternalCoreDomainAggregatorCashbackBoardSummary = {
     claim_count?: number;
     /**
-     * ClaimedLamports / ClaimCount: the population's kept claims and their
-     * count.
+     * The cashback these wallets claimed and kept. `claim_count` is the number of claims.
      */
     claimed_lamports?: number;
     claimed_usd?: number;
     earned_lamports?: number;
     /**
-     * The Usd twins are the same population figures on the USD stamps
-     * (micro-USD).
+     * The cashback earned, in micro-USD at execution, like every field that ends in `_usd`.
      */
     earned_usd?: number;
     /**
-     * Earners / EarnedLamports — wallets with any earned cashback in the
-     * window, and their summed earnings (the "% of pool" denominator).
+     * The number of wallets that earned cashback in the window. `earned_lamports` is what they
+     * earned together.
      */
     earners?: number;
     holder_reward_payouts?: number;
     /**
-     * HolderRewardsLamports / HolderRewardPayouts / RewardsTotalLamports —
-     * the same population's holder-reward side and the merged cash-basis
-     * total the board ranks on by default.
+     * The holder rewards these wallets received. `holder_reward_payouts` is the number of payouts,
+     * and `rewards_total_lamports` adds the cashback claimed.
      */
     holder_rewards_lamports?: number;
     holder_rewards_usd?: number;
     /**
-     * Population marks.
+     * The median cashback earned by these wallets.
      */
     median_earned_lamports?: number;
     median_earned_usd?: number;
@@ -842,39 +787,33 @@ export type PulsightInternalCoreDomainAggregatorCashbackBoardSummary = {
 
 export type PulsightInternalCoreDomainAggregatorCashbackClaimRow = {
     /**
-     * Amount is the event's raw amount in QuoteMint's base units — a claim's
-     * KEPT amount, a payout's receipt — and Priced says whether
-     * AmountLamports carries a SOL valuation of it.
+     * The amount, in base units of `quote_mint`: what the wallet kept from a claim, or received
+     * from a payout. `priced` says whether `amount_lamports` gives its value in SOL.
      */
     amount?: number;
     /**
-     * AmountGross is a cashback claim's RAW swept amount before the part the
-     * wallet immediately re-parked; Amount is what it KEPT. They differ on a
-     * park-resweep, where kept is legitimately zero and only the gross shows
-     * a claim happened at all. Zero on a payout, which cannot be parked.
+     * The whole cashback taken out by a claim, where `amount` is what the wallet kept: the two
+     * differ when it put a part back at once. Zero on a payout.
      */
     amount_gross?: number;
     amount_lamports?: number;
     /**
-     * AmountUsd is the event's value on its USD stamp (micro-USD).
+     * The reward's value at execution, in micro-USD.
      */
     amount_usd?: number;
     /**
-     * Kind is RewardKindCashbackClaim or RewardKindHolderReward.
+     * The reward: a cashback claim or a holder reward.
      */
     kind?: string;
     logo_uri?: string;
     /**
-     * Mint is the coin that paid a holder reward; empty on a claim, which is
-     * per-accumulator rather than per-coin.
+     * The coin that paid a holder reward. Empty on a cashback claim.
      */
     mint?: string;
     name?: string;
     /**
-     * PriceBasis says HOW AmountLamports was arrived at: "money" when the
-     * event was paid in WSOL or a USD stablecoin, "pool" when it was valued
-     * through the quote's own market at execution, "unpriced" when no SOL
-     * value could be stated.
+     * How `amount_lamports` was found: `money` for a reward paid in SOL or a dollar stablecoin,
+     * `pool` for one valued at its market price, `unpriced` for one with no SOL value.
      */
     price_basis?: string;
     priced?: boolean;
@@ -884,18 +823,15 @@ export type PulsightInternalCoreDomainAggregatorCashbackClaimRow = {
     quote_mint?: string;
     quote_name?: string;
     /**
-     * QuoteSymbol / QuoteName / QuoteLogoURI name QuoteMint — the token the
-     * reward was actually paid in, which on a holder-rewards coin is its
-     * pool's quote and only rarely WSOL. QuoteDecimals scales Amount into
-     * whole tokens and is -1 when unknown; it is per-token (PUMP 6, ZEC 8,
-     * XMR 12), so a reader must not assume a default.
+     * The symbol of the token the reward was paid in, with its name and logo. `quote_decimals`
+     * turns `amount` into whole tokens and is -1 when unknown. It differs from one token to
+     * another.
      */
     quote_symbol?: string;
     signature?: string;
     /**
-     * Symbol / Name / LogoURI name the paying coin so a payout renders as a
-     * token rather than a raw address. Empty on a claim, and on a coin whose
-     * metadata has not been fetched yet.
+     * The symbol of the coin that paid the reward, with its name and logo. Empty on a claim, and on
+     * a coin whose details are not known yet.
      */
     symbol?: string;
     timestamp?: string;
@@ -904,9 +840,7 @@ export type PulsightInternalCoreDomainAggregatorCashbackClaimRow = {
 export type PulsightInternalCoreDomainAggregatorCashbackClaimsPage = {
     items?: Array<PulsightInternalCoreDomainAggregatorCashbackClaimRow>;
     /**
-     * Kind is the reward kind this page was filtered to, empty when it carries
-     * both. Total counts the same set the items come from, so a caller never
-     * pages one kind against the other's count.
+     * The kind of reward you filtered on, which `total` counts. Empty when the page has both.
      */
     kind?: string;
     limit?: number;
@@ -926,12 +860,12 @@ export type PulsightInternalCoreDomainAggregatorCashbackProgramTotals = {
 
 export type PulsightInternalCoreDomainAggregatorClauseFigure = {
     /**
-     * Value is null when the wallet has no such measure.
+     * Null when the wallet has no such measure.
      */
     value?: number;
     /**
-     * ValueUsd is the same figure read in USD (micro-USD for money), present
-     * only where the currency changes it.
+     * The same figure read in USD, in micro-USD for an amount. Present only when the currency
+     * changes it.
      */
     value_usd?: number;
 };
@@ -951,31 +885,27 @@ export type PulsightInternalCoreDomainAggregatorCohortStat = {
 
 export type PulsightInternalCoreDomainAggregatorCopyRelation = {
     /**
-     * AvgLagSlots is the copier's mean delay behind the leader, in slots
-     * (0 = the same slot).
+     * The average delay of the copier, in slots. 0 is the same slot.
      */
     avg_lag_slots?: number;
     /**
-     * DaysSeen is the number of days of the window the relation was seen on.
+     * The number of days of the window the relation was seen on.
      */
     days_seen?: number;
     /**
-     * ReverseTokens is the same count in the other direction, at most a
-     * quarter of Tokens.
+     * The same count in the other direction. It is at most a quarter of `tokens`.
      */
     reverse_tokens?: number;
     /**
-     * SameSlotShare is the share of Tokens bought in the leader's own slot,
-     * 0..1.
+     * The share of `tokens` bought in the same slot as the leader, 0 to 1.
      */
     same_slot_share?: number;
     /**
-     * Tokens is the number of tokens the copier bought within 25 slots after
-     * the leader over the window.
+     * The number of tokens the copier bought within 25 slots after the leader over the window.
      */
     tokens?: number;
     /**
-     * Wallet is the other wallet of the relation.
+     * The other wallet of the relation.
      */
     wallet?: string;
 };
@@ -993,8 +923,8 @@ export type PulsightInternalCoreDomainAggregatorCosts = {
     tip?: PulsightInternalCoreDomainAggregatorMoney;
     tip_service?: string;
     /**
-     * TopUp is what the payer deposited into a pump holder-rewards pot in the
-     * transaction: a cost of the sender, which net PnL subtracts, and no fee.
+     * What the sender put into a pump.fun holder-rewards pot in the transaction. It is a cost,
+     * which net PnL subtracts, not a fee.
      */
     topup?: PulsightInternalCoreDomainAggregatorMoney;
 };
@@ -1002,17 +932,15 @@ export type PulsightInternalCoreDomainAggregatorCosts = {
 export type PulsightInternalCoreDomainAggregatorCreatedMintRow = {
     decimals?: number;
     /**
-     * FirstSeenTS proxies "created at" — the mint's first trade. nil when no
-     * trade is on file.
+     * The time of the token's first trade. Null when it never traded.
      */
     first_seen_ts?: string;
     /**
-     * Graduated is true iff the mint has any `mint_migrations` row.
+     * True when the token graduated.
      */
     graduated?: boolean;
     /**
-     * GraduationTargetDex is the most-recent migration's to_dex; nil when not
-     * graduated.
+     * The DEX the token last graduated to. Null when it has not graduated.
      */
     graduation_target_dex?: string;
     logo_uri?: string;
@@ -1048,62 +976,54 @@ export type PulsightInternalCoreDomainAggregatorDevStat = {
 
 export type PulsightInternalCoreDomainAggregatorGlobalTipStats = {
     /**
-     * P50TipLamports, P90TipLamports and P99TipLamports are the median, 90th
-     * and 99th percentile tip (t-digest estimates). Lamports only: there is no
-     * USD twin of a percentile.
+     * The median tip. With the 90th and 99th percentiles, it is an estimate, in lamports only.
      */
     p50_tip_lamports?: number;
     p90_tip_lamports?: number;
     p99_tip_lamports?: number;
     /**
-     * Previous holds the same figures over the window of equal length just
-     * before this one. Omitted for `all`, and when the ledger does not cover
-     * that window.
+     * The same figures over the window just before this one. Absent for `all`, and when Pulsight's
+     * data does not go back that far.
      */
     previous?: PulsightInternalCoreDomainAggregatorTipPeriodStats;
     /**
-     * PriorityFeeSum is the priority fees the tipped transactions paid
-     * alongside their tips, in lamports.
+     * The priority fees the tipped transactions paid alongside their tips, in lamports.
      */
     priority_fee_sum?: number;
     priority_fee_sum_usd?: number;
     /**
-     * SwapCount is every landed transaction of the period, tipped or not,
-     * read off the hourly program plane with each hour weighted by its
-     * overlap with the period.
+     * Every transaction of the window, tipped or not.
      */
     swap_count?: number;
     /**
-     * TipAvgLamports is the mean tip per tipped transaction.
+     * The mean tip per tipped transaction.
      */
     tip_avg_lamports?: number;
     tip_avg_usd?: number;
     /**
-     * TipCount is the number of tipped transactions.
+     * The number of tipped transactions.
      */
     tip_count?: number;
     /**
-     * TipSumLamports is the tips those transactions paid.
+     * The tips those transactions paid.
      */
     tip_sum_lamports?: number;
     tip_sum_usd?: number;
     /**
-     * TippedFraction is tip_count / swap_count (0..1).
+     * `tip_count` / `swap_count`, from 0 to 1.
      */
     tipped_fraction?: number;
     /**
-     * TippedVolumeFraction is tipped_volume_lamports / total_volume_lamports
-     * (0..1).
+     * `tipped_volume_lamports` / `total_volume_lamports`, from 0 to 1.
      */
     tipped_volume_fraction?: number;
     /**
-     * TippedVolumeLamports is the value the tipped transactions traded.
+     * The value the tipped transactions traded.
      */
     tipped_volume_lamports?: number;
     tipped_volume_usd?: number;
     /**
-     * TotalVolumeLamports is the value every landed transaction traded,
-     * weighted like SwapCount.
+     * The value every transaction of the window traded.
      */
     total_volume_lamports?: number;
     total_volume_usd?: number;
@@ -1119,9 +1039,8 @@ export type PulsightInternalCoreDomainAggregatorHolderEntry = {
     is_insider?: boolean;
     is_sniper?: boolean;
     /**
-     * Label/LabelType identify a known wallet (e.g. "Bybit"/"cex",
-     * "Pump.fun Fees"/"fee") from the known-addresses registry; empty when
-     * unknown.
+     * The name of a known wallet, such as "Bybit". `label_type` gives its kind, such as "cex".
+     * Empty when unknown.
      */
     label?: string;
     label_type?: string;
@@ -1142,23 +1061,25 @@ export type PulsightInternalCoreDomainAggregatorHop = {
 
 export type PulsightInternalCoreDomainAggregatorLegsExportCatalog = {
     /**
-     * Days are the exportable UTC days, newest first (YYYY-MM-DD).
+     * The UTC days you can download, newest first (YYYY-MM-DD).
      */
     days?: Array<string>;
     /**
-     * Facts are the token facts files every exportable day carries.
+     * The token facts files of each day.
      */
     facts?: Array<string>;
     /**
-     * InsidersSinceMs is when the insider plane found its first insider (unix ms), 0 before it found any; insider holdings before it are unknown.
+     * When Pulsight found its first insider, in unix milliseconds, 0 before that. No insider is
+     * known before it.
      */
     insiders_since_ms?: number;
     /**
-     * LedgerStartMs is the time of the oldest leg the ledger holds (unix ms), 0 when it holds none; a pool's swaps before it are unknown.
+     * The time of the oldest swap Pulsight holds, in unix milliseconds, 0 when it holds none. A
+     * pool's swaps before it are unknown.
      */
     ledger_start_ms?: number;
     /**
-     * Parts is how many parts each day is split into; a pool's legs are always in part pool_id % parts.
+     * How many parts each day is split into. A pool is always in part `pool_id % parts`.
      */
     parts?: number;
 };
@@ -1169,7 +1090,7 @@ export type PulsightInternalCoreDomainAggregatorLpEvent = {
     dex?: string;
     ix_index?: number;
     /**
-     * LpMint is the LP-token mint; "" when unknown.
+     * The LP token's address. Empty when unknown.
      */
     lp_mint?: string;
     lp_token_amount?: string;
@@ -1204,18 +1125,16 @@ export type PulsightInternalCoreDomainAggregatorMintActivityBase = {
     fees_micro_usd?: number;
     swaps?: number;
     /**
-     * TipTrades is a point's tip_trades over everything before the range.
-     * Served with the `tips` field.
+     * `tip_trades` over everything before the range. Served with the `tips` field.
      */
     tip_trades?: number;
     /**
-     * TippedTrades is a point's tipped_trades over everything before the
-     * range. Served with the `tips` field.
+     * `tipped_trades` over everything before the range. Served with the `tips` field.
      */
     tipped_trades?: number;
     /**
-     * Traders packs the key of every wallet with a buy or sell row before the
-     * range, as a point's traders. Served with the `trader_base` field.
+     * The wallets that traded before the range, one key each, as in a point's `traders`. Served
+     * with the `trader_base` field.
      */
     traders?: string;
 };
@@ -1225,20 +1144,18 @@ export type PulsightInternalCoreDomainAggregatorMintActivityPoint = {
     fees_micro_usd?: number;
     swaps?: number;
     /**
-     * TipTrades counts the bucket's buy and sell rows, arbitrage excluded,
-     * whose transaction's landing tip was recorded — the denominator of the
-     * token page's tipped share. Served with the `tips` field.
+     * The minute's buys and sells whose landing tip is known, arbitrage left out: what the tipped
+     * share is counted over. Served with the `tips` field.
      */
     tip_trades?: number;
     /**
-     * TippedTrades counts those of them whose transaction paid a landing
-     * tip. Served with the `tips` field.
+     * How many of `tip_trades` paid a landing tip. Served with the `tips` field.
      */
     tipped_trades?: number;
     /**
-     * Traders packs one key per wallet with a buy or sell row in the bucket:
-     * ClickHouse cityHash64 of the wallet's 32 bytes, 8 bytes little-endian
-     * each, base64-encoded. Served with the `traders` field.
+     * The wallets that traded in the minute, one key of 8 bytes each, base64-encoded. The same
+     * wallet always has the same key, so you can count distinct wallets over several minutes.
+     * Served with the `traders` field.
      */
     traders?: string;
     ts?: number;
@@ -1247,19 +1164,17 @@ export type PulsightInternalCoreDomainAggregatorMintActivityPoint = {
 export type PulsightInternalCoreDomainAggregatorMintActivitySeed = {
     base?: PulsightInternalCoreDomainAggregatorMintActivityBase;
     /**
-     * Fields names the opt-in parts the response carries, in the request's
-     * vocabulary.
+     * The extra parts the response carries, named as in the request.
      */
     fields?: Array<string>;
     /**
-     * FirstTradeTS is the mint's first trade, unix seconds, absent when it
-     * has none. Served with the `launch` field.
+     * The token's first trade, in unix seconds. Absent when it has none. Served with the `launch`
+     * field.
      */
     first_trade_ts?: number;
     from?: number;
     /**
-     * Launch is the mint's sealed launch bundle, absent until it is sealed.
-     * Served with the `launch` field.
+     * The token's launch bundle. Absent until it is complete. Served with the `launch` field.
      */
     launch?: PulsightInternalCoreDomainAggregatorMintLaunchBundle;
     mint?: string;
@@ -1274,26 +1189,25 @@ export type PulsightInternalCoreDomainAggregatorMintBundled = {
 
 export type PulsightInternalCoreDomainAggregatorMintHoneypot = {
     /**
-     * BuyCount/SellCount/Buyers/Sellers back "buy_dominant": an all-time sell-trap
-     * (> buyDominanceMinBuyShare buys over > buyDominanceMinSwaps swaps).
-     * Buyers/Sellers are distinct wallets.
+     * The buys behind the "buy_dominant" reason: almost every trade of the token is a buy, which
+     * suggests holders cannot sell. `sell_count`, `buyers` and `sellers` go with it.
      */
     buy_count?: number;
     buyers?: number;
     /**
-     * DuplicateCount backs "copycat": how many mints share this (symbol, name).
+     * How many tokens share this name and symbol, behind the "copycat" reason.
      */
     duplicate_count?: number;
     fee_sell_buy_ratio?: number;
     /**
-     * FeeTrapBuckets/FeeSellBuyRatio back "fee_trap" (confiscatory sell
-     * tax): distinct 15-minute buckets in the last 7 days
-     * whose sells executed below half that bucket's buy VWAP, and the
-     * window's overall sell/buy exec-price ratio (display only).
+     * The number of 15-minute periods, over the last 7 days, whose sells brought less than half the
+     * price of the buys. It is behind the "fee_trap" reason, a very high tax on sells.
+     * `fee_sell_buy_ratio` is the ratio of the two prices over the 7 days.
      */
     fee_trap_buckets?: number;
     /**
-     * FreezeCount/ThawCount back the "freezes_holders" reason.
+     * The number of accounts frozen, behind the "freezes_holders" reason. `thaw_count` is the
+     * number released.
      */
     freeze_count?: number;
     reasons?: Array<string>;
@@ -1301,8 +1215,8 @@ export type PulsightInternalCoreDomainAggregatorMintHoneypot = {
     sellers?: number;
     thaw_count?: number;
     /**
-     * TransferFeeBps backs "transfer_fee" (Token-2022): the on-chain transfer
-     * fee in basis points (max of the current and scheduled fee).
+     * The token's transfer fee in basis points, the higher of its current and scheduled rates,
+     * behind the "transfer_fee" reason.
      */
     transfer_fee_bps?: number;
 };
@@ -1320,13 +1234,11 @@ export type PulsightInternalCoreDomainAggregatorMintInsiders = {
 
 export type PulsightInternalCoreDomainAggregatorMintLaunchBundle = {
     /**
-     * MeasuredAt is when the bundle became measurable, unix seconds: 302 s
-     * after the mint's first trade, when its seal falls due.
+     * When the bundle was complete, in unix seconds: 302 seconds after the token's first trade.
      */
     measured_at?: number;
     /**
-     * Pct is the share of supply the launch bundle took, in percent — the
-     * risk card's bundled at launch.
+     * The share of the supply the launch bundle bought, in percent.
      */
     pct?: number;
 };
@@ -1334,108 +1246,82 @@ export type PulsightInternalCoreDomainAggregatorMintLaunchBundle = {
 export type PulsightInternalCoreDomainAggregatorMintLiveMetrics = {
     as_of?: string;
     /**
-     * CirculatingSupply is the supply MarketCapUsd was computed against, in
-     * WHOLE tokens (decimals already applied). It rides along so a client
-     * patching the price can carry the market cap with it on the server's own
-     * basis instead of re-deriving the figure from raw supply and decimals.
-     * nil when supply or decimals are unknown, exactly when MarketCapUsd is.
+     * The supply behind `market_cap_usd`, in whole tokens. When you update the price yourself,
+     * multiply it by this figure to get the market cap. Null when unknown.
      */
     circulating_supply?: number;
     market_cap_usd?: number;
     mint?: string;
     /**
-     * PriceBasisPool is the pool PriceUsd was read from: the mint's reference
-     * pool, which is the basis the whole price surface uses so a dust
-     * side-market's prints cannot move the displayed number.
-     * A client that patches the price from the live swap stream between reads
-     * must believe prints from THIS pool only — and gets the answer from the
-     * server precisely so it never has to resolve a dominant pool of its own.
-     * nil whenever PriceUsd is.
+     * The pool `price_usd` comes from, the token's main one. If you update the price from live
+     * swaps, use the swaps of this pool only. Null when there is no price.
      */
     price_basis_pool?: string;
     /**
-     * PriceUsd / MarketCapUsd carry MintRow.PriceUsd and MintRow.MarketCapUsd
-     * verbatim, including their nil conditions (no priced reference pool,
-     * unknown decimals, absent supply).
+     * The token's latest price in USD, as in `GET /api/mints/{pubkey}`. Null when it has none.
      */
     price_usd?: number;
     /**
-     * Tax carries MintRow.Tax verbatim, read the same way, so a dynamic pool
-     * fee stays current between identity reads.
+     * What a trade of the token pays on its main pool, as in `GET /api/mints/{pubkey}`.
      */
     tax?: PulsightInternalCoreDomainAggregatorTax;
     /**
-     * UniqueTraders is read straight off the insert-time `mint_traders`
-     * plane, so it is as fresh as ingest. nil when the plane has no row: this
-     * route never falls back to a lifetime fold over positions, which is the
-     * read it exists to stop paying at poll cadence. A quote-registry mint has
-     * no rows on that plane and so never reports a count here.
+     * The number of wallets that ever traded the token. Null when unknown, as for SOL and the
+     * dollar stablecoins.
      */
     unique_traders?: number;
 };
 
 export type PulsightInternalCoreDomainAggregatorMintMarket = {
     /**
-     * BaseMint is the page's own mint, whichever side of the pool the
-     * aggregator filed its legs under. BaseSymbol is its symbol, empty when
-     * unknown.
+     * The token you asked for, whichever side of the pool it is on. `base_symbol` is its symbol,
+     * empty when unknown.
      */
     base_mint?: string;
     base_symbol?: string;
     dex?: string;
     /**
-     * IsDefault marks the mint's default market — the pool an unpinned
-     * /api/ohlcv chart resolves to (lifetime-dominant, recency-aware; one
-     * definition, server-side: defaultMarketPool). Resolved independently
-     * of the requested window, so a listing may carry no flagged row when
-     * the default market is idle in a short window. Resolve defaults from
-     * `window=all`.
+     * True for the token's default market, the one `/api/ohlcv` charts when you name no pool. It
+     * does not depend on the window, so it can be missing from a short one: use `window=all` to
+     * find it.
      */
     is_default?: boolean;
     last_swap_ts?: string;
     pool?: string;
     quote_decimals?: number;
     /**
-     * QuoteMint is the pool's other side: a registry quote when one side is
-     * one (the registered dollars, USDC first, then WSOL), else the counter
-     * token. This market's native candle prices and quote amounts are
-     * denominated in it, and the live chart folds only ticks that carry the
-     * same quote.
+     * The other token of the pool. This market's own prices and quote amounts are in it.
      */
     quote_mint?: string;
     /**
-     * QuoteSymbol and QuoteDecimals describe the quote mint; the decimals are
-     * omitted when the mint is unknown.
+     * The symbol of the quote token. `quote_decimals` gives its decimals, absent when unknown.
      */
     quote_symbol?: string;
     sol_volume_lamports?: number;
     sol_volume_share?: number;
     /**
-     * SwapCount is every swap executed in the pool over the window, the hops
-     * of routed trades and arbitrage included, so a token's markets add up to
-     * more than its stats, which count trades.
+     * Every swap in the pool over the window, with the steps of routed trades and arbitrage. A
+     * token's stats count trades instead, so its markets add up to more.
      */
     swap_count?: number;
     /**
-     * Tax is what a trade of the page's mint pays on this pool: the pool's
-     * swap fee plus the mint's transfer fee. Always present; its unknown
-     * components are omitted.
+     * What a trade of the token pays on this pool: the pool's swap fee plus the token's transfer
+     * fee. A part that is unknown is absent.
      */
     tax?: PulsightInternalCoreDomainAggregatorTax;
 };
 
 export type PulsightInternalCoreDomainAggregatorMintMatchedPool = {
     /**
-     * Address is the pool's address.
+     * The pool's address.
      */
     address?: string;
     /**
-     * Base is true when the row's mint is the pool's base token, the side
-     * the pool prices; false when it is the pool's quote.
+     * True when the token is the one the pool gives a price to, false when it is the pool's quote.
      */
     base?: boolean;
     /**
-     * Dex is the pool's venue slug, same vocabulary as `?dex=`.
+     * The pool's venue, with the same values as `dex`.
      */
     dex?: string;
 };
@@ -1450,12 +1336,8 @@ export type PulsightInternalCoreDomainAggregatorMintMigration = {
      */
     source?: string;
     /**
-     * SourcePool is the bonding-curve pool the mint traded on BEFORE
-     * graduating. Together with DestinationPool it is the mint's market
-     * lineage — the pools /api/ohlcv merges into one continuous chart when
-     * no pool is pinned. Empty when unknown (a venue whose migration
-     * instruction doesn't expose the curve); treat '' as "no pre-graduation
-     * side".
+     * The launch curve the token traded on before it graduated. With `destination_pool`, it makes
+     * the series `/api/ohlcv` charts when you name no pool. Empty when unknown.
      */
     source_pool?: string;
     timestamp?: string;
@@ -1465,17 +1347,12 @@ export type PulsightInternalCoreDomainAggregatorMintMigration = {
 export type PulsightInternalCoreDomainAggregatorMintRow = {
     authorities_observed_at?: string;
     /**
-     * bonding_curve, dev_holdings, supply and the authorities populate on
-     * BOTH /api/mints (list) and /api/mints/:pubkey (detail); metadata_uri
-     * and fetch_status are detail-only. All pointer + omitempty so list rows
-     * stay lean.
+     * The state of the token's launch curve. Absent when it has none.
      */
     bonding_curve?: PulsightInternalCoreDomainAggregatorBondingCurveState;
     /**
-     * Bundled/Insiders are the audit-cell cohort flags (absent when not
-     * notable). Bundled = the sealed launch bundle cohort; Insiders = the
-     * creator distributed supply via SPL transfers. Both are at-a-glance
-     * views of the per-mint risk card's cohorts.
+     * True when a bundle bought the token at launch. `insiders` is true when its creator sent
+     * tokens to other wallets. Both are absent when false.
      */
     bundled?: PulsightInternalCoreDomainAggregatorMintBundled;
     buy_count?: number;
@@ -1483,215 +1360,155 @@ export type PulsightInternalCoreDomainAggregatorMintRow = {
     decimals?: number;
     dev_holdings?: PulsightInternalCoreDomainAggregatorDevHoldings;
     /**
-     * DustFloat reports that the holders' circulating float is under 0.1 % of
-     * total supply: Top10Pct and the insiders' share measure dust, and the
-     * risk score's concentration rules did not fire on them.
+     * True when holders have less than 0.1% of the supply in circulation. The shares held by the
+     * top 10 and by insiders then mean little, and the risk score ignores them.
      */
     dust_float?: boolean;
     fetch_status?: string;
     first_seen_ts?: string;
     freeze_authority?: string;
     /**
-     * HolderCount is the number of wallets holding a positive balance of
-     * this mint, off the sealed holder-stats family of the mint's row (pool
-     * inventory excluded by token account); nil until the family is sealed.
+     * The number of wallets that hold the token. Null until it is known.
      */
     holder_count?: number;
     /**
-     * Honeypot flags a likely sell-blocking token; absent when no reason
-     * fires. The "impersonating" reason (verified ticker reused by a different
-     * mint) also rides here — badge-only, no filter arm.
+     * Why the token may be impossible to sell. Absent when nothing was found. The "impersonating"
+     * reason marks a token that uses the ticker of a verified one.
      */
     honeypot?: PulsightInternalCoreDomainAggregatorMintHoneypot;
     insiders?: PulsightInternalCoreDomainAggregatorMintInsiders;
     /**
-     * IsMayhemMode flags a Pump.fun "Mayhem"-mode token (its trades route
-     * through the Mayhem custody program). Populated on BOTH list and detail;
-     * omitted when false.
+     * True for a token in pump.fun's Mayhem mode. Absent when false.
      */
     is_mayhem_mode?: boolean;
     last_trade_ts?: string;
     logo_uri?: string;
     /**
-     * LpBurned reports whether ANY LP burn is on file for the mint — the same
-     * flag the `lp_burned=1` listing filter uses, so the audit glyph and the
-     * filter can never disagree.
+     * True when some of the token's LP was burned, as the `lp_burned=1` filter reads it.
      */
     lp_burned?: boolean;
     /**
-     * MarketCapUsd is the stored latest price × supply, in USD; nil when
-     * either is unknown.
+     * The latest price × the supply, in USD. Null when either is unknown.
      */
     market_cap_usd?: number;
     markets_count?: number;
     /**
-     * MatchedPool is set only on a `?search=` row the term reached through a
-     * pool address instead of the mint's own address, symbol or name: the row
-     * is one of that pool's tokens.
+     * The pool your `search` matched, when it matched a pool's address and not the token itself.
      */
     matched_pool?: PulsightInternalCoreDomainAggregatorMintMatchedPool;
     /**
-     * MetadataURI/FetchStatus are detail-only identity fields the
-     * frontend's TokenIdentityCard renders (off-chain JSON link + enrich
-     * status). nil on list rows.
+     * The link to the token's metadata. `fetch_status` says whether it could be read. Only on the
+     * detail of a token.
      */
     metadata_uri?: string;
     mint?: string;
     /**
-     * MintAuthority/FreezeAuthority: non-nil = active authority pubkey;
-     * nil with AuthoritiesObservedAt set = renounced; nil with
-     * AuthoritiesObservedAt nil = unknown (not yet observed).
+     * The address that can still mint the token. Null means renounced when
+     * `authorities_observed_at` is set, and unknown when it is not. `freeze_authority` works the
+     * same way.
      */
     mint_authority?: string;
     name?: string;
     /**
-     * PriceBasisPool is the pool behind PriceUsd, MarketCapUsd and the
-     * windows' pool depth: the mint's reference pool, which a live leg has to
-     * trade on to move them. nil when the mint has no priced reference pool.
+     * The pool behind `price_usd`, `market_cap_usd` and the liquidity: the token's main one. Null
+     * when it has none with a price.
      */
     price_basis_pool?: string;
     /**
-     * PriceSparkline is the mint's recent price shape in USD per whole token,
-     * oldest→newest, rounded to 6 significant digits: a SHAPE the client
-     * normalises to its own min/max, not a price read. On the listing each
-     * value is the mint's close at the end of one bucket of the regular grid
-     * PriceSparklineGrid describes — the stamped USD price of its latest
-     * priced trade on any of its pools, the rule the windows' price change
-     * closes on — over the last 96 buckets or since its first traded bucket,
-     * an outlier or a bucket with no trade carrying the previous close; on
-     * the token page, the default market's closes of every traded minute of
-     * the last 24h, at most 96. Omitted below 2 points.
+     * The token's recent prices in USD per whole token, oldest first, to draw a small chart. In the
+     * listing, one price per step of `price_sparkline_grid`, 96 at most; a step without a trade
+     * repeats the price before it. On the detail of a token, the closes of the last 24 hours, 96 at
+     * most. Absent under 2 points.
      */
     price_sparkline?: Array<number>;
     /**
-     * PriceSparklineGrid places the listing's PriceSparkline in time. nil on
-     * the token page and wherever PriceSparkline is omitted.
+     * The time of each point of `price_sparkline`. Only in the listing.
      */
     price_sparkline_grid?: PulsightInternalCoreDomainAggregatorPriceSparklineGrid;
     /**
-     * PriceUsd is the stored latest price per WHOLE token in USD (the
-     * reference pool's per-raw-unit stamp scaled by the mint's decimals);
-     * nil when the mint has no priced reference pool or unknown decimals.
+     * The latest price in USD per whole token. Null when unknown.
      */
     price_usd?: number;
     /**
-     * RiskScore/RiskVerdict are a fast at-a-glance risk score (0..100 +
-     * low|caution|high|critical) computed from the signals already on this row
-     * (authorities, honeypot/copycat/sell-trap, dev %, bundle, top-10
-     * concentration, lifetime fees per tx, trader quality) via the same
-     * domain ScoreRisk as the per-mint risk card. The listing omits the inputs
-     * that need per-mint queries (snipers, insider %, liquidity), so this is a
-     * LOWER BOUND of the card's full score — the token page is authoritative.
-     * nil only if scoring was skipped.
+     * How risky the token looks, from 0 to 100, with `risk_verdict` in words: low, caution, high or
+     * critical. In the listing it leaves out snipers, insiders and liquidity, so the score on
+     * `/risk` can be higher. Null when it could not be computed.
      */
     risk_score?: number;
     risk_verdict?: string;
     sell_count?: number;
     /**
-     * ShortWindowsThrough is, on the listing, the newest second of the mint's
-     * trades its 1m, 5m and 1h windows count, read with them: a trade of a
-     * later second is not in those windows. nil on the detail page.
+     * The second up to which the 1m, 5m and 1h windows count trades. Only in the listing.
      */
     short_windows_through?: string;
     /**
-     * SniperPct is the share of circulating supply the mint's snipers hold, in
-     * percent (0..100), off the same holder-stats plane as Top10Pct — the
-     * figure the risk card's sniper cohort reads. nil until the plane has
-     * measured the mint's sniper cohort.
+     * The share of the supply the token's launch snipers hold, in percent. Null until it is known.
      */
     sniper_pct?: number;
     /**
-     * Windowed stats bundle keyed by window, the same MintStatsByWindow
-     * struct GET /api/mints/:pubkey/stats returns. /api/mints (ListActive)
-     * fills the requested window and the short 1m/5m/1h windows; the other
-     * windows stay zero-valued.
+     * The stats per window, as in `GET /api/mints/{pubkey}/stats`. The listing fills only the
+     * window you asked for and the 1m, 5m and 1h ones; the others are zero.
      */
     stats?: PulsightInternalCoreDomainAggregatorMintStatsByWindow;
     /**
-     * Supply is the on-chain total supply (decimal string, raw
-     * smallest units); nil until the enricher has decoded the mint account.
-     * Populated on the list path to back the market-cap column.
+     * The token's total supply on chain, in raw units, as a decimal string. Null until it is known.
      */
     supply?: string;
     /**
-     * Activity counts, in trades: a wallet's buy or its sell of the token in
-     * one transaction, however many pools it was routed through, arbitrage
-     * left out. On the listing they count the `?hours` gate the page was
-     * filtered on, off the board row's gate counters; on the detail page
-     * SwapCount, BuyCount and SellCount are lifetime and TraderCount is 0.
-     * MarketsCount is the number of pools the mint trades in. LastTradeTS is
-     * the mint's newest trade the row counts: on the listing, its board
-     * generation's, which the counts, the 24h window, TotalFeesSol and the
-     * price fields include and a later trade is not in.
+     * The number of trades: a wallet's buy or sell of the token in one transaction, through any
+     * number of pools, arbitrage left out. In the listing, the counts cover the last `hours`. On
+     * the detail of a token, they cover its whole life, and `trader_count` is 0.
      */
     swap_count?: number;
     symbol?: string;
     /**
-     * Tax is what a trade of the mint pays on its reference pool, the pool
-     * its price is read from: that pool's swap fee plus the mint's transfer
-     * fee. When that pool is quoted in another token, the hop a SOL trade adds
-     * rides apart as Tax.Via. nil when the mint has no reference pool and no
-     * transfer fee on file.
+     * What a trade of the token pays on its main pool: the pool's swap fee plus the token's
+     * transfer fee. When that pool is not quoted in SOL, `tax.via` gives what the extra swap adds.
+     * Null when nothing is known.
      */
     tax?: PulsightInternalCoreDomainAggregatorTax;
     /**
-     * TippedSharePct — share of the mint's trades whose transaction paid a
-     * landing tip, in percent, over every trade since tips were recorded and
-     * arbitrage excluded. nil until 20 such trades.
+     * The share of the token's trades that paid a landing tip, in percent, arbitrage left out. Null
+     * under 20 trades.
      */
     tipped_share_pct?: number;
     /**
-     * Top10Pct is the top-10 holder concentration as a PERCENT of circulating
-     * supply (0..100), off the mint's holder-stats plane — the figure the
-     * listing's Distribution column leads with. nil until the plane has
-     * folded the mint's holders.
+     * The share of the circulating supply the 10 largest holders have, in percent. Null until it is
+     * known.
      */
     top10_pct?: number;
     /**
-     * TopDex is the slug of the DEX the token mostly trades on: that of its
-     * busiest pool by volume, or, once the token has graduated, that of the pool
-     * it graduated to for as long as its closed launch curve is the busiest.
-     * Same vocabulary as `?dex=`. Absent when unknown.
+     * The DEX the token mostly trades on, with the same values as `dex`. After a graduation, it is
+     * the DEX of the new pool. Absent when unknown.
      */
     top_dex?: string;
     /**
-     * TotalFeesSol — LIFETIME network fees paid trading the mint, in
-     * lamports: tx fees (base + priority) plus MEV tips over its trades.
-     * Unlike the listing's counts above it is NOT hours-window-bound. nil
-     * when the mint has no trades on file.
+     * The network fees and tips paid to trade the token since its creation, in lamports. Null when
+     * it never traded.
      */
     total_fees_sol?: number;
     /**
-     * TotalFeesUsd is the same figure on the USD stamps (micro-USD).
+     * The same figure in micro-USD.
      */
     total_fees_usd?: number;
     /**
-     * TotalTxCount — LIFETIME trade count for the mint, on the same basis as
-     * TotalFeesSol. It is the fee figure's denominator: the bot-fee-pattern
-     * risk rule scores fees PER transaction, so the two must share a basis —
-     * the hours-window SwapCount would not. nil whenever TotalFeesSol is.
+     * The number of trades since the token's creation, on the same basis as `total_fees_sol`:
+     * divide one by the other to get the fee per trade. Null when it never traded.
      */
     total_tx_count?: number;
     trader_count?: number;
     /**
-     * TraderQuality is the per-mint wallet-class fold behind the ORGANIC
-     * distribution slot, the low_organic_activity risk rule and sort=organic;
-     * nil until the fold covers the mint.
+     * Who trades the token, by class of wallet. The organic share is behind `sort=organic`. Null
+     * until it is known.
      */
     trader_quality?: PulsightInternalCoreDomainAggregatorMintTraderQuality;
     /**
-     * UniqueTraders is the LIFETIME number of distinct wallets that traded
-     * this mint (the insert-time `mint_traders` plane on the detail path, the
-     * holder-stats traders on the list path), as opposed to TraderCount, the
-     * count over the `?hours` gate; nil when unavailable.
+     * The number of wallets that ever traded the token, where `trader_count` covers the last
+     * `hours`. Null when unknown.
      */
     unique_traders?: number;
     /**
-     * Verified marks a mint on the curated verified token list (Jupiter's,
-     * refreshed hourly by the jupverified registry). Also the copycat
-     * CANONICAL exemption: a verified member of a name-dupe farm keeps its
-     * listing spot and loses the copycat badge while the clones stay
-     * flagged. Omitted when false or when no registry is wired.
+     * True for a token on Jupiter's verified list. Absent when false.
      */
     verified?: boolean;
 };
@@ -1715,21 +1532,17 @@ export type PulsightInternalCoreDomainAggregatorMintSelectionStats = {
 
 export type PulsightInternalCoreDomainAggregatorMintSelectionTrader = {
     /**
-     * ArbTxCount is the position's arbitrage-flagged trade rows, as on
-     * TraderTokenPosition.ArbTxCount: shown alongside buy/sell, never
-     * subtracted.
+     * How many of the position's trades were arbitrage. They are also in the buy and sell counts.
      */
     arb_tx_count?: number;
     buy_tx_count?: number;
     cost_basis_lamports?: string;
     /**
-     * The Usd twins are the position's figures on its trades' USD stamps
-     * (micro-USD); HoldingPnlUsd is the same realizable exit marked in USD.
+     * The cost of the position in micro-USD at execution, like every field that ends in `_usd`.
      */
     cost_basis_usd?: string;
     /**
-     * DirectionalBuyTxCount / DirectionalSellTxCount carry the same position
-     * counters as buy_tx_count / sell_tx_count.
+     * The same count as `buy_tx_count`. `directional_sell_tx_count` is the same as `sell_tx_count`.
      */
     directional_buy_tx_count?: number;
     directional_sell_tx_count?: number;
@@ -1737,25 +1550,22 @@ export type PulsightInternalCoreDomainAggregatorMintSelectionTrader = {
     holding_pnl_lamports?: number;
     holding_pnl_usd?: number;
     /**
-     * InitialPctOfSupply is a bundler's net launch acquisition as % of total
-     * supply, set only on the bundlers path.
+     * What a bundler bought at launch, in percent of the supply. Only in the list of bundlers.
      */
     initial_pct_of_supply?: number;
     is_bundler?: boolean;
     is_insider?: boolean;
     is_sniper?: boolean;
     /**
-     * Label/LabelType identify a known wallet (CEX/fee/...) from the
-     * known-addresses registry; empty when unknown.
+     * The name of a known wallet, such as "Bybit". `label_type` gives its kind, such as "cex".
+     * Empty when unknown.
      */
     label?: string;
     label_type?: string;
     last_active_ts?: string;
     /**
-     * PctOfSupply is the holder's % of circulating supply, set on the
-     * top-holders and cohort paths (from the on-chain `holder_accounts`).
-     * nil on the top-traders path. IsSniper/IsBundler/IsInsider flag cohort
-     * membership on every per-mint trader list.
+     * The share of the circulating supply the wallet holds, in percent. Null in the top traders.
+     * `is_sniper`, `is_bundler` and `is_insider` say whether the wallet is one of them.
      */
     pct_of_supply?: number;
     realized_profit?: number;
@@ -1799,21 +1609,17 @@ export type PulsightInternalCoreDomainAggregatorMintTraderQuality = {
 
 export type PulsightInternalCoreDomainAggregatorMintTraderRow = {
     /**
-     * ArbTxCount is the position's arbitrage-flagged trade rows, as on
-     * TraderTokenPosition.ArbTxCount: shown alongside buy/sell, never
-     * subtracted.
+     * How many of the position's trades were arbitrage. They are also in the buy and sell counts.
      */
     arb_tx_count?: number;
     buy_tx_count?: number;
     cost_basis_lamports?: string;
     /**
-     * The Usd twins are the position's figures on its trades' USD stamps
-     * (micro-USD); HoldingPnlUsd is the same realizable exit marked in USD.
+     * The cost of the position in micro-USD at execution, like every field that ends in `_usd`.
      */
     cost_basis_usd?: string;
     /**
-     * DirectionalBuyTxCount / DirectionalSellTxCount carry the same position
-     * counters as buy_tx_count / sell_tx_count.
+     * The same count as `buy_tx_count`. `directional_sell_tx_count` is the same as `sell_tx_count`.
      */
     directional_buy_tx_count?: number;
     directional_sell_tx_count?: number;
@@ -1821,25 +1627,22 @@ export type PulsightInternalCoreDomainAggregatorMintTraderRow = {
     holding_pnl_lamports?: number;
     holding_pnl_usd?: number;
     /**
-     * InitialPctOfSupply is a bundler's net launch acquisition as % of total
-     * supply, set only on the bundlers path.
+     * What a bundler bought at launch, in percent of the supply. Only in the list of bundlers.
      */
     initial_pct_of_supply?: number;
     is_bundler?: boolean;
     is_insider?: boolean;
     is_sniper?: boolean;
     /**
-     * Label/LabelType identify a known wallet (CEX/fee/...) from the
-     * known-addresses registry; empty when unknown.
+     * The name of a known wallet, such as "Bybit". `label_type` gives its kind, such as "cex".
+     * Empty when unknown.
      */
     label?: string;
     label_type?: string;
     last_active_ts?: string;
     /**
-     * PctOfSupply is the holder's % of circulating supply, set on the
-     * top-holders and cohort paths (from the on-chain `holder_accounts`).
-     * nil on the top-traders path. IsSniper/IsBundler/IsInsider flag cohort
-     * membership on every per-mint trader list.
+     * The share of the circulating supply the wallet holds, in percent. Null in the top traders.
+     * `is_sniper`, `is_bundler` and `is_insider` say whether the wallet is one of them.
      */
     pct_of_supply?: number;
     realized_profit?: number;
@@ -1861,14 +1664,13 @@ export type PulsightInternalCoreDomainAggregatorMintWindowStats = {
     buy_volume_sol?: number;
     buy_volume_usd?: number;
     /**
-     * buy_volume_sol - sell_volume_sol, in lamports.
+     * `buy_volume_sol` less `sell_volume_sol`, in lamports.
      */
     net_buy_sol?: number;
     net_buy_usd?: number;
     /**
-     * OpenPriceUsd is the window's opening price in USD per whole token, the
-     * open PriceChangePct is measured from; the listing fills it, nil
-     * elsewhere and when the window has no priced leg.
+     * The price at the start of the window, in USD per whole token, which `price_change_pct` is
+     * measured from. Null outside the listing, and when the window has no price.
      */
     open_price_usd?: number;
     /**
@@ -1877,9 +1679,8 @@ export type PulsightInternalCoreDomainAggregatorMintWindowStats = {
     pool_sol?: number;
     pool_usd?: number;
     /**
-     * (close - open) / open × 100 over the window, from trades in pools that
-     * still have liquidity. null without both prices, for a token whose
-     * liquidity is gone, and on the token listing for any token without a price.
+     * The change of the price over the window, in percent, from trades in pools that still have
+     * liquidity. Null without a price at both ends, and for a token whose liquidity is gone.
      */
     price_change_pct?: number;
     sell_swap_count?: number;
@@ -1889,22 +1690,18 @@ export type PulsightInternalCoreDomainAggregatorMintWindowStats = {
     sell_volume_sol?: number;
     sell_volume_usd?: number;
     /**
-     * SwapCount is the window's trades: a wallet's buy or its sell of the
-     * token in one transaction, however many pools it was routed through,
-     * arbitrage left out. The token's markets and candles count every swap
-     * executed in a pool instead, so their counts add up to more.
+     * The window's trades: a wallet's buy or sell of the token in one transaction, through any
+     * number of pools, arbitrage left out. The token's markets and candles count every swap in a
+     * pool, so they add up to more.
      */
     swap_count?: number;
     /**
-     * Tail is, on the listing's 1m, 5m and 1h windows, the window's oldest
-     * buckets: the trades that leave it first as it slides, which a client
-     * adding later trades to the window removes as they age out. nil on every
-     * other window and surface.
+     * The oldest trades of the 1m, 5m and 1h windows, in small steps. If you add new trades to a
+     * window yourself, remove these as they get too old. Only in the listing.
      */
     tail?: PulsightInternalCoreDomainAggregatorMintWindowTail;
     /**
-     * Total network fees paid trading the mint in the window, in lamports:
-     * tx fees (base + priority) plus MEV tips over its trades.
+     * The network fees and tips paid to trade the token in the window, in lamports.
      */
     total_fees_sol?: number;
     total_fees_usd?: number;
@@ -1913,8 +1710,8 @@ export type PulsightInternalCoreDomainAggregatorMintWindowStats = {
      */
     volume_sol?: number;
     /**
-     * The Usd twins are the same figures on the trades' USD stamps
-     * (micro-USD), never lamports converted by a later rate.
+     * The volume in micro-USD, each trade valued when it executed, like every field that ends in
+     * `_usd`.
      */
     volume_usd?: number;
 };
@@ -1924,70 +1721,57 @@ export type PulsightInternalCoreDomainAggregatorMintWindowStatsBundle = {
     mint?: string;
     stats?: PulsightInternalCoreDomainAggregatorMintStatsByWindow;
     /**
-     * TotalFeesLifetimeSol — LIFETIME network fees paid trading the mint,
-     * in lamports (`mint_activity_totals`, NOT bound to any window). Feeds
-     * the token detail page's header bar. nil when the best-effort read
-     * fails.
+     * The network fees and tips paid to trade the token since its creation, in lamports, whatever
+     * the window. Null when unknown.
      */
     total_fees_lifetime_sol?: number;
     /**
-     * TotalFeesLifetimeUsd is the same figure on the USD stamps (micro-USD).
+     * The same figure in micro-USD.
      */
     total_fees_lifetime_usd?: number;
     /**
-     * TotalTxCountLifetime — LIFETIME trade count for the mint, from the same
-     * `mint_activity_totals` read as TotalFeesLifetimeSol.
-     * It is the denominator a windowless token-metric gate reads, and pairing
-     * the two keeps a per-transaction fee figure on one basis. nil whenever
-     * TotalFeesLifetimeSol is.
+     * The number of trades since the token's creation, on the same basis as
+     * `total_fees_lifetime_sol`. Null when that figure is.
      */
     total_tx_count_lifetime?: number;
 };
 
 export type PulsightInternalCoreDomainAggregatorMintWindowTail = {
     /**
-     * Buckets are the window's buckets with a trade that start before Until,
-     * oldest first.
+     * The steps with a trade that start before `until`, oldest first.
      */
     buckets?: Array<PulsightInternalCoreDomainAggregatorMintWindowTailBucket>;
     /**
-     * NextOpenUsd is the opening price in USD per whole token of the window's
-     * first priced bucket starting at or after Until: the window's open once
-     * every priced bucket of Buckets has left it. Omitted when no trade of the
-     * window from Until on is priced.
+     * The price the window opens at once every step in `buckets` has left it, in USD per whole
+     * token. Absent when no later trade has a price.
      */
     next_open_usd?: number;
     /**
-     * StepSecs is the width of one bucket in seconds: 1 on the 1m window, 60
-     * on the 5m and 1h windows, which sum whole minutes.
+     * The length of a step in seconds: 1 for the 1m window, 60 for the 5m and 1h ones.
      */
     step_secs?: number;
     /**
-     * Until is the first second Buckets do not cover: every bucket of the
-     * window that starts before it is in Buckets, and the next one starts at
-     * or after it.
+     * The first second `buckets` do not cover.
      */
     until?: string;
 };
 
 export type PulsightInternalCoreDomainAggregatorMintWindowTailBucket = {
     /**
-     * OpenUsd is the price in USD per whole token of the bucket's first priced
-     * trade, the window's open while the bucket is its oldest priced one.
-     * Omitted when no trade of the bucket is priced.
+     * The first price of the step, in USD per whole token: the window's opening price while this is
+     * its oldest step. Absent when no trade of the step has a price.
      */
     open_usd?: number;
     /**
-     * S is the bucket's first second, in unix seconds.
+     * The start of the step, in unix seconds.
      */
     s?: number;
     /**
-     * VolumeSol is the bucket's traded volume in lamports.
+     * The step's traded volume in lamports.
      */
     volume_sol?: number;
     /**
-     * VolumeUsd is the bucket's traded volume in micro-USD, the stored twin of
-     * VolumeSol.
+     * The step's traded volume in micro-USD.
      */
     volume_usd?: number;
 };
@@ -1999,16 +1783,15 @@ export type PulsightInternalCoreDomainAggregatorMoney = {
 
 export type PulsightInternalCoreDomainAggregatorPriceSparklineGrid = {
     /**
-     * AsOf is when the closes were read: a trade after it is not in them.
+     * When the prices were read. A later trade is not in them.
      */
     as_of?: string;
     /**
-     * LastBucket is the start of the newest bucket, the one holding AsOf.
+     * The start of the newest step, the one that holds `as_of`.
      */
     last_bucket?: string;
     /**
-     * StepSecs is the width of one bucket in seconds, the narrowest of 1, 5,
-     * 15, 30, 60, 300 and 900 whose 96 buckets cover the mint's age.
+     * The length of a step in seconds: 1, 5, 15, 30, 60, 300 or 900, according to the token's age.
      */
     step_secs?: number;
 };
@@ -2034,8 +1817,7 @@ export type PulsightInternalCoreDomainAggregatorProgramBoardPage = {
 export type PulsightInternalCoreDomainAggregatorProgramBoardRow = {
     arb_txs?: number;
     /**
-     * Category is the RESOLVED category: assigned identity > embedded
-     * program seed > 7d auto-arb rule > "unknown".
+     * The program's category. "unknown" when Pulsight has none for it.
      */
     category?: string;
     censored?: boolean;
@@ -2043,44 +1825,34 @@ export type PulsightInternalCoreDomainAggregatorProgramBoardRow = {
     first_seen_ms?: number;
     last_seen_ms?: number;
     /**
-     * LogoURI is the program's assigned identity logo, falling back to the
-     * embedded seed's self-hosted mirror path (/program-logos/…); empty
-     * when the program has none.
+     * The program's logo. Empty when it has none.
      */
     logo_uri?: string;
     /**
-     * Name is the program's assigned identity name, falling back to the
-     * embedded seed name; empty when unnamed.
+     * The program's name. Empty when it has none.
      */
     name?: string;
     non_swap_rate?: number;
     program_id?: string;
     rank?: number;
     /**
-     * RevenueLamports is category-gated (ProgramRevenueLamports): net arb
-     * extraction for arbitrage programs (can be negative — an unprofitable
-     * bot), decoded venue fees for amm/dex programs, and 0 ("not measured")
-     * for routers, unknowns and every other category.
+     * The program's revenue, in lamports: the net profit of an arbitrage program, which can be
+     * negative, or the fees of a DEX. 0 for every other category, where it is not measured.
      */
     revenue_lamports?: number;
     spam_rate?: number;
     /**
-     * Spark is the program's daily volume over the trailing 7 days
-     * (lamports, oldest first; role-matched like VolumeLamports). Only
-     * populated on the rows a page actually returns.
+     * The program's volume per day over the last 7 days, in lamports, oldest first.
      */
     spark?: Array<number>;
     success_rate?: number;
     /**
-     * Txs is the landed tx count (incl. no-CPI probes).
+     * The number of transactions that succeeded, with the arbitrage attempts that made no trade.
      */
     txs?: number;
     unique_users?: number;
     /**
-     * VolumeLamports is venue-executed volume for amm/dex-category
-     * programs (true venue volume incl. routed flow) and tx-level primary
-     * volume for everything else. WSOL-projected lamports; unpriced
-     * quote flow is excluded, never guessed.
+     * The volume the program traded, in lamports. Trades without a SOL price are left out.
      */
     volume_lamports?: number;
 };
@@ -2097,8 +1869,8 @@ export type PulsightInternalCoreDomainAggregatorProgramBoardSummary = {
     new_today?: number;
     programs_total?: number;
     /**
-     * Rank2 volume anchors the table's magnitude-bar axis — the bar scale
-     * breaks at #2 when #1 is an outlier. Zero below 2 programs.
+     * The volume of the second program, in lamports. Use it to scale a chart when the first one is
+     * far above the rest. Zero under 2 programs.
      */
     rank2_volume_lamports?: number;
     revenue_total_lamports?: number;
@@ -2152,7 +1924,7 @@ export type PulsightInternalCoreDomainAggregatorProgramWindowFigures = {
     spam_rate?: number;
     success_rate?: number;
     /**
-     * Txs is the landed tx count (incl. no-CPI probes).
+     * The number of transactions that succeeded, with the arbitrage attempts that made no trade.
      */
     txs?: number;
     unique_users?: number;
@@ -2180,9 +1952,8 @@ export type PulsightInternalCoreDomainAggregatorRiskReport = {
     bundlers?: PulsightInternalCoreDomainAggregatorBundlerStat;
     dev?: PulsightInternalCoreDomainAggregatorDevStat;
     /**
-     * DustFloat reports that the holders' circulating float is under 0.1 % of
-     * total supply: Top10 and the cohorts' held shares measure dust, and the
-     * concentration rules did not fire on them.
+     * True when holders have less than 0.1% of the supply in circulation. The shares held by the
+     * top 10, insiders and others then mean little, and the score ignores them.
      */
     dust_float?: boolean;
     holder_count?: number;
@@ -2208,10 +1979,7 @@ export type PulsightInternalCoreDomainAggregatorRiskReport = {
      */
     top10?: number;
     /**
-     * TraderQuality echoes the wallet-class fold the low-organic rule
-     * scored (same shape as the listing's trader_quality decoration) so the
-     * risk card can render an organic-share tile even when no rule fired.
-     * nil when the plane is absent.
+     * Who trades the token, by class of wallet, as in the listing. Null when unknown.
      */
     trader_quality?: PulsightInternalCoreDomainAggregatorMintTraderQuality;
     /**
@@ -2222,16 +1990,16 @@ export type PulsightInternalCoreDomainAggregatorRiskReport = {
 
 export type PulsightInternalCoreDomainAggregatorSafetyEvent = {
     /**
-     * AccountTarget is the affected token account; set for freeze/thaw.
+     * The token account frozen or released. Set only for these two events.
      */
     account_target?: string;
     /**
-     * Amount is a decimal token-amount string; set for burn/mint_to.
+     * The amount of tokens, as a decimal string. Set only when tokens are created or burned.
      */
     amount?: string;
     /**
-     * AuthorityType ∈ {mint, freeze, account_owner, close_account};
-     * set only for kind=authority_change.
+     * Which authority changed: mint, freeze, account_owner or close_account. Set only when `kind`
+     * is authority_change.
      */
     authority_type?: string;
     ix_index?: number;
@@ -2241,8 +2009,8 @@ export type PulsightInternalCoreDomainAggregatorSafetyEvent = {
     kind?: string;
     mint?: string;
     /**
-     * NewAuthority is the new authority pubkey (nil = revoked / empty);
-     * set only for kind=authority_change.
+     * The address that holds the authority now. Null when it was revoked. Set only when `kind` is
+     * authority_change.
      */
     new_authority?: string;
     signature?: string;
@@ -2267,33 +2035,29 @@ export type PulsightInternalCoreDomainAggregatorSelectionActivity = {
 
 export type PulsightInternalCoreDomainAggregatorServiceDominanceRow = {
     /**
-     * P50TipLamports and P90TipLamports are the median and 90th percentile
-     * tip paid to this service.
+     * The median tip paid to this service. `p90_tip_lamports` is the 90th percentile.
      */
     p50_tip_lamports?: number;
     p90_tip_lamports?: number;
     /**
-     * PrevSharePct is SharePct over the window of equal length just before
-     * this one: 0 for a service absent from it, null for `all` and when the
-     * ledger does not cover it.
+     * `share_pct` over the window just before this one: 0 for a service that was not used then,
+     * null for `all` and when Pulsight's data does not go back that far.
      */
     prev_share_pct?: number;
     share_pct?: number;
     /**
-     * TipAvgLamports is the mean tip per tipped transaction.
+     * The mean tip per tipped transaction.
      */
     tip_avg_lamports?: number;
     tip_avg_usd?: number;
     tip_service?: string;
     /**
-     * TipSharePct is this service's share of the tips paid in the window
-     * (0..100).
+     * This service's share of the tips paid in the window (0..100).
      */
     tip_share_pct?: number;
     tip_sum_lamports?: number;
     /**
-     * TipSumUsd is TipSumLamports on the transactions' USD stamps
-     * (micro-USD).
+     * The same tips in micro-USD, valued when each transaction executed.
      */
     tip_sum_usd?: number;
     tipped_count?: number;
@@ -2301,177 +2065,145 @@ export type PulsightInternalCoreDomainAggregatorServiceDominanceRow = {
 
 export type PulsightInternalCoreDomainAggregatorTax = {
     /**
-     * BuyBps is the tax a buy pays, SwapFeeBps plus TransferFeeBps. Absent
-     * while either is unknown: the tax is then at least TransferFeeBps, plus
-     * SwapFeeMinBps when that is known.
+     * The tax on a buy, in basis points: `swap_fee_bps` plus `transfer_fee_bps`. Absent while
+     * either is unknown. The tax is then at least what is known, with `swap_fee_min_bps`.
      */
     buy_bps?: number;
     /**
-     * BuyPpm is the tax a buy pays in millionths of the traded value,
-     * SwapFeePpm plus TransferFeeBps × 100: BuyBps exactly. Absent while
-     * either is unknown.
+     * The tax on a buy in millionths of the traded value: `buy_bps`, exactly. Absent while a part
+     * of it is unknown.
      */
     buy_ppm?: number;
     /**
-     * Dex is Pool's venue slug, same vocabulary as `?dex=`.
+     * The pool's venue, with the same values as `dex`.
      */
     dex?: string;
     /**
-     * HolderRewards reports that the creator share inside SwapFeeBps is paid
-     * to the coin's holders: the mint is a pump.fun holder-rewards coin and
-     * the pool is its own pump.fun curve or PumpSwap pool. SwapFeeParts sizes
-     * the share as `holder_rewards` when the pool's configuration is known.
-     * Never set on a listing row, whose pool is not named.
+     * True when the creator's share of the swap fee goes to the coin's holders: a pump.fun
+     * holder-rewards coin on its own curve or PumpSwap pool. Never set in the listing.
      */
     holder_rewards?: boolean;
     /**
-     * Pool is the pool SwapFeeBps was read from: on the token page's row the
-     * mint's reference pool, the one its price is read from. Omitted on a
-     * listing row and on a market row, which is its own pool.
+     * The pool the swap fee comes from: the token's main one. Absent in the listing, and on a
+     * market, which is its own pool.
      */
     pool?: string;
     /**
-     * SellBps is the tax a sell pays, on the same components as BuyBps.
+     * The tax on a sale, made of the same parts as `buy_bps`.
      */
     sell_bps?: number;
     /**
-     * SellPpm is the tax a sell pays in millionths, on the same components as
-     * BuyPpm.
+     * The tax on a sale in millionths, made of the same parts as `buy_ppm`.
      */
     sell_ppm?: number;
     /**
-     * SwapFeeAt is the minute a recorded SwapFeeBps was recorded in. Omitted on
-     * a listing row and for a configured fee.
+     * The minute the swap fee was recorded in. Absent in the listing and for a configured fee.
      */
     swap_fee_at?: string;
     /**
-     * SwapFeeBps is the pool's swap fee, the venue's whole schedule (LP,
-     * protocol, creator and partner shares), rounded to the nearest basis
-     * point: a known fee under half a basis point reads 0 here and exactly in
-     * SwapFeePpm. Absent when it is unknown — never free.
+     * The pool's whole swap fee in basis points, rounded, with the shares of the LPs, the protocol,
+     * the creator and partners. Under half a basis point it reads 0, and `swap_fee_ppm` gives it
+     * exactly. Absent when unknown, which does not mean free.
      */
     swap_fee_bps?: number;
     /**
-     * SwapFeeMinBps is a lower bound on the pool's swap fee, set only while
-     * SwapFeeBps is unknown: the pool's configuration fixes a base fee and the
-     * venue adds a variable fee on top that no recorded trade has priced yet.
+     * The least the pool's swap fee can be, set only while `swap_fee_bps` is unknown. The venue may
+     * add a variable part.
      */
     swap_fee_min_bps?: number;
     /**
-     * SwapFeeMinPpm is SwapFeeMinBps in millionths, exactly.
+     * `swap_fee_min_bps` in millionths, exactly.
      */
     swap_fee_min_ppm?: number;
     /**
-     * SwapFeeParts splits SwapFeeBps into the shares the venue defines,
-     * summing to it: always for a configured fee, and for a recorded one where
-     * the venue defines its split as shares of whatever fee it charges.
-     * Absent when the swap fee is a lower bound or unknown, and on a listing
-     * row.
+     * How `swap_fee_bps` is shared, when the venue defines it. Absent when the swap fee is unknown,
+     * and in the listing.
      */
     swap_fee_parts?: Array<PulsightInternalCoreDomainAggregatorTaxPart>;
     /**
-     * SwapFeePpm is the pool's swap fee in millionths of the traded value, set
-     * whenever SwapFeeBps is: a configured fee to the millionth, a recorded one
-     * to the basis point.
+     * The pool's swap fee in millionths of the traded value. Set whenever `swap_fee_bps` is.
      */
     swap_fee_ppm?: number;
     /**
-     * SwapFeeSource says where the swap fee comes from: `recorded`, the highest
-     * fee the pool's trades recorded in the latest minute that recorded one;
-     * `configured`, the pool's fee configuration read from chain. The
-     * configuration stands while the trades record its total or one hop's share
-     * of it, and a recorded fee it does not explain wins. Omitted on a listing
-     * row.
+     * Where the swap fee comes from: `recorded` from the pool's latest trades, or `configured` from
+     * the pool's settings on chain. Absent in the listing.
      */
     swap_fee_source?: 'recorded' | 'configured';
     /**
-     * TransferFeeBps is the mint's Token-2022 transfer fee, the higher of its
-     * current and scheduled rate with its per-transfer cap not applied; 0 for
-     * a mint without one. Absent until the mint account has been read.
+     * The token's transfer fee, the higher of its current and scheduled rates, before any cap per
+     * transfer. 0 for a token without one, absent when unknown.
      */
     transfer_fee_bps?: number;
     /**
-     * Via is the most a SOL trade adds when Pool is quoted in another token:
-     * the hop between SOL and that token. Absent when Pool is quoted in SOL or
-     * in a money mint, on a listing row and on a market row. Never part of
-     * BuyBps, SellBps or a tax filter.
+     * What a trade in SOL adds, at most, when the pool is quoted in another token: the extra swap
+     * between SOL and that token. Absent when the pool is quoted in SOL or a dollar stablecoin, in
+     * the listing and on a market. It is never part of `buy_bps`, `sell_bps` or a tax filter.
      */
     via?: PulsightInternalCoreDomainAggregatorTaxVia;
 };
 
 export type PulsightInternalCoreDomainAggregatorTaxPart = {
     /**
-     * Bps is the share in basis points of the traded value, to two decimals.
+     * The share in basis points of the traded value, to two decimals.
      */
     bps?: number;
     /**
-     * Kind names the share: `lp` (paid to liquidity providers), `protocol`
-     * (the venue), `fund` (the venue's fund), `platform` (the launchpad
-     * platform the pool belongs to), `creator` (the coin's creator),
-     * `holder_rewards` (the coin's holders), `cashback` (paid back to the
-     * trader).
+     * Who receives the share: `lp` (liquidity providers), `protocol` (the venue), `fund` (the
+     * venue's fund), `platform` (the launchpad), `creator` (the coin's creator), `holder_rewards`
+     * (the coin's holders) or `cashback` (paid back to the trader).
      */
     kind?: 'lp' | 'protocol' | 'fund' | 'platform' | 'creator' | 'holder_rewards' | 'cashback';
 };
 
 export type PulsightInternalCoreDomainAggregatorTaxVia = {
     /**
-     * Bps is the most the hop adds: SwapFeeBps plus TransferFeeBps, what a SOL
-     * trade pays when it swaps through Pool as a hop of its own. Absent while
-     * either is unknown. A router that prices the two hops together can charge
-     * less; see PumpRouted.
+     * The most the extra swap adds: `swap_fee_bps` plus `transfer_fee_bps`. Absent while either is
+     * unknown. A router that prices both swaps together can charge less: see `pump_routed`.
      */
     bps?: number;
     /**
-     * Dex is Pool's venue slug.
+     * The pool's venue.
      */
     dex?: string;
     /**
-     * Pool is the hop's pool: the quote token's deepest pool paired with SOL,
-     * else its reference pool.
+     * The pool of the extra swap: the quote token's deepest pool against SOL, else its main one.
      */
     pool?: string;
     /**
-     * Ppm is Bps in millionths of the traded value, exactly.
+     * `bps` in millionths of the traded value, exactly.
      */
     ppm?: number;
     /**
-     * PumpRouted reports that pump's own router (`multi_hop_swap`) serves this
-     * route: Pool is a PumpSwap pool and the token's pool is a pump pool.
-     * Through that router the hop adds nothing: pump charges the far pool's
-     * protocol share on the hop instead of on the far pool, so a buyer it
-     * routes pays the token's own tax alone.
+     * True when pump.fun's own router serves this route. Through it, the extra swap adds nothing:
+     * the buyer pays the token's own tax alone.
      */
     pump_routed?: boolean;
     /**
-     * QuoteMint is the quote token the hop swaps through.
+     * The quote token of the extra swap.
      */
     quote_mint?: string;
     /**
-     * QuoteSymbol is QuoteMint's symbol, empty when unknown.
+     * The symbol of the quote token, empty when unknown.
      */
     quote_symbol?: string;
     /**
-     * SwapFeeBps is the swap fee of the hop's pool, on the basis of
-     * Tax.SwapFeeBps; absent when unknown.
+     * The swap fee of the extra swap's pool. Absent when unknown.
      */
     swap_fee_bps?: number;
     /**
-     * SwapFeeMinBps is a lower bound on that swap fee, set only while
-     * SwapFeeBps is unknown.
+     * The least that swap fee can be, set only while `swap_fee_bps` is unknown.
      */
     swap_fee_min_bps?: number;
     /**
-     * SwapFeeMinPpm is SwapFeeMinBps in millionths, exactly.
+     * `swap_fee_min_bps` in millionths, exactly.
      */
     swap_fee_min_ppm?: number;
     /**
-     * SwapFeePpm is SwapFeeBps in millionths, exactly.
+     * `swap_fee_bps` in millionths, exactly.
      */
     swap_fee_ppm?: number;
     /**
-     * TransferFeeBps is the quote token's Token-2022 transfer fee; absent
-     * until its mint account has been read.
+     * The quote token's transfer fee. Absent when unknown.
      */
     transfer_fee_bps?: number;
 };
@@ -2480,22 +2212,19 @@ export type PulsightInternalCoreDomainAggregatorTimeframe = '1s' | '5s' | '15s' 
 
 export type PulsightInternalCoreDomainAggregatorTipAdoption = {
     /**
-     * BucketSecs is the bucket width in seconds, a whole number of hours;
-     * buckets start on multiples of it since the Unix epoch.
+     * The length of a step in seconds, a whole number of hours.
      */
     bucket_secs?: number;
     /**
-     * From is the first bucket's start (unix seconds).
+     * The start of the first step, in unix seconds.
      */
     from?: number;
     /**
-     * Points is ascending; a bucket with neither tipped nor landed
-     * transactions is absent.
+     * The steps, oldest first. One without a transaction is absent.
      */
     points?: Array<PulsightInternalCoreDomainAggregatorTipAdoptionPoint>;
     /**
-     * To is the read time (unix seconds); the bucket containing it is still
-     * filling.
+     * When the figures were read, in unix seconds. The step it falls in is still filling.
      */
     to?: number;
     window?: string;
@@ -2503,91 +2232,82 @@ export type PulsightInternalCoreDomainAggregatorTipAdoption = {
 
 export type PulsightInternalCoreDomainAggregatorTipAdoptionPoint = {
     /**
-     * BucketTS is the bucket start, unix seconds.
+     * The start of the step, in unix seconds.
      */
     bucket_ts?: number;
     /**
-     * LandedCount is the bucket's landed transactions, tipped or not.
+     * The transactions of the step, tipped or not.
      */
     landed_count?: number;
     /**
-     * TippedCount is the bucket's tipped transactions.
+     * The tipped transactions of the step.
      */
     tipped_count?: number;
     /**
-     * TippedVolumeLamports is the value the tipped transactions traded.
+     * The value the tipped transactions traded.
      */
     tipped_volume_lamports?: number;
     tipped_volume_usd?: number;
     /**
-     * TotalVolumeLamports is the value every landed transaction traded.
+     * The value every transaction traded.
      */
     total_volume_lamports?: number;
     total_volume_usd?: number;
     /**
-     * TxShare is tipped_count / landed_count (0..1), null when nothing
-     * landed.
+     * `tipped_count` / `landed_count`, from 0 to 1. Null when there was no transaction.
      */
     tx_share?: number;
     /**
-     * VolumeShare is tipped_volume_lamports / total_volume_lamports (0..1),
-     * null when nothing traded.
+     * `tipped_volume_lamports` / `total_volume_lamports`, from 0 to 1. Null when nothing traded.
      */
     volume_share?: number;
 };
 
 export type PulsightInternalCoreDomainAggregatorTipPeriodStats = {
     /**
-     * P50TipLamports, P90TipLamports and P99TipLamports are the median, 90th
-     * and 99th percentile tip (t-digest estimates). Lamports only: there is no
-     * USD twin of a percentile.
+     * The median tip. With the 90th and 99th percentiles, it is an estimate, in lamports only.
      */
     p50_tip_lamports?: number;
     p90_tip_lamports?: number;
     p99_tip_lamports?: number;
     /**
-     * PriorityFeeSum is the priority fees the tipped transactions paid
-     * alongside their tips, in lamports.
+     * The priority fees the tipped transactions paid alongside their tips, in lamports.
      */
     priority_fee_sum?: number;
     priority_fee_sum_usd?: number;
     /**
-     * SwapCount is every landed transaction of the period, tipped or not,
-     * read off the hourly program plane with each hour weighted by its
-     * overlap with the period.
+     * Every transaction of the window, tipped or not.
      */
     swap_count?: number;
     /**
-     * TipAvgLamports is the mean tip per tipped transaction.
+     * The mean tip per tipped transaction.
      */
     tip_avg_lamports?: number;
     tip_avg_usd?: number;
     /**
-     * TipCount is the number of tipped transactions.
+     * The number of tipped transactions.
      */
     tip_count?: number;
     /**
-     * TipSumLamports is the tips those transactions paid.
+     * The tips those transactions paid.
      */
     tip_sum_lamports?: number;
     tip_sum_usd?: number;
     /**
-     * TippedFraction is tip_count / swap_count (0..1).
+     * `tip_count` / `swap_count`, from 0 to 1.
      */
     tipped_fraction?: number;
     /**
-     * TippedVolumeFraction is tipped_volume_lamports / total_volume_lamports
-     * (0..1).
+     * `tipped_volume_lamports` / `total_volume_lamports`, from 0 to 1.
      */
     tipped_volume_fraction?: number;
     /**
-     * TippedVolumeLamports is the value the tipped transactions traded.
+     * The value the tipped transactions traded.
      */
     tipped_volume_lamports?: number;
     tipped_volume_usd?: number;
     /**
-     * TotalVolumeLamports is the value every landed transaction traded,
-     * weighted like SwapCount.
+     * The value every transaction of the window traded.
      */
     total_volume_lamports?: number;
     total_volume_usd?: number;
@@ -2595,23 +2315,19 @@ export type PulsightInternalCoreDomainAggregatorTipPeriodStats = {
 
 export type PulsightInternalCoreDomainAggregatorTipSeries = {
     /**
-     * BucketSecs is the bucket width in seconds; buckets start on multiples
-     * of it since the Unix epoch.
+     * The length of a step in seconds.
      */
     bucket_secs?: number;
     /**
-     * From is the first bucket's start (unix seconds): the window start
-     * rounded down to a bucket.
+     * The start of the first step, in unix seconds.
      */
     from?: number;
     /**
-     * Points holds the buckets with at least one tipped transaction, oldest
-     * first; a bucket without one is absent rather than zero.
+     * The steps with a tipped transaction, oldest first. The others are absent.
      */
     points?: Array<PulsightInternalCoreDomainAggregatorTipSeriesPoint>;
     /**
-     * To is the read time (unix seconds); the bucket containing it is still
-     * filling.
+     * When the figures were read, in unix seconds. The step it falls in is still filling.
      */
     to?: number;
     window?: string;
@@ -2619,12 +2335,12 @@ export type PulsightInternalCoreDomainAggregatorTipSeries = {
 
 export type PulsightInternalCoreDomainAggregatorTipSeriesPoint = {
     /**
-     * BucketTS is the bucket start, unix seconds.
+     * The start of the step, in unix seconds.
      */
     bucket_ts?: number;
     /**
-     * P50TipLamports, P90TipLamports and P99TipLamports are the bucket's
-     * median, 90th and 99th percentile tip.
+     * The median tip of the step. `p90_tip_lamports` and `p99_tip_lamports` are the 90th and 99th
+     * percentiles.
      */
     p50_tip_lamports?: number;
     p90_tip_lamports?: number;
@@ -2638,26 +2354,23 @@ export type PulsightInternalCoreDomainAggregatorTipSeriesPoint = {
 
 export type PulsightInternalCoreDomainAggregatorTipServiceSeries = {
     /**
-     * BucketSecs is the bucket width in seconds; buckets start on multiples
-     * of it since the Unix epoch.
+     * The length of a step in seconds.
      */
     bucket_secs?: number;
     /**
-     * Buckets is every bucket start from `from` through the bucket
-     * containing `to`, ascending.
+     * The start of every step from `from` to `to`, oldest first.
      */
     buckets?: Array<number>;
     /**
-     * From is the first bucket's start (unix seconds).
+     * The start of the first step, in unix seconds.
      */
     from?: number;
     /**
-     * Services is ordered by the window's tipped transactions, descending.
+     * Ordered by the window's tipped transactions, descending.
      */
     services?: Array<PulsightInternalCoreDomainAggregatorTipServiceSeriesRow>;
     /**
-     * To is the read time (unix seconds); the last bucket contains it and is
-     * still filling.
+     * When the figures were read, in unix seconds. The last step is still filling.
      */
     to?: number;
     window?: string;
@@ -2666,7 +2379,7 @@ export type PulsightInternalCoreDomainAggregatorTipServiceSeries = {
 export type PulsightInternalCoreDomainAggregatorTipServiceSeriesRow = {
     tip_service?: string;
     /**
-     * TippedCount is aligned with `buckets`; a bucket without one is 0.
+     * One value per step of `buckets`, 0 where there was none.
      */
     tipped_count?: Array<number>;
 };
@@ -2702,16 +2415,12 @@ export type PulsightInternalCoreDomainAggregatorTrade = {
     primary_pool?: string;
     primary_pool_id?: number;
     /**
-     * PrimaryPoolQuoteMint is the primary pool's counter asset from this
-     * mint's side (its quote, or its base when the mint is the quote of a
-     * token-quoted pair) — the rule that decides whether a copy can
-     * execute there. REST decoration; absent when the catalog does not know
-     * the pool.
+     * The token the trade was paid in on its main pool. Absent when unknown.
      */
     primary_pool_quote_mint?: string;
     /**
-     * Signed raw quantity: positive when the trader gained the token, negative
-     * when they gave it up. Can exceed 2^53.
+     * The quantity in raw units: positive when the trader received the token, negative when they
+     * gave it. It can be larger than 2^53.
      */
     qty?: number;
     realized?: PulsightInternalCoreDomainAggregatorMoney;
@@ -2734,21 +2443,15 @@ export type PulsightInternalCoreDomainAggregatorTraderBehavioralStats = {
     avg_holding_time_secs?: number;
     avg_reactivity_secs?: number;
     /**
-     * Avg/MedianRealizedProfitLamports are the window's realized profit per
-     * TOKEN — one figure per mint the wallet actually sold, then averaged and
-     * medianed across them. Mints with no sell in the window are excluded
-     * rather than counted as zero: an unclosed position has no realized
-     * outcome, and zeros would drag the median toward it. The pair is the
-     * per-window twin of the leaderboard's Avg RP / Med RP columns.
+     * The average realized PnL per token sold in the window. `median_realized_profit_lamports` is
+     * the median. Tokens the wallet did not sell are left out.
      */
     avg_realized_profit_lamports?: number;
     avg_realized_profit_usd?: number;
     avg_sell_count_per_token?: number;
     /**
-     * AvgTradeSizeLamports is TotalVolumeLamports over the window's swap
-     * count — the wallet's typical clip. It is what makes the price-impact
-     * figures legible: impact is size against pool depth, so the two are
-     * read together.
+     * The average size of a trade in the window. Read it beside the price impact, which grows with
+     * size.
      */
     avg_trade_size_lamports?: number;
     avg_trade_size_usd?: number;
@@ -2764,13 +2467,12 @@ export type PulsightInternalCoreDomainAggregatorTraderBehavioralStats = {
     pubkey?: string;
     rebalancing_ratio?: number;
     /**
-     * TotalVolumeLamports is the window's traded value, buys and sells,
-     * stamped in SOL at execution.
+     * The value of the window's buys and sells, in SOL at execution.
      */
     total_volume_lamports?: number;
     /**
-     * The Usd twins are the same figures on the trades' USD stamps
-     * (micro-USD).
+     * The volume in micro-USD, each trade valued when it executed, like every field that ends in
+     * `_usd`.
      */
     total_volume_usd?: number;
     window?: PulsightInternalCoreDomainAggregatorWindow;
@@ -2779,12 +2481,9 @@ export type PulsightInternalCoreDomainAggregatorTraderBehavioralStats = {
 export type PulsightInternalCoreDomainAggregatorTraderCashbackStats = {
     avg_cashback_bps?: number;
     /**
-     * CashbackVolumeLamports — the window's quote-side volume on
-     * cashback-enabled coins; TotalVolumeLamports the window's whole
-     * quote-side volume (buy in + sell out). VolumeShare divides the two
-     * (nil when no volume); AvgCashbackBps = earned / cashback volume in
-     * basis points (nil when no cashback volume) — the effective rebate
-     * rate, which is per-coin on-chain (30 and 90 bps both live).
+     * The window's volume on coins that pay cashback. `total_volume_lamports` is the whole volume,
+     * `volume_share` divides the two, and `avg_cashback_bps` is the average rate earned, in basis
+     * points. The last two are null without volume.
      */
     cashback_volume_lamports?: number;
     cashback_volume_usd?: number;
@@ -2793,41 +2492,30 @@ export type PulsightInternalCoreDomainAggregatorTraderCashbackStats = {
      */
     claim_count?: number;
     /**
-     * ClaimableLamports is the unclaimed balance sitting in the wallet's
-     * accumulators: cashback accrued SINCE its last claim. A claim sweeps the
-     * accumulator in full, so the balance at that moment is 0 and everything
-     * after it is unclaimed; the accrual is counted from the hour after the
-     * claim, so the figure reads low, never high. Wallets that never claimed
-     * report everything they have been observed to earn.
+     * The cashback earned since the wallet's last claim, still to be claimed. It can read slightly
+     * low, never high.
      */
     claimable_lamports?: number;
     claimable_usd?: number;
     /**
-     * ClaimedLamports — WSOL cashback swept by claim_cashback in the window.
-     * This is the cash-basis component net PnL ADDS (page, series, board —
-     * all three fold the same claimed numbers, #c22).
+     * The cashback the wallet claimed in the window. It is the part net PnL adds.
      */
     claimed_lamports?: number;
     claimed_usd?: number;
     /**
-     * EarnedLamports — cashback ACCRUED by the window's swaps (the exact
-     * per-swap amounts from the pump trade events, WSOL-quoted markets
-     * only). Informational: the net-PnL formulas fold CLAIMED, not this.
+     * The cashback the wallet earned in the window, claimed or not. Net PnL adds the claims, not
+     * this figure.
      */
     earned_lamports?: number;
     /**
-     * The Usd twins are the same figures on the events' USD stamps
-     * (micro-USD).
+     * The cashback earned, in micro-USD at execution, like every field that ends in `_usd`.
      */
     earned_usd?: number;
     holder_reward_payouts?: number;
     /**
-     * The holder-reward half of the same panel. pump PUSHES these, so there
-     * is no accrued/claimed pair and nothing to claim: HolderRewardsLamports
-     * is already a receipt, and the payout count is the cadence figure
-     * ClaimCount is for cashback. Lifetime is exact, but both lamport figures
-     * count only payouts whose quote could be priced in SOL, because a coin
-     * paired with another token pays in that token.
+     * The holder rewards the wallet received in the window. pump.fun pays them without a claim.
+     * `holder_reward_payouts` counts the payouts, including those with no SOL price, which add no
+     * lamports.
      */
     holder_rewards_lamports?: number;
     holder_rewards_usd?: number;
@@ -2835,9 +2523,8 @@ export type PulsightInternalCoreDomainAggregatorTraderCashbackStats = {
     lifetime_claimed_lamports?: number;
     lifetime_claimed_usd?: number;
     /**
-     * LifetimeEarnedLamports and LifetimeClaimedLamports are the lifetime
-     * families of the wallet's board row. ProgramTotals below carries the
-     * program's own all-time figures beside them.
+     * The cashback the wallet earned since its first trade known to Pulsight.
+     * `lifetime_claimed_lamports` is what it claimed.
      */
     lifetime_earned_lamports?: number;
     lifetime_earned_usd?: number;
@@ -2845,24 +2532,16 @@ export type PulsightInternalCoreDomainAggregatorTraderCashbackStats = {
     lifetime_holder_rewards_lamports?: number;
     lifetime_holder_rewards_usd?: number;
     /**
-     * ProgramTotals — the lifetime running totals the pump program itself
-     * stamped on the wallet's LATEST claim event, one row per program
-     * (pumpfun = bonding curve, pumpswap = AMM), read from
-     * `cashback_claim_anchors`. They cover history from before the ledger
-     * began and are surfaced verbatim as
-     * "program-reported" — DISPLAY ONLY. Never fold them into a lamport
-     * figure: the on-chain counter is one u64 per accumulator and cashback
-     * is not SOL-only (~7% of sampled claims carried a USDC quote), so
-     * whether it mixes denominations is not observable from the event.
-     * Empty array when the wallet never claimed.
+     * The all-time totals pump.fun itself wrote on the wallet's last claim, one row per program.
+     * They can go back further than Pulsight's data and can mix tokens, so do not add them to a SOL
+     * amount. Empty when the wallet never claimed.
      */
     program_totals?: Array<PulsightInternalCoreDomainAggregatorCashbackProgramTotals>;
     pubkey?: string;
     /**
-     * RecentClaims — the wallet's latest REWARDS, newest first (≤10):
-     * cashback claims and holder-reward payouts interleaved by timestamp,
-     * told apart by Kind. AmountLamports is in the row's quote-mint base
-     * units — lamports for WSOL rows, which is nearly all of the claims.
+     * The wallet's latest rewards, newest first, at most 10: cashback claims and holder rewards,
+     * told apart by `kind`. `amount_lamports` is in base units of the token paid, which are
+     * lamports for SOL.
      */
     recent_claims?: Array<PulsightInternalCoreDomainAggregatorCashbackClaimRow>;
     total_volume_lamports?: number;
@@ -2873,97 +2552,87 @@ export type PulsightInternalCoreDomainAggregatorTraderCashbackStats = {
 
 export type PulsightInternalCoreDomainAggregatorTraderCopyRelations = {
     /**
-     * Available is false while the ledger does not serve copy relations:
-     * every count then reads 0 and both lists are empty.
+     * False while copy relations cannot be read: the counts are then 0 and both lists are empty.
      */
     available?: boolean;
     /**
-     * CopiedBy lists the wallets that copy this one, most tokens first, at
-     * most CopiedByCount and 10 rows.
+     * The wallets that copy this one, the ones with the most tokens first, at most 10.
      */
     copied_by?: Array<PulsightInternalCoreDomainAggregatorCopyRelation>;
     /**
-     * CopiedByCount is the number of wallets that copy this one.
+     * The number of wallets that copy this one.
      */
     copied_by_count?: number;
     /**
-     * CopiedTokens is the number of tokens this wallet bought right after a
-     * wallet it copies, summed over those wallets.
+     * The number of tokens this wallet bought right after a wallet it copies, summed over those
+     * wallets.
      */
     copied_tokens?: number;
     /**
-     * Copies lists the wallets this one copies, most tokens first, at most
-     * CopiesCount and 10 rows.
+     * The wallets this one copies, the ones with the most tokens first, at most 10.
      */
     copies?: Array<PulsightInternalCoreDomainAggregatorCopyRelation>;
     /**
-     * CopiesCount is the number of wallets this one copies.
+     * The number of wallets this one copies.
      */
     copies_count?: number;
     /**
-     * MatureTokens is the number of distinct mature tokens this wallet
-     * bought over the window: the denominator of its copy share.
+     * The number of tokens the wallet bought over the window, the newest ones left out. Its share
+     * of copied tokens is counted on it.
      */
     mature_tokens?: number;
     /**
-     * Wallet is the subject wallet.
+     * The wallet you asked for.
      */
     wallet?: string;
     /**
-     * WindowEnd is the last UTC day (YYYY-MM-DD) the relations cover; null
-     * when the wallet has no copy relation.
+     * The last UTC day the relations cover (YYYY-MM-DD). Null when the wallet has none.
      */
     window_end?: string;
 };
 
 export type PulsightInternalCoreDomainAggregatorTraderPeriodStatsRow = {
     /**
-     * ArbPnlLamports — the window's arbitrage take-home (tx-grain), ALREADY
-     * included in RealizedProfit and NetRealizedProfit. Exposed so the UI can
-     * show the split.
+     * The window's profit from arbitrage. `realized_profit` and `net_realized_profit` already
+     * include it.
      */
     arb_pnl_lamports?: number;
     arb_pnl_usd?: number;
     /**
-     * ArbTxRatio is the fraction (0..1) of the window's transactions that
-     * were arbitrage. 0 when the window has no trades.
+     * The share of the window's transactions that were arbitrage, 0 to 1.
      */
     arb_tx_ratio?: number;
     buy_amount_lamports?: number;
     /**
-     * The Usd twins are the same money figures on the trades' USD stamps
-     * (micro-USD), with the win/loss split and winrate measured on them.
+     * The value bought in micro-USD, each trade valued when it executed. The other fields that end
+     * in `_usd` work the same way, wins, losses and win rate included.
      */
     buy_amount_usd?: number;
     buy_sell_ratio?: number;
     /**
-     * CashbackClaimedLamports — pump cashback the wallet CLAIMED and kept in
-     * the window (cash basis). A POSITIVE cost-block component.
+     * The pump.fun cashback the wallet claimed and kept in the window. Net PnL adds it.
      */
     cashback_claimed_lamports?: number;
     cashback_claimed_usd?: number;
     /**
-     * DexFees is the venue fees paid on top of the swap amounts, with the
-     * cashback a venue charges on top.
+     * The venue fees paid on top of the amounts swapped, with the cashback a venue adds to them.
      */
     dex_fees?: number;
     dex_fees_usd?: number;
     /**
-     * DidntBuySells / SoldGtBoughtSells count the window's uncovered sells:
-     * sells of a mint with no observed buy, and sells that exceeded the
-     * observed bought balance.
+     * The sells of a token with no known buy. `sold_gt_bought_sells` counts those that sold more
+     * than was bought. The tokens came another way, such as a transfer.
      */
     didnt_buy_sells?: number;
     /**
-     * FailedCostLamports — fees burned on failed venue-mentioning txs plus
-     * the fees+tips of landed no-CPI arb probes. 0 when none were recorded.
+     * The fees burned on failed transactions, and the fees and tips of arbitrage attempts that made
+     * no trade.
      */
     failed_cost_lamports?: number;
     failed_cost_usd?: number;
     /**
-     * HolderRewardsLamports — pump holder rewards the wallet RECEIVED in the
-     * window, valued at receipt. Like the kept cashback, it is a gain
-     * NetRealizedProfit adds and RealizedProfit leaves out.
+     * The pump.fun holder rewards the wallet received in the window. `net_realized_profit` adds
+     * them, `realized_profit` does not.
      */
     holder_rewards_lamports?: number;
     holder_rewards_usd?: number;
@@ -2972,23 +2641,19 @@ export type PulsightInternalCoreDomainAggregatorTraderPeriodStatsRow = {
     loss_sells?: number;
     loss_sells_usd?: number;
     /**
-     * NetRealizedProfit is the board row's net PnL: RealizedProfit minus
-     * TotalFees, Topups, TotalTips and FailedCostLamports, plus the kept
-     * cashback and the holder rewards received — what the wallet actually
-     * kept. This is the HEADLINE PnL; RealizedProfit is the pre-cost component
-     * (accrual + arb take-home).
+     * The net PnL: `realized_profit` less fees, tips, holder-reward deposits and the cost of failed
+     * transactions, plus the cashback claimed and the holder rewards received. It is what the
+     * wallet kept.
      */
     net_realized_profit?: number;
     net_realized_profit_usd?: number;
     /**
-     * PlatformFees is what trading tools and routers charged.
+     * What trading tools and routers charged.
      */
     platform_fees?: number;
     platform_fees_usd?: number;
     /**
-     * RealizedProfit is the window's PnL: accrual realized profit PLUS the
-     * arbitrage take-home (ArbPnlLamports). The two are disjoint (an arb round
-     * trip books zero realized), so the sum is exact.
+     * The realized PnL before costs, with the profit of arbitrage.
      */
     realized_profit?: number;
     realized_profit_usd?: number;
@@ -2998,37 +2663,33 @@ export type PulsightInternalCoreDomainAggregatorTraderPeriodStatsRow = {
     swap_count?: number;
     token_num?: number;
     /**
-     * Topups is what the wallet deposited into pump holder-rewards pots. It is
-     * a cost, not a fee: TotalFees leaves it out and NetRealizedProfit
-     * subtracts it.
+     * What the wallet put into pump.fun holder-rewards pots. It is a cost, not a fee:
+     * `net_realized_profit` subtracts it, and `total_fees` leaves it out.
      */
     topups?: number;
     topups_usd?: number;
     total_buys?: number;
     /**
-     * TotalFees is the window's execution costs other than tips: network fees
-     * (base + priority) counted once per transaction, plus venue, platform and
-     * cashback-on-top fees — TxFees + DexFees + PlatformFees.
+     * The window's costs other than tips: network fees, counted once per transaction, venue fees
+     * and platform fees.
      */
     total_fees?: number;
     total_fees_usd?: number;
     total_sells?: number;
     /**
-     * TotalTips — builder/MEV tips paid on the window's successful txs.
+     * The landing tips paid on the window's transactions that succeeded.
      */
     total_tips?: number;
     total_tips_usd?: number;
     trader?: string;
     /**
-     * TxFees is the network fees (base + priority), counted once per
-     * transaction.
+     * The network and priority fees, counted once per transaction.
      */
     tx_fees?: number;
     tx_fees_usd?: number;
     /**
-     * UncoveredProceeds — proceeds of the window's sells of tokens with no
-     * known cost (received by transfer, or beyond the recorded buys). Neither
-     * RealizedProfit nor NetRealizedProfit includes them.
+     * What the wallet got for tokens with no known cost, received by transfer or beyond its
+     * recorded buys. Neither `realized_profit` nor `net_realized_profit` includes it.
      */
     uncovered_proceeds_lamports?: number;
     uncovered_proceeds_usd?: number;
@@ -3043,21 +2704,14 @@ export type PulsightInternalCoreDomainAggregatorTraderPeriodStatsRow = {
 
 export type PulsightInternalCoreDomainAggregatorTraderPriceImpactStats = {
     /**
-     * AvgBps is the mean and MedianBps the p50 over the wallet's measurable
-     * legs in the window. Both are reported because the population is
-     * heavy-tailed — a handful of large fills into thin curves dominate the
-     * mean while the median describes the wallet's ordinary fill.
-     *
-     * POINTERS, because 0 bps is a REAL answer (a wallet trading tiny size
-     * into deep pools) and "we could not measure it" must not read as it.
-     * Nil when Swaps is 0 — most often a wallet trading only concentrated
-     * liquidity, whose vault balances are not a curve.
+     * The average price impact of the wallet's swaps in the window, in basis points.
+     * `median_price_impact_bps` is the median, closer to an ordinary trade: a few large ones pull
+     * the average up. Null when no swap could be measured, which 0 does not mean.
      */
     avg_price_impact_bps?: number;
     median_price_impact_bps?: number;
     /**
-     * Swaps is how many legs were measurable, and is what tells "measured 0"
-     * apart from "not measured" on the wire.
+     * The number of swaps whose price impact could be measured.
      */
     price_impact_swaps?: number;
     pubkey?: string;
@@ -3067,16 +2721,13 @@ export type PulsightInternalCoreDomainAggregatorTraderPriceImpactStats = {
 export type PulsightInternalCoreDomainAggregatorTraderReliabilityStats = {
     failed_arbs?: number;
     /**
-     * FailedFeeLamports is the network fee (base plus priority) the wallet
-     * burned on its reverted transactions and landed no-CPI arb probes in the
-     * window; NoCpiTipLamports is the tips those transactions paid;
-     * NoCpiFeeLamports is unused (the fee of a no-CPI probe is in
-     * FailedFeeLamports).
+     * The network fees the wallet burned on failed transactions, and on arbitrage attempts that
+     * landed without a trade. `no_cpi_tip_lamports` is the tips of those attempts.
+     * `no_cpi_fee_lamports` is always 0.
      */
     failed_fee_lamports?: number;
     /**
-     * FailedFeeUsd / NoCpiTipUsd are the two cost lines on their USD
-     * stamps (micro-USD).
+     * The same fees in micro-USD. `no_cpi_tip_usd` is the tips.
      */
     failed_fee_usd?: number;
     failed_other?: number;
@@ -3086,8 +2737,7 @@ export type PulsightInternalCoreDomainAggregatorTraderReliabilityStats = {
      */
     failed_txs?: number;
     /**
-     * LandedTxs counts the wallet's distinct landed transactions in the
-     * window — transactions, not legs or trades.
+     * The number of transactions of the wallet that succeeded in the window.
      */
     landed_txs?: number;
     no_cpi_fee_lamports?: number;
@@ -3095,21 +2745,16 @@ export type PulsightInternalCoreDomainAggregatorTraderReliabilityStats = {
     no_cpi_tip_usd?: number;
     no_cpi_txs?: number;
     /**
-     * ObservedLandedTxs is LandedTxs narrowed to the hours in which failed
-     * transactions were recorded (`observed_hours`). Failed transactions exist
-     * only for those hours, so this is the only landed count the rates below
-     * may divide by. It equals LandedTxs once a window is fully observed; the
-     * gap is how much of the window is un-scored.
+     * `landed_txs` over the hours when failed transactions were recorded too. The rates are
+     * computed on it.
      */
     observed_landed_txs?: number;
     pubkey?: string;
     spam_rate?: number;
     /**
-     * SuccessRate = ObservedLandedTxs / (ObservedLandedTxs + FailedTxs);
-     * SpamRate = (FailedTxs + NoCpiTxs) / (ObservedLandedTxs + FailedTxs +
-     * NoCpiTxs). POINTERS: nil when the denominator is 0 — a wallet with no
-     * OBSERVED activity has no rate, and that must not read as 0% (or, worse,
-     * as a 100% success score for a window nobody watched).
+     * The share of transactions that succeeded: `observed_landed_txs` over that figure plus
+     * `failed_txs`. `spam_rate` is the share of failed transactions and of attempts that landed
+     * without a trade. Both are null when nothing was observed.
      */
     success_rate?: number;
     window?: PulsightInternalCoreDomainAggregatorWindow;
@@ -3123,9 +2768,7 @@ export type PulsightInternalCoreDomainCreditReason = 'grant' | 'consume' | 'refu
 
 export type PulsightInternalCoreDomainCreditTransaction = {
     /**
-     * APIKeyID attributes a metered consume to the api token that caused
-     * it. nil for interactive sessions, OAuth callers, manual adjustments
-     * and period grants — and for every row written before changeset 079.
+     * The api token the credits were used by. Absent on every other movement.
      */
     api_key_id?: string;
     created_at?: string;
@@ -3143,15 +2786,15 @@ export type PulsightInternalCoreDomainStrategyConfluenceCount = 'entries' | 'buy
 
 export type PulsightInternalCoreDomainStrategyConfluenceFire = {
     /**
-     * At is the instant, unix seconds.
+     * The instant, unix seconds.
      */
     at?: number;
     /**
-     * Mint is the token's address.
+     * The token's address.
      */
     mint?: string;
     /**
-     * Votes is how many wallets the condition counted then, after merging same-second buys.
+     * How many wallets the condition counted then. Buys in the same second count as one.
      */
     votes?: number;
 };
@@ -3160,42 +2803,43 @@ export type PulsightInternalCoreDomainStrategyConfluenceMetric = 'holders' | 'bu
 
 export type PulsightInternalCoreDomainStrategyConfluencePreview = {
     /**
-     * Capped is true when the wallets' trades exceeded what one preview reads; the counts are then lower bounds.
+     * True when the wallets traded more than a preview can read. The real counts are then higher.
      */
     capped?: boolean;
     /**
-     * Fires lists the 50 most recent of those instants, newest first.
+     * The 50 most recent of those instants, newest first.
      */
     fires?: Array<PulsightInternalCoreDomainStrategyConfluenceFire>;
     /**
-     * Fires7d counts the instants the condition became true inside the window, across every token.
+     * How many times the condition became true in the window, over every token.
      */
     fires_7d?: number;
     /**
-     * SameOperator lists up to 20 wallet pairs that bought the same tokens within 1 second of each other, highest rate first.
+     * Up to 20 wallet pairs that bought the same tokens within 1 second of each other, highest rate
+     * first.
      */
     same_operator?: Array<PulsightInternalCoreDomainStrategySameOperatorPair>;
     /**
-     * Tokens7d counts the tokens on which it became true at least once.
+     * The number of tokens on which it became true at least once.
      */
     tokens_7d?: number;
     /**
-     * WindowFrom is the start of the 7-day window, unix seconds.
+     * The start of the 7-day window, unix seconds.
      */
     window_from?: number;
     /**
-     * WindowTo is the end of the window (now), unix seconds.
+     * The end of the window (now), unix seconds.
      */
     window_to?: number;
 };
 
 export type PulsightInternalCoreDomainStrategyConfluenceSource = {
     /**
-     * GroupID is the favorites group, or "ungrouped".
+     * The favorites group, or "ungrouped".
      */
     group_id?: string;
     /**
-     * SyncedAt is when the wallets were taken from the group.
+     * When the wallets were taken from the group.
      */
     synced_at?: string;
 };
@@ -3211,41 +2855,20 @@ export type PulsightInternalCoreDomainStrategyEdgePort = 'default' | 'cond' | 't
 export type PulsightInternalCoreDomainStrategyGlobalConstraints = {
     max_buy_sol?: number;
     /**
-     * MaxBuysPerOpenPosition is the max number of buys (initial open + adds)
-     * allowed within ONE open position. An explicit value caps every buy exec.
-     * Absent (0) resolves per exec kind — read it through BuyCapFor: an Emit
-     * buy gets 1 (no adds — the historical single-buy-per-position behaviour;
-     * raise it for DCA / pyramiding), a Copy buy gets NO cap, because a
-     * mirror's add cadence is the target's, not ours — refusing their adds
-     * while mirroring their sells pro-rata decays the position to dust.
+     * The most buys one position can take, the first included. When absent, an `emit_buy` action
+     * never adds to an open position, and a `copy_buy` one has no limit.
      */
     max_buys_per_open_position?: number;
     max_buys_per_token_per_hour?: number;
     max_buys_per_token_per_minute?: number;
     /**
-     * MaxConcurrentTokens caps how many tokens the strategy may hold at
-     * once, OVERRIDING the Token Selection root's MaxMints when set. Three
-     * states, because "not set" and "unlimited" are different answers:
-     *
-     * nil       ⇒ inherit — the Token Selection cap, or
-     * DefaultUniverseMaxMints for a def with no selection
-     * plane. Every def written before this field existed reads
-     * this way, so adding it changed no existing strategy.
-     * &0        ⇒ unlimited.
-     * &n        ⇒ n, whatever the Token Selection root says.
-     *
-     * Resolve it through StrategyDef.ConcurrencyCap — inheritance needs the
-     * selection plane, so the constraint alone cannot answer.
-     *
-     * It is a POINTER on purpose: `uint32` + omitempty serializes an explicit
-     * 0 as absent, which would silently turn "unlimited" back into "inherit"
-     * (the tightest cap) on every round-trip through the JSONB column.
+     * The most tokens the strategy may hold at once. Absent keeps the limit of the Token Selection,
+     * 0 means unlimited, and any other number replaces that limit.
      */
     max_concurrent_tokens?: number;
     /**
-     * MaxPositionExposureSol caps the cumulative cost basis (SOL spent) of a
-     * single open position. 0 ⇒ unlimited. An add that would push the open
-     * position's exposure over this cap is skipped.
+     * The most SOL one position can cost. 0 means unlimited. A buy that would go past it is
+     * skipped.
      */
     max_position_exposure_sol?: number;
     min_buy_sol?: number;
@@ -3264,16 +2887,13 @@ export type PulsightInternalCoreDomainStrategyNodeKind = {
 export type PulsightInternalCoreDomainStrategyRecord = {
     created_at?: string;
     /**
-     * CreatedBy is "automation" on a strategy an automated service wrote for
-     * its owner; absent on a strategy the owner wrote or has since edited.
+     * `automation` on a strategy written automatically for you. Absent on one you wrote or have
+     * edited.
      */
     created_by?: string;
     /**
-     * Config is the visual node-graph DSL. JSON-serialised as `def`
-     * to match the frontend contract (pulsight/new-front/src/api/
-     * types.ts::StrategyRecord.def). The DB column is still `config`
-     * — only the wire field name differs. Renaming the Go field would
-     * churn the StrategyStore + service signatures without benefit.
+     * The strategy definition. Its format is described at
+     * https://pulsight.xyz/docs/ai/strategy-json
      */
     def?: PulsightInternalCoreDomainStrategyStrategyDef;
     deleted_at?: string;
@@ -3286,7 +2906,7 @@ export type PulsightInternalCoreDomainStrategyRecord = {
 
 export type PulsightInternalCoreDomainStrategySameOperatorPair = {
     /**
-     * A is the first wallet, in the order of the set.
+     * The first wallet, in the order of the set.
      */
     a?: string;
     /**
@@ -3294,19 +2914,19 @@ export type PulsightInternalCoreDomainStrategySameOperatorPair = {
      */
     b?: string;
     /**
-     * CoBoughtTokens counts the tokens both entered within 1 second of each other.
+     * The number of tokens both wallets bought within 1 second of each other.
      */
     co_bought_tokens?: number;
     /**
-     * CoBuyRate is CoBoughtTokens divided by SmallerTokens.
+     * `co_bought_tokens` divided by `smaller_tokens`.
      */
     co_buy_rate?: number;
     /**
-     * SharedTokens counts the tokens both wallets entered in the window.
+     * The number of tokens both wallets bought in the window.
      */
     shared_tokens?: number;
     /**
-     * SmallerTokens is the smaller of the two wallets' counts of tokens entered.
+     * The number of tokens bought by the wallet that bought fewer.
      */
     smaller_tokens?: number;
 };
@@ -3316,16 +2936,13 @@ export type PulsightInternalCoreDomainStrategyStrategyDef = {
     entry?: PulsightInternalCoreDomainStrategySubGraph;
     exit?: PulsightInternalCoreDomainStrategySubGraph;
     /**
-     * Selection is the token-universe plane: a boolean tree of selection
-     * predicates rooted at a single Universe node. nil (or empty) ⇒ the
-     * strategy does not describe its own universe — it needs mirror
-     * wallets or an explicit run-time scope.
+     * The Token Selection: the conditions a token must meet for the strategy to trade it. Absent on
+     * a strategy that follows its wallets' tokens or is given tokens at each run.
      */
     selection?: PulsightInternalCoreDomainStrategySubGraph;
     /**
-     * Timeframe is the candle timeframe the strategy was built for, one of
-     * the run timeframes; empty when it names none. A run still takes its
-     * own timeframe.
+     * The timeframe the strategy was built for. Empty when it names none. A run still takes its
+     * own.
      */
     timeframe?: string;
 };
@@ -3339,47 +2956,51 @@ export type PulsightInternalCoreDomainStrategyVenueId = 'solana' | 'hyperliquid'
 
 export type PulsightInternalCoreDomainStrategyWalletConfluenceCondition = {
     /**
-     * Count applies to buyers only: entries (positions opened, the default) or buys (any buy).
+     * For buyers only: `entries` counts the positions opened, the default, and `buys` any buy.
      */
     count?: PulsightInternalCoreDomainStrategyConfluenceCount;
     /**
-     * DedupSecs merges wallets whose trades are within this many seconds of each other into one; absent is 1, 0 turns it off.
+     * Counts wallets whose trades are within this many seconds of each other as one. 1 when absent,
+     * 0 turns it off.
      */
     dedup_secs?: number;
     /**
-     * MaxPremiumPct caps how far the price may sit above the counted wallets' average entry, in percent; holders and buyers only.
+     * How far, at most, the price may sit above the counted wallets' average entry, in percent. For
+     * holders and buyers only.
      */
     max_premium_pct?: number;
     /**
-     * Metric is what a wallet is counted by: holding (entered within the window), buying or selling.
+     * What makes a wallet count: holding, buying or selling the token within the window.
      */
     metric?: PulsightInternalCoreDomainStrategyConfluenceMetric;
     /**
-     * MinBuySol is the SOL a wallet must have bought over its position to count; absent is no floor.
+     * The least SOL a wallet must have put in its position to count. Absent means no minimum.
      */
     min_buy_sol?: number;
     /**
-     * MinSellPct is the share of its position a wallet must have sold to count, required with sellers only.
+     * The share of its position a wallet must have sold to count. Required when sellers are
+     * counted, and only then.
      */
     min_sell_pct?: number;
     /**
-     * Op is gte (at least) or lte (at most).
+     * `gte` for at least, `lte` for at most.
      */
     op?: PulsightInternalCoreDomainStrategyComparisonOp;
     /**
-     * Sources records the favorites groups the wallets came from; nothing evaluates it.
+     * The favorites groups the wallets came from, for information.
      */
     sources?: Array<PulsightInternalCoreDomainStrategyConfluenceSource>;
     /**
-     * Value is the threshold: 1 to the set size with gte, 0 to one less than the set size with lte.
+     * The number of wallets to compare with: from 1 to all of them with `gte`, from 0 to one less
+     * with `lte`.
      */
     value?: number;
     /**
-     * Wallets is the set, 2 to 50 distinct addresses.
+     * The wallets, 2 to 50 different addresses.
      */
     wallets?: Array<string>;
     /**
-     * WindowSecs is the window in seconds, 10 to 604800.
+     * The window in seconds, 10 to 604800.
      */
     window_secs?: number;
 };
@@ -3403,15 +3024,15 @@ export type PulsightInternalCoreDomainTokenviewScope = 'listing' | 'pulse_new' |
 
 export type PulsightInternalCoreDomainTraderAccountCounts = {
     /**
-     * Favorited counts the accounts that have the wallet in their favorites.
+     * The number of accounts that have the wallet in their favorites.
      */
     favorited?: number;
     /**
-     * Renamed counts the accounts that gave the wallet a name of their own.
+     * The number of accounts that gave the wallet a name of their own.
      */
     renamed?: number;
     /**
-     * Tracked counts the accounts whose live tracker list holds the wallet, whatever its switches.
+     * The number of accounts that track the wallet live.
      */
     tracked?: number;
 };
@@ -3437,35 +3058,33 @@ export type PulsightInternalCoreDomainTraderMoneyTraitValue = {
 export type PulsightInternalCoreDomainTraderSimilarity = {
     buy_size?: PulsightInternalCoreDomainTraderMoneyTraitValue;
     /**
-     * Label names the score's band; null with the score.
+     * The score in words. Null when there is no score.
      */
     label?: PulsightInternalCoreDomainTraderSimilarityLabel;
     median_hold_secs?: PulsightInternalCoreDomainTraderTraitValue;
     /**
-     * Score is the similarity, 0–100, and the page's sort value rounded; null
-     * when fewer than three traits are measured on both wallets.
+     * The similarity, 0 to 100, which the page is sorted by. Null when fewer than three traits are
+     * measured on both wallets.
      */
     score?: number;
     tags?: PulsightInternalCoreDomainTraderTagsTrait;
     tokens_traded?: PulsightInternalCoreDomainTraderTraitValue;
     trades_per_token?: PulsightInternalCoreDomainTraderTradesPerTokenTrait;
     /**
-     * TraitsTotal counts the traits the window carries: 6, or 5 at lifetime,
-     * which has no token count.
+     * The number of traits compared: 6, or 5 over the lifetime, which has no token count.
      */
     traits_total?: number;
     /**
-     * TraitsUsed counts the traits measured on both wallets.
+     * The number of traits measured on both wallets.
      */
     traits_used?: number;
     /**
-     * Volume is the window's bought plus sold value in lamports, with its USD
-     * twin (micro-USD). It is shown beside the score, never part of it.
+     * The value the wallet bought and sold in the window, in lamports. It is not part of the score.
      */
     volume?: number;
     volume_usd?: number;
     /**
-     * Window is the window the windowed traits are read at (the page's).
+     * The window the traits are read over.
      */
     window?: string;
     winrate?: PulsightInternalCoreDomainTraderTraitValue;
@@ -3520,9 +3139,8 @@ export type PulsightInternalCoreDomainTraderTrader = {
     cashback_30d?: number;
     cashback_30d_usd?: number;
     /**
-     * Pump cashback, lamports. `Cashback*` is what ACCRUED in the window
-     * (the screening signal); `CashbackClaimed*` is what was swept, and is
-     * the component already folded into NetProfit* — do not add it again.
+     * The pump.fun cashback the wallet earned in the window, in lamports. `cashback_claimed_7d` is
+     * what it claimed, which net PnL already includes.
      */
     cashback_7d?: number;
     cashback_7d_usd?: number;
@@ -3558,8 +3176,8 @@ export type PulsightInternalCoreDomainTraderTrader = {
     didnt_buy_sells_1d?: number;
     didnt_buy_sells_30d?: number;
     /**
-     * Uncovered-sell counters for the window: sells with no observed buy of
-     * the mint / sells exceeding the observed bought balance.
+     * The sells of a token with no known buy. `sold_gt_bought_sells_7d` counts those that sold more
+     * than was bought.
      */
     didnt_buy_sells_7d?: number;
     didnt_buy_sells_all?: number;
@@ -3581,8 +3199,8 @@ export type PulsightInternalCoreDomainTraderTrader = {
     holder_rewards_all_usd?: number;
     id?: string;
     /**
-     * Label/LabelType identify a known wallet (CEX/fee/KOL/...) from the
-     * known_addresses registry; empty when the wallet isn't labelled.
+     * The name of a known wallet, such as "Bybit". `label_type` gives its kind, such as "cex" or
+     * "kol". Empty when unknown.
      */
     label?: string;
     label_type?: string;
@@ -3611,13 +3229,9 @@ export type PulsightInternalCoreDomainTraderTrader = {
     net_profit_30d?: number;
     net_profit_30d_usd?: number;
     /**
-     * Net-of-costs windowed figures, lamports. NetProfit is realized PnL
-     * minus TotalCosts (fees, pot top-ups, tips and the fees burned on failed
-     * / no-CPI transactions), plus the cashback claimed and the holder rewards
-     * received — what the wallet actually kept. The gross figure stays on
-     * RealizedProfit*d so both are readable. SuccessRate / SpamRate are nil
-     * when the window observed no transactions at all (0 would read as
-     * "never lands").
+     * The net PnL of the window, in lamports: realized PnL less fees, holder-reward deposits, tips
+     * and the cost of failed transactions, plus the cashback claimed and the holder rewards
+     * received. `success_rate_7d` and `spam_rate_7d` are null when no transaction was observed.
      */
     net_profit_7d?: number;
     net_profit_7d_usd?: number;
@@ -3631,13 +3245,11 @@ export type PulsightInternalCoreDomainTraderTrader = {
     platform_fees_7d?: number;
     platform_fees_7d_usd?: number;
     /**
-     * RealizedProfit is the lifetime realized PnL in lamports.
+     * The realized PnL since the wallet's first trade known to Pulsight, in lamports.
      */
     realized_profit?: number;
     /**
-     * 1-day window. Same measures and same derivations as the 7d/30d
-     * blocks, hydrated per page rather than read off the board — so these
-     * are DISPLAY-only: neither sorting nor an `f=` clause can address them.
+     * The same figures over 1 day. You cannot sort by them, nor filter on them with `f=`.
      */
     realized_profit_1d?: number;
     realized_profit_1d_usd?: number;
@@ -3647,8 +3259,7 @@ export type PulsightInternalCoreDomainTraderTrader = {
     realized_profit_30d?: number;
     realized_profit_30d_usd?: number;
     /**
-     * 7-day period. Money figures are lamports; TotalProfit7d and
-     * TotalProfitPnl7d repeat the realized PnL and ROI.
+     * The realized PnL before costs over 7 days, in lamports.
      */
     realized_profit_7d?: number;
     realized_profit_7d_usd?: number;
@@ -3660,10 +3271,7 @@ export type PulsightInternalCoreDomainTraderTrader = {
     rewards_total_30d?: number;
     rewards_total_30d_usd?: number;
     /**
-     * Pump holder rewards, lamports. Pushed rather than claimed, so the one
-     * figure is already a receipt and is what net PnL folds; the payout count
-     * counts every payout, including one on a coin whose quote could not be
-     * priced in SOL and therefore adds no lamports.
+     * The pump.fun holder rewards received in the window plus the cashback claimed, in lamports.
      */
     rewards_total_7d?: number;
     rewards_total_7d_usd?: number;
@@ -3674,10 +3282,8 @@ export type PulsightInternalCoreDomainTraderTrader = {
     roi_30d_usd?: number;
     roi_7d_usd?: number;
     /**
-     * Lifetime window, also DISPLAY-only. The gross figure is RealizedProfit
-     * above. There is deliberately no lifetime failure record: the failed-tx
-     * planes are TTL-bounded to three months while the landed side is not,
-     * so a lifetime success or spam rate would be structurally flattering.
+     * The same figures since the wallet's first trade known to Pulsight, to read only. The rates of
+     * success and spam have no lifetime figure.
      */
     roi_all?: number;
     roi_all_usd?: number;
@@ -3686,12 +3292,11 @@ export type PulsightInternalCoreDomainTraderTrader = {
     sell_7d?: number;
     sell_all?: number;
     /**
-     * Similarity is the row's style closeness to the reference wallet of a
-     * similar listing (`ref`); absent without one.
+     * How close the wallet is to the one in `ref`. Absent without it.
      */
     similarity?: PulsightInternalCoreDomainTraderSimilarity;
     /**
-     * SolBalance is the wallet's SOL balance in lamports.
+     * The wallet's SOL balance in lamports.
      */
     sol_balance?: number;
     sold_gt_bought_sells_1d?: number;
@@ -3705,7 +3310,7 @@ export type PulsightInternalCoreDomainTraderTrader = {
     success_rate_30d?: number;
     success_rate_7d?: number;
     /**
-     * Tags are derived from the ledger at read time (deriveTags).
+     * The wallet's tags.
      */
     tags?: Array<string>;
     token_num_1d?: number;
@@ -3735,10 +3340,8 @@ export type PulsightInternalCoreDomainTraderTrader = {
     tx_fees_30d?: number;
     tx_fees_30d_usd?: number;
     /**
-     * TotalCosts lines: TxFees the network fees, DexFees the venue fees and
-     * venue cashback charged on top, PlatformFees what trading tools and
-     * routers charged, Topups what the wallet deposited into pump
-     * holder-rewards pots. Tips and failed-tx burn are the rest.
+     * The network fees of the window. With `dex_fees_7d`, `platform_fees_7d`, `topups_7d`, the tips
+     * and the cost of failed transactions, they make up `total_costs_7d`.
      */
     tx_fees_7d?: number;
     tx_fees_7d_usd?: number;
@@ -3768,17 +3371,16 @@ export type PulsightInternalCoreDomainTraderTraitValue = {
 export type PulsightInternalCoreDomainWebhookNotifier = {
     created_at?: string;
     /**
-     * DeliveryBrokenAt is set once the platform refuses the destination for
-     * good: nothing is sent until the destination is edited or is_active is
-     * sent as true.
+     * Set when the destination refused the messages for good. Nothing more is sent until you change
+     * the destination, or send `is_active` as true.
      */
     delivery_broken_at?: string;
     /**
-     * DeliveryError says why the last delivery failed, until one succeeds.
+     * Why the last delivery failed, until one succeeds.
      */
     delivery_error?: string;
     /**
-     * DeliveryFailedAt is when that delivery failed.
+     * When that delivery failed.
      */
     delivery_failed_at?: string;
     /**
@@ -3789,15 +3391,11 @@ export type PulsightInternalCoreDomainWebhookNotifier = {
     interval_hours?: number;
     is_active?: boolean;
     /**
-     * LastSentAt is the time of the hourly run whose message was last
-     * delivered; a run that matches nobody or fails to deliver leaves it.
+     * When a message was last delivered.
      */
     last_sent_at?: string;
     /**
-     * LatestActivitySeconds restricts delivery to traders whose most recent
-     * activity is within this many seconds (nil = off). Unlike the oldest-trade
-     * knob, it has no leaderboard-clause equivalent: the dispatch worker
-     * post-filters matched rows by last_active_timestamp.
+     * Keeps the traders whose last trade is within this many seconds. Absent turns it off.
      */
     latest_activity_seconds?: number;
     name?: string;
@@ -3822,15 +3420,15 @@ export type PulsightInternalCoreDomainWebhookType = 'discord' | 'telegram';
 
 export type PulsightInternalCorePortsInputDatastreamClassUsage = {
     /**
-     * Bytes is the uncompressed event bytes the class's rooms carried, before its multiplier.
+     * The bytes of the events received in these rooms, uncompressed, before the multiplier.
      */
     bytes?: number;
     /**
-     * Multiplier is the class's multiplier in force now, the figure the class's bytes are weighted by before they are charged; null while the stream settings cannot be read.
+     * What each byte of these rooms counts for when it is charged. Null when it cannot be read.
      */
     multiplier?: number;
     /**
-     * Weighted is the bytes times the class's multiplier when they were metered, rounded down.
+     * The bytes times the multiplier, rounded down.
      */
     weighted?: number;
 };
@@ -3843,61 +3441,64 @@ export type PulsightInternalCorePortsInputDatastreamClassesUsage = {
 
 export type PulsightInternalCorePortsInputDatastreamCreditsUsage = {
     /**
-     * Debited is the credits debited from the account's api pool, under enforce.
+     * The credits taken from your balance.
      */
     debited?: number;
     /**
-     * Shadow is the credits the streams would have been debited under shadow, never taken.
+     * The credits the streams would have cost while the metering mode is `shadow`. They are not
+     * taken.
      */
     shadow?: number;
 };
 
 export type PulsightInternalCorePortsInputDatastreamStreamsUsage = {
     /**
-     * Cap is the plan's cap on concurrent streams; 0 means the plan has no stream.
+     * The plan's cap on concurrent streams; 0 means the plan has no stream.
      */
     cap?: number;
     /**
-     * Open is the account's streams open now across every gateway replica; null when they cannot be read.
+     * The account's streams open now. Null when they cannot be read.
      */
     open?: number;
 };
 
 export type PulsightInternalCorePortsInputDatastreamUsage = {
     /**
-     * Classes is the month's bytes per room class.
+     * The month's bytes per room class.
      */
     classes?: PulsightInternalCorePortsInputDatastreamClassesUsage;
     /**
-     * Credits is the month's credits.
+     * The month's credits.
      */
     credits?: PulsightInternalCorePortsInputDatastreamCreditsUsage;
     /**
-     * Mode is the metering mode the streams run under: off counts nothing, shadow counts and debits nothing, enforce debits the credits.
+     * How streams are charged: `off` counts nothing, `shadow` counts without charging, `enforce`
+     * takes the credits.
      */
     mode?: 'off' | 'shadow' | 'enforce';
     /**
-     * Month is the first instant of the UTC month the figures cover.
+     * The first instant of the UTC month the figures cover.
      */
     month?: string;
     /**
-     * MonthBytes is the month's unweighted bytes over every class: the figure the monthly cap counts, and the month_bytes a stream's usage message reports.
+     * The bytes of the month over every room, before multipliers. The monthly cap counts them.
      */
     month_bytes?: number;
     /**
-     * MonthlyCapBytes is the plan's monthly data cap in bytes; null when the plan has none.
+     * The plan's monthly data cap, in bytes. Null when it has none.
      */
     monthly_cap_bytes?: number;
     /**
-     * MonthlyCapLeftBytes is what is left of the monthly data cap in bytes, 0 once it is reached; null when the plan has none.
+     * What is left of the monthly data cap, in bytes: 0 once it is reached, null when the plan has
+     * none.
      */
     monthly_cap_left_bytes?: number;
     /**
-     * Streams is the account's open streams against its plan's cap.
+     * The account's open streams against its plan's cap.
      */
     streams?: PulsightInternalCorePortsInputDatastreamStreamsUsage;
     /**
-     * WeightedTotal is the sum of the classes' weighted bytes.
+     * The bytes of every room class after its multiplier.
      */
     weighted_total?: number;
 };
@@ -3918,42 +3519,39 @@ export type PulsightInternalCorePortsInputPlanLimitsRead = {
     can_use_tag_event_filters?: boolean;
     can_view_full_data?: boolean;
     /**
-     * MaxConcurrentBacktests caps the account's backtest runs pending or
-     * running at once, 0 meaning unlimited. It carries the per-tier
-     * `tier_plan_limits` override, not the compiled-in default.
+     * The most backtests the account can have waiting or running at once. 0 means unlimited.
      */
     max_concurrent_backtests?: number;
     max_filters?: number;
     /**
-     * MaxStrategies is the strategy cap, 0 meaning UNLIMITED (see
-     * subscription.PlanLimits.MaxStrategies). It carries the per-tier
-     * `tier_plan_limits` override, not the compiled-in default.
+     * The most strategies the account can save. 0 means unlimited.
      */
     max_strategies?: number;
     max_webhooks?: number;
     mcp_access?: boolean;
     /**
-     * StreamConnections caps the account's concurrent Datastream streams; 0 means the plan has no stream.
+     * The most streams the account can open at once. 0 means the plan has no stream.
      */
     stream_connections?: number;
     /**
-     * StreamCreditsPerMB is the credits a megabyte (10^6 bytes) of weighted stream data costs.
+     * The credits a megabyte (10^6 bytes) of weighted stream data costs.
      */
     stream_credits_per_mb?: number;
     /**
-     * StreamFirehose opens the firehose rooms.
+     * Whether the plan opens the firehose rooms.
      */
     stream_firehose?: boolean;
     /**
-     * StreamMonthlyMBCap caps the unweighted megabytes streamed per UTC month; 0 means no cap.
+     * The most data the account can stream per UTC month, in megabytes. 0 means no cap.
      */
     stream_monthly_mb_cap?: number;
     /**
-     * StreamMultipliers is what a byte of each room class weighs before StreamCreditsPerMB prices it, the same for every plan; null while the stream settings have never been read, and then the plan's stream price is unknown.
+     * What a byte of each room class counts for before `stream_credits_per_mb` prices it, the same
+     * for every plan. Null when it cannot be read.
      */
     stream_multipliers?: PulsightInternalCorePortsInputStreamMultipliers;
     /**
-     * StreamRooms caps the rooms one stream may hold.
+     * The most rooms one stream can hold.
      */
     stream_rooms?: number;
 };
@@ -3965,59 +3563,51 @@ export type PulsightInternalCorePortsInputStrategyValidation = {
 
 export type PulsightInternalCorePortsInputStreamMultipliers = {
     /**
-     * Bulk is the multiplier of the bulk rooms, which deliver every matching event.
+     * What a byte of the bulk rooms counts for. They send every matching event.
      */
     bulk?: number;
     /**
-     * Conflated is the multiplier of the conflated rooms, which deliver the latest state.
+     * What a byte of the conflated rooms counts for. They send the latest state.
      */
     conflated?: number;
     /**
-     * Discovery is the multiplier of the discovery rooms, which deliver new tokens, pools and other finds.
+     * What a byte of the discovery rooms counts for. They send new tokens and pools.
      */
     discovery?: number;
 };
 
 export type PulsightInternalCorePortsInputSubscriptionInfo = {
     /**
-     * CancelAt is set while the provider-linked subscription is scheduled to
-     * cancel at the end of the paid period (status stays "active"; the user
-     * can resume). Absent when renewing normally or already canceled.
+     * When the subscription ends, once it is set to cancel at the end of the paid period. The
+     * status stays "active" until then. Absent when it renews.
      */
     cancel_at?: string;
     expires_at?: string;
     interval?: string;
     is_active?: boolean;
     /**
-     * Label/PriceUSD/Interval describe a bespoke ENTERPRISE plan; populated
-     * only for an active TierEnterprise user (from their custom entitlement)
-     * so the plan page can render the negotiated plan instead of a tier card.
+     * The name of a custom Enterprise plan. `price_usd` and `interval` give its price. Absent on
+     * every other plan.
      */
     label?: string;
     limits?: PulsightInternalCorePortsInputPlanLimitsRead;
     /**
-     * PaidTier is the plan the account's card or crypto subscription is paid
-     * at, kept once it is canceled or lapsed so a resubscribe can offer it
-     * again. Absent when the account never had one.
+     * The plan the account last paid for, kept after it ends so it can be bought again. Absent when
+     * there was none.
      */
     paid_tier?: PulsightInternalCoreDomainSubscriptionSubscriptionTier;
     /**
-     * PaidUntil is the end of the time the account paid for: a new checkout is
-     * refused until 7 days before it. Days won or given on a cancelled plan extend
-     * ExpiresAt, never PaidUntil. Absent when no paid time is running.
+     * The end of the time the account paid for. A new payment is refused until 7 days before it.
+     * Days won or given move `expires_at`, never this date. Absent when no paid time is running.
      */
     paid_until?: string;
     /**
-     * PendingAt is when the scheduled change takes effect: the end of the paid
-     * period, or of the access where days won or given on a cancelled plan
-     * make it run longer.
+     * When the change takes effect: the end of the paid period, or later when you have extra days.
      */
     pending_at?: string;
     /**
-     * PendingTier is the plan a change scheduled for the end of the paid period
-     * moves to at PendingAt: a card downgrade, or the plan a crypto subscription
-     * that no longer renews is paid at when renewed. Absent when no change is
-     * scheduled, and while a cancellation is.
+     * The plan the account moves to at `pending_at`: a downgrade by card, or the plan a crypto
+     * subscription is renewed at. Absent when nothing is scheduled.
      */
     pending_tier?: PulsightInternalCoreDomainSubscriptionSubscriptionTier;
     price_usd?: number;
@@ -4033,7 +3623,7 @@ export type PulsightInternalCorePortsInputTokenFilterCreateRequest = {
     is_default?: boolean;
     name?: string;
     /**
-     * Surface the preset belongs to; listing when omitted.
+     * Where the preset is used: the listing, when absent, or one of its three columns.
      */
     scope?: 'listing' | 'pulse_new' | 'pulse_final' | 'pulse_migrated';
 };
@@ -4053,17 +3643,15 @@ export type PulsightInternalCorePortsInputUserPoolCredits = {
      */
     balance?: number;
     /**
-     * Gifted is the persistent gifted reserve still available. It is
-     * spent down before the cycle allowance and survives tier changes.
-     * Cycle tier balance remaining = Balance − Gifted.
+     * The credits you were given and have not used. They are used before the plan's own, and stay
+     * when you change plan.
      */
     gifted?: number;
     period_end?: string;
     period_start?: string;
     pool?: PulsightInternalCoreDomainCreditPool;
     /**
-     * Used is the real consumption this cycle (positive), summed from the
-     * ledger — not allowance−balance, which breaks once credits are gifted.
+     * The credits used in this cycle.
      */
     used?: number;
 };
@@ -4077,7 +3665,7 @@ export type PulsightInternalCoreUsecasesBacktestBacktestBreakdown = {
     mints?: Array<PulsightInternalCoreUsecasesBacktestMintBreakdown>;
     target?: Array<PulsightInternalCoreUsecasesBacktestTargetMintComparison>;
     /**
-     * TargetWallets are the mirrored wallets the target comparison reads.
+     * The copied wallets the comparison covers.
      */
     target_wallets?: Array<string>;
 };
@@ -4085,99 +3673,89 @@ export type PulsightInternalCoreUsecasesBacktestBacktestBreakdown = {
 export type PulsightInternalCoreUsecasesBacktestBacktestDecline = {
     backtest_id?: string;
     /**
-     * BaseFeeSol is the network fee per signature a `reverted` fill's
-     * transaction still paid (already inside the summary's base_fees_paid_sol).
+     * The network fee a `reverted` trade still paid, already in the run's totals.
      */
     base_fee_sol?: number;
     /**
-     * Detail is a short human-readable specific for the reason (the cap
-     * that was full, the drift that tripped the gate, …).
+     * The reason in a few words, such as the limit that was reached.
      */
     detail?: string;
     /**
-     * FeeSol + TipSol are non-zero only on `reverted`: the priority fee and
-     * tip the failed tx still paid (already inside the summary's totals).
+     * The priority fee a `reverted` trade still paid, already in the run's totals. `tip_sol` stays
+     * 0: a failed trade pays no tip.
      */
     fee_sol?: number;
     idx?: number;
     /**
-     * LandingDriftBps is the adverse-signed drift that tripped a `reverted`
-     * fill's slippage gate. Nil otherwise.
+     * How far the price moved against you before the trade landed, on a `reverted` one. Absent on
+     * the others.
      */
     landing_drift_bps?: number;
     mint?: string;
     /**
-     * Pool is the market the triggering swap executed in.
+     * The pool of the copied swap.
      */
     pool?: string;
     reason?: PulsightInternalCoreUsecasesBacktestDeclineReason;
     /**
-     * RequestedSol is the SOL the buy would have spent, or the SOL the sell
-     * would have realised, had it filled. 0 when sizing itself failed.
+     * The SOL the trade would have spent or brought. 0 when its size could not be computed.
      */
     requested_sol?: number;
     side?: PulsightInternalCoreUsecasesBacktestSide;
     /**
-     * Source is the exec kind that wanted to fire.
+     * The kind of action that wanted to trade.
      */
     source?: PulsightInternalCoreUsecasesBacktestTradeSource;
     tip_sol?: number;
     triggering_swap_sig?: string;
     ts?: string;
     /**
-     * TxFailed marks an `insufficient_balance` buy sent while the run's cash
-     * was at or below zero: a failed transaction that paid nothing. False on a
-     * buy declined before sending because the cash left was short.
+     * True on an `insufficient_balance` buy sent while the cash was at or below zero: it failed and
+     * paid nothing. False on a buy that was declined before it was sent.
      */
     tx_failed?: boolean;
 };
 
 export type PulsightInternalCoreUsecasesBacktestBacktestEstimate = {
     /**
-     * Credits is what the run is expected to cost in api credits: the
-     * token-days it simulates over the tokens its scope admits, at 10 credits
-     * per token-day (20 below a one-minute timeframe), doubled for a per-pool
-     * run, at least 100, and never more than CreditsHold.
+     * What the run should cost, in api credits: 10 per token and day, 20 below a one-minute
+     * timeframe, doubled when each pool is simulated. At least 100, and never more than
+     * `credits_hold`.
      */
     credits?: number;
     /**
-     * CreditsHold is what the submission debits before the run starts: the
-     * same price over the scope's token slots. The part above the run's price
-     * is refunded once its token selection resolves.
+     * The credits taken before the run starts, for the most tokens it can have. What is above the
+     * run's price comes back once its tokens are known.
      */
     credits_hold?: number;
     /**
-     * EstimatedTicks is the run's tick count: candles in the window times
-     * the scope's token slots (times the pools per mint on a per-pool run).
+     * The size of the run in ticks: the candles in the window, times its tokens, times their pools
+     * when each is simulated.
      */
     estimated_ticks?: number;
     /**
-     * MaxTickBudget is the per-run tick ceiling, an admission limit on a
-     * run's size that is independent of its price.
+     * The largest run accepted, in ticks, whatever its price.
      */
     max_tick_budget?: number;
     /**
-     * MaxWindowSecs is the longest window the request's timeframe allows, in
-     * seconds; 0 means unlimited.
+     * The longest window the timeframe allows, in seconds. 0 means unlimited.
      */
     max_window_secs?: number;
     /**
-     * MintsCount is how many tokens the scope admits over the window: the
-     * explicit list, or the strategy's own selection resolved minute by
-     * minute as a run resolves it.
+     * How many tokens the run would have: the ones you listed, or those the strategy's own
+     * selection finds over the window.
      */
     mints_count?: number;
     /**
-     * Warnings are caveats about the resolution the run would replay, such
-     * as a token selection that stopped at its candidate cap.
+     * What to know about the tokens found, such as a selection that stopped at its limit.
      */
     warnings?: Array<string>;
     /**
-     * WithinBudget reports EstimatedTicks <= MaxTickBudget.
+     * True when `estimated_ticks` is within `max_tick_budget`.
      */
     within_budget?: boolean;
     /**
-     * WithinWindow reports that the window fits MaxWindowSecs.
+     * True when the window is within `max_window_secs`.
      */
     within_window?: boolean;
 };
@@ -4186,22 +3764,18 @@ export type PulsightInternalCoreUsecasesBacktestBacktestPosition = {
     cost_basis_sol?: number;
     exit_value_sol?: number;
     /**
-     * FinalPriceSol is the last candle mid (SOL/token), for reference next to
-     * the discounted exit value.
+     * The last market price, in SOL per token, to compare with the exit value.
      */
     final_price_sol?: number;
     mint?: string;
     /**
-     * Pool is the market this held position was simulated on — set for a
-     * pinned or PerPool instrument, empty when the run resolved the mint's
-     * dominant pool. Disambiguates two open positions of the same mint on
-     * different pools under PerPool.
+     * The pool this position was simulated on, when you chose one or simulated each pool. Empty
+     * otherwise.
      */
     pool?: string;
     /**
-     * PoolState flags the exit liquidity used to value the position:
-     * "ok" (priced into a live pool), "drained" (pool empty → unrealizable,
-     * ~total loss), or "unknown" (no pool snapshot → valued at raw mid).
+     * Whether the position can still be sold: `ok`, `drained` when the pool is empty, which makes
+     * it a near total loss, or `unknown`.
      */
     pool_state?: string;
     remaining_tokens?: number;
@@ -4211,16 +3785,13 @@ export type PulsightInternalCoreUsecasesBacktestBacktestPosition = {
 export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     created_at?: string;
     /**
-     * CreditsCharged is what the run costs in api credits: the hold debited at
-     * submit, lowered to the run's price once its token selection resolves,
-     * and 0 once a failed run is refunded. Absent on a run that was not
-     * metered.
+     * What the run costs, in api credits. It can go down once the run's tokens are known, and is 0
+     * when a failed run is refunded. Absent on a run that was not charged.
      */
     credits_charged?: number;
     error?: string;
     /**
-     * ExecutionCosts is the execution-cost profile stamped at submit, nil on a
-     * run from before the cost model.
+     * The execution costs the run charged. Absent on some older runs.
      */
     execution_costs?: PulsightInternalCoreUsecasesBacktestExecutionCosts;
     finished_at?: string;
@@ -4231,9 +3802,8 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     progress_note?: string;
     progress_pct?: number;
     /**
-     * Restarts is how many times the run started over from the beginning by
-     * itself, at no extra credits, after an interruption on our side. Absent when
-     * it never did.
+     * How many times the run started again by itself after an interruption on our side, at no extra
+     * cost. Absent when it never did.
      */
     restarts?: number;
     scope?: PulsightInternalCoreUsecasesBacktestTokenScope;
@@ -4242,8 +3812,8 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     status?: PulsightInternalCoreUsecasesBacktestBacktestStatus;
     strategy_id?: string;
     /**
-     * StrategySnapshot is the def the run executed, frozen at submit. A run
-     * list carries it only with include=snapshot.
+     * The strategy the run executed, as it was when you submitted it. A list of runs carries it
+     * only with `include=snapshot`.
      */
     strategy_snapshot?: PulsightInternalCoreDomainStrategyStrategyDef;
     summary?: PulsightInternalCoreUsecasesBacktestBacktestSummary;
@@ -4254,47 +3824,33 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     unlimited_capital?: boolean;
     user_id?: string;
     /**
-     * Venue / PerPool / LatencySlots echo the submitted run parameters.
+     * The chain of the run, as submitted.
      */
     venue?: PulsightInternalCoreDomainStrategyVenueId;
 };
 
 export type PulsightInternalCoreUsecasesBacktestBacktestRequest = {
     /**
-     * ExecutionCosts is what every transaction pays on top of the swap: the
-     * network fee per signature, the token and WSOL accounts' rent, and the
-     * landing providers whose tip floors the run charges. Every field left out
-     * takes the value live trading pays at submit.
+     * What each transaction pays on top of the swap: the network fee, the account deposits and the
+     * minimum tips of the landing services. A field you leave out takes its default.
      */
     execution_costs?: PulsightInternalCoreUsecasesBacktestExecutionCosts;
     /**
-     * LatencySlots is the copy-fill landing latency in slots (blocks),
-     * 0..MaxLatencySlots. 0 (default) keeps the zero-latency model: a copy
-     * fills at the target's own post-swap price with slippage charged as a
-     * flat haircut. 1..3 fills at the pool's EMPIRICAL resting price that many
-     * slots after the target's swap, and the exec's slippage_bps becomes a
-     * REVERT GATE instead of a charge — the fill is rejected (tip + priority
-     * fee still paid) when the landing price drifted past the tolerance,
-     * matching how a transaction's min_out floor behaves. Only copy-style
-     * fills (Copy* and Target-signal-driven Emits) are affected; candle-driven
-     * fills already price on the bucket close.
+     * How many blocks late the copies land, 0 to 3. At 0, the default, a copy fills at the price
+     * the copied swap left, and slippage is always charged. From 1 to 3, it fills at the pool's
+     * real price that many blocks later, and `slippage_bps` becomes a limit: past it, the buy fails
+     * and pays its fees. Trades driven by candles are not affected.
      */
     latency_slots?: number;
     /**
-     * NativeReservePct keeps that share of the run's cash (0..50, a percentage)
-     * out of reach of buys, with a 0.01 SOL floor when above 0, as a live
-     * session's native_reserve_pct does. 0 (default) reserves nothing, as a
-     * paper session does. Refused with unlimited_capital.
+     * The share of the cash buys cannot use, in percent, 0 to 50, and at least 0.01 SOL when above
+     * 0. Default 0. Refused with `unlimited_capital`.
      */
     native_reserve_pct?: number;
     /**
-     * PerPool, when true, simulates each of a mint's significant markets as an
-     * INDEPENDENT instrument — its own candle stream, indicators, ledger and
-     * (for copy strategies) the target swaps on THAT pool — instead of a single
-     * dominant/pinned pool per mint. Off ⇒ the historical one-position-per-mint
-     * behaviour. Mutually exclusive with a SingleMint pool pin (a pin already
-     * selects one market). Fans out compute by up to MaxPoolsPerMint per mint,
-     * reflected in the tick-budget estimate.
+     * Simulates each important market of a token on its own, with its own candles and positions, up
+     * to 8 per token. Off by default: a token is simulated on one pool. Cannot be combined with a
+     * chosen `pool`.
      */
     per_pool?: boolean;
     scope?: PulsightInternalCoreUsecasesBacktestTokenScope;
@@ -4303,15 +3859,12 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRequest = {
     time_range?: PulsightInternalCoreUsecasesBacktestTimeRange;
     timeframe?: PulsightInternalCoreDomainAggregatorTimeframe;
     /**
-     * UnlimitedCapital lifts the run's cash gate: every buy fills whatever the
-     * cash, which may go negative, as runs did before the gate existed. Off
-     * (default), a buy the cash cannot pay is an `insufficient_balance` decline.
+     * Lets buys go past the cash, which can then be negative. Off by default: a buy the cash cannot
+     * pay is declined as `insufficient_balance`.
      */
     unlimited_capital?: boolean;
     /**
-     * Venue selects the trading venue / chain for the run. Empty ⇒ solana
-     * (back-compat). The runner gates chain-specific strategy nodes against
-     * the venue's capabilities via StrategyDef.ValidateForVenue.
+     * The chain to run on. `solana` when absent.
      */
     venue?: PulsightInternalCoreDomainStrategyVenueId;
 };
@@ -4320,279 +3873,174 @@ export type PulsightInternalCoreUsecasesBacktestBacktestStatus = 'pending' | 'ru
 
 export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
     /**
-     * AtaRentLockedSol is the token-account rent still locked at the end of the
-     * run: one deposit per position left open. Never P&L — it comes back when
-     * the position closes.
+     * The deposits of token accounts still open at the end of the run, one per open position. They
+     * are not a cost: each comes back when its position closes.
      */
     ata_rent_locked_sol?: number;
     /**
-     * AvgLandingDriftBps is the mean ADVERSE-signed drift (bps) actually
-     * crossed by the run's FILLED copies — what latency cost on the fills that
-     * went through (reverted ones are excluded; their cost shows as
-     * RevertFeesSol + missed entries). Nil when the run had no landing fills.
+     * How far the price moved against you, on average, between the copied swap and your copy, in
+     * basis points. Failed copies are left out. Absent when no copy filled.
      */
     avg_landing_drift_bps?: number;
     /**
-     * BaseFeesPaidSol is the network fee per signature every fill and every
-     * reverted fill paid, folded out of realized PnL like priority fees.
+     * The network fees paid per signature, on every fill and every failed copy. Already taken from
+     * the realized PnL.
      */
     base_fees_paid_sol?: number;
     /**
-     * BuysNotLanded counts the buys sent that did not land, by the run's
-     * execution_costs failure rates (`not_landed` declines on the buy side).
+     * The number of buys sent that did not land, from the failure rates in `execution_costs`.
      */
     buys_not_landed?: number;
     /**
-     * CapitalModel is how the run's cash constrained its buys: "portfolio" or
-     * "unlimited". Absent on a run from before the cash gate, which never
-     * constrained capital.
+     * Whether the cash limited the buys: "portfolio" when it did, "unlimited" when it did not.
+     * Absent also means it did not.
      */
     capital_model?: PulsightInternalCoreUsecasesBacktestCapitalModel;
     /**
-     * CapitalRequiredSol is the starting balance that would have kept the cash
-     * at or above zero along the same fills: max(StartingBalanceSol,
-     * StartingBalanceSol-MinCashSol).
+     * The starting balance that would have kept the cash at or above zero for the same trades.
      */
     capital_required_sol?: number;
     /**
-     * CashDeclinedBuys counts the buy attempts the run declined before sending
-     * because the cash left could not pay them (`insufficient_balance`,
-     * tx_failed false), candle-driven Emit buys included; CashDeclinedSol is
-     * the SOL they asked for. Each one also counts in CopiesDeclined or
-     * EmitBuysDeclined.
+     * The buys declined because the cash left could not pay them. `cash_declined_sol` is the SOL
+     * they asked for. They also count in `copies_declined` or `emit_buys_declined`.
      */
     cash_declined_buys?: number;
     cash_declined_sol?: number;
     /**
-     * CashFailedBuys counts the buy attempts sent while the cash was at or
-     * below zero, which failed and paid nothing (`insufficient_balance`,
-     * tx_failed true), candle-driven Emit buys included; CashFailedSol is the
-     * SOL they asked for. Each one also counts in CopiesDeclined or
-     * EmitBuysDeclined.
+     * The buys sent while the cash was at or below zero: they failed and paid nothing.
+     * `cash_failed_sol` is the SOL they asked for. They also count in `copies_declined` or
+     * `emit_buys_declined`.
      */
     cash_failed_buys?: number;
     cash_failed_sol?: number;
     /**
-     * CopiesDeclined counts target swaps a signal-driven exec wanted to act
-     * on but that a RULE or the run's cash refused: cooldown, sizing,
-     * max_buys_per_open_position, exposure cap, bracket placement, rate limit,
-     * cash left too short, a buy that failed on an empty cash — plus the sells
-     * this run sat out because the target only sold tokens it had never
-     * mirrored. Reverts and unpriced skips have their own counters and are not
-     * in here. Every one is persisted as a `backtest_declines` row with its reason, so the
-     * trade history reads as a complete account of the target's swaps.
-     * Additive JSONB field — old rows decode as 0.
+     * The copied trades that one of your limits or the run's cash refused, and the sells left out
+     * because the wallet only sold tokens you had not copied. Failed copies and swaps without a
+     * price have their own counts. Each one is listed in the declines, with its reason.
      */
     copies_declined?: number;
     /**
-     * CopiesReverted counts copy fills the slippage gate REJECTED: the pool's
-     * landing price had drifted past the exec's slippage_bps between the
-     * target's swap and our simulated landing. Unlike CopiesSkippedUnpriced
-     * this is an EXECUTION OUTCOME, not a coverage gap — the data was fine,
-     * the market moved, and a real transaction would have landed and reverted.
-     * Each revert still pays its priority fee and base fee (folded into
-     * FeesPaidSol and BaseFeesPaidSol and broken out in RevertFeesSol). Only
-     * possible on latency_slots > 0 runs. Additive JSONB field — old rows
-     * decode as 0.
+     * The copies that failed because the price had moved past `slippage_bps` before they landed.
+     * Each still paid its priority and network fees, in `revert_fees_sol`. Always 0 when
+     * `latency_slots` is 0.
      */
     copies_reverted?: number;
     /**
-     * CopiesSkippedNonSolQuote is the part of CopiesSkippedUnpriced whose
-     * cause is the pool's quote: the target swapped in a USDC-, USDT- or
-     * token-quoted pool whose leg carries no SOL price, so there is no route
-     * to copy it and the run skips it (`non_sol_quote`). Additive JSONB
-     * field — old rows decode as 0.
+     * The part of `copies_skipped_unpriced` whose pool is not quoted in SOL and whose swap has no
+     * SOL price.
      */
     copies_skipped_non_sol_quote?: number;
     /**
-     * CopiesSkippedPoolNotSimulated counts target swaps a per-pool run saw on a
-     * market it carried no instrument for (past the per-mint pool cap, or a
-     * pool the catalog does not know). They fold into the target book and are
-     * recorded once as `pool_not_simulated`; nothing fills. A per-pool
-     * artefact, not in CopiesSkippedUnpriced. Additive JSONB field.
+     * The copied wallets' swaps on a pool the run did not simulate. Only on a run that simulates
+     * each pool. They are not in `copies_skipped_unpriced`.
      */
     copies_skipped_pool_not_simulated?: number;
     /**
-     * CopiesSkippedUnpriced counts mirror BUYS that passed every rule and
-     * would have fired, but whose triggering swap could not be priced honestly
-     * — so they were NOT traded. A signal-driven exit on such a swap is never
-     * skipped: it fills at a fallback mark (ExitsAtFallbackMark). Two causes,
-     * both data-side:
-     *
-     * 1. no post-swap price on the leg at all (every Meteora DLMM leg, and
-     * every DAMM v2 / DBC leg ingested before those decoders were fixed);
-     * 2. a leg whose reserve is impossible for a post-swap snapshot, which
-     * means it is a PRE-swap one and its price is the pre-swap price
-     * (PumpSwap — see postSwapReserveConsistent).
-     *
-     * A non-zero value means the run under-represents the strategy: it is a
-     * COVERAGE gap, not a signal quality one. Cause 1 makes a launch-sniping
-     * mirror over historical data skip most of its entries; cause 2 fires on
-     * exactly the large launch buys such a strategy targets. Surfaced so a
-     * mostly-skipped run reads as "not enough data" instead of quietly looking
-     * like a thin strategy — or worse, than being filled at a fictional price
-     * and looking profitable. Additive JSONB field — old rows decode as 0.
+     * The buys that passed every rule but were not copied, because the copied swap had no reliable
+     * price. A large number means the run saw only part of the strategy: read its result with care.
+     * Sells are never skipped for this reason.
      */
     copies_skipped_unpriced?: number;
     /**
-     * Edge is the per-position expectancy, Sharpe, t-statistic and probabilistic
-     * and deflated Sharpe of the run's closed positions; absent on a run from
-     * before it was measured.
+     * How likely the run's result is to be more than luck, from its closed positions. Absent on
+     * some older runs.
      */
     edge?: PulsightInternalCoreUsecasesBacktestEdgeStats;
     /**
-     * EmitBuysDeclined counts the candle closes on which an Emit buy whose
-     * rule held was refused by a rule or the run's cash — sizing,
-     * max_buys_per_open_position, exposure cap, bracket placement, rate limit,
-     * cash left too short, a buy that failed on an empty cash — once per
-     * refusal: an Emit buy refused on consecutive closes for the same reason
-     * counts once, until it fills, a close finds it not ready to fire or the
-     * reason (or, for insufficient_balance, tx_failed) changes. Each
-     * one is persisted as a `backtest_declines` row with its reason, source
-     * `emit_buy` and no triggering swap. An Emit buy a target's swap triggered
-     * counts in CopiesDeclined instead. Additive JSONB field — old rows decode
-     * as 0.
+     * The candle closes on which an `emit_buy` action was refused by one of your limits or the
+     * run's cash. The same refusal on consecutive closes counts once. Each one is listed in the
+     * declines, with its reason. One started by a wallet's trade counts in `copies_declined`
+     * instead.
      */
     emit_buys_declined?: number;
     ending_balance_sol?: number;
     /**
-     * ExecutionCosts echoes the execution-cost profile the run charged. Absent
-     * on a run from before the cost model, which charged none of it.
+     * The execution costs the run charged. Absent on some older runs.
      */
     execution_costs?: PulsightInternalCoreUsecasesBacktestExecutionCosts;
     /**
-     * ExitsAtFallbackMark counts signal-driven exits whose triggering swap
-     * could not be priced (no SOL price on the leg, or no honest post-swap
-     * price) and that filled anyway on the run's own market: at the last mark
-     * (the last candle close, or the latest priceable swap before the first
-     * close) and its pool depth, else at the position's average cost. A copy
-     * sell needs only the target's fraction and the run's own market, so the
-     * run sells instead of holding the bag. Additive JSONB
-     * field — old rows decode as 0.
+     * The sells whose copied swap had no reliable price, and that filled at the last known price of
+     * the token, or else at the position's average cost.
      */
     exits_at_fallback_mark?: number;
     /**
-     * ExitsUnmarked is the part of ExitsAtFallbackMark that found no mark at
-     * all and filled at the position's average cost with no depth term, so
-     * it realizes no price move, only its costs. Additive JSONB field — old rows
-     * decode as 0.
+     * The part of `exits_at_fallback_mark` with no known price at all, filled at the position's
+     * average cost.
      */
     exits_unmarked?: number;
     fees_paid_sol?: number;
     /**
-     * HeldPositions is every mint still open at run end — the bags the
-     * strategy never sold, valued at their liquidity-aware exit (see
-     * BacktestPosition). Their UnrealizedPnlSol sums into UnrealizedPnlSol
-     * above. Empty when the strategy closed everything (all "Sold all").
-     * Additive JSONB field — pre-existing rows decode as nil.
+     * The positions still open at the end, valued at what a sale into the pool would bring. Their
+     * `unrealized_pnl_sol` adds up to the run's. Empty when everything was sold.
      */
     held_positions?: Array<PulsightInternalCoreUsecasesBacktestBacktestPosition>;
     /**
-     * LandingContestedPct is the share (0-100) of filled copies whose pool saw
-     * at least one other tx inside the latency gap — how often somebody
-     * reached the pool first. Nil when the run had no landing fills.
+     * The share of copies, 0 to 100, where somebody else traded in the pool before the copy landed.
+     * Absent when no copy filled.
      */
     landing_contested_pct?: number;
     /**
-     * LatencySlots echoes the run's landing latency (req.LatencySlots) so a
-     * result is readable as which fill model produced it. 0 ⇒ the zero-latency
-     * model. Additive JSONB field — old rows decode as 0, which is what they
-     * ran. When > 0, the four fields below describe the landing plane.
+     * How many blocks late the copies landed, as asked for the run.
      */
     latency_slots?: number;
     losses?: number;
     max_drawdown_sol?: number;
     /**
-     * MinCashSol is the low point of the run's cash, walked in replay order:
-     * the starting balance minus every buy's size and costs, plus every sell's
-     * proceeds net of costs, minus reverted fills' costs. Under the portfolio
-     * capital model a buy the cash cannot pay never fills, so it dips below
-     * zero only when a fill's fixed fees outrun the fee headroom a buy keeps;
-     * under unlimited_capital, negative means the run spent SOL the starting
-     * balance never had.
+     * The lowest the run's cash went. It can go below zero with `unlimited_capital`, which means
+     * the run spent more than its starting balance, or by a few fees otherwise.
      */
     min_cash_sol?: number;
     /**
-     * NativeReservePct echoes the run's native reserve (req.NativeReservePct).
+     * The share of the cash the run kept away from buys, in percent.
      */
     native_reserve_pct?: number;
     /**
-     * NotLandedFeesSol is the priority fee and base fee total the transactions
-     * that failed on chain burned. Already included in FeesPaidSol and
-     * BaseFeesPaidSol.
+     * The priority and network fees of the transactions that failed on chain. Already in
+     * `fees_paid_sol` and `base_fees_paid_sol`.
      */
     not_landed_fees_sol?: number;
     /**
-     * Price-impact rollups, in percent of mid. "Our*" averages over every
-     * simulated trade that had a pool snapshot; "Target*" averages over the
-     * copy trades that mirrored a target swap 1:1 (same timestamp). Zero when
-     * no trade contributed (e.g. an indicator-only strategy, or a run with no
-     * pool data). Additive JSONB fields — pre-existing rows decode as 0.
+     * The average price impact of your trades, in percent. The figures that start with `target` are
+     * those of the swaps you copied. Zero when nothing could be measured.
      */
     our_avg_price_impact_pct?: number;
     our_median_price_impact_pct?: number;
     /**
-     * PerPool records whether the run simulated each market as an INDEPENDENT
-     * instrument (req.PerPool). It is persisted because it is the LEDGER
-     * BOUNDARY, and a reader cannot recover it from the trades: per-pool
-     * fidelity stamps every fill with the pool it priced against in EVERY mode,
-     * so a token that graduates mid-window (bonding curve → PumpSwap) carries
-     * two pools on ONE merged ledger and looks exactly like two independent
-     * instruments. The result page's per-token rollup used to guess from that
-     * stamp and split a graduating token in two — the buys on a row reading
-     * 0.000, the realizing sells and all of the profit on another. Additive
-     * JSONB field; pre-existing rows decode as false, which is what all but an
-     * opt-in run was.
+     * Whether the run simulated each market of a token on its own.
      */
     per_pool?: boolean;
     /**
-     * PlatformFeeBps is the platform fee rate the run charged: the account's
-     * rate when the run was submitted.
+     * The platform fee the run charged: your account's rate when you submitted it.
      */
     platform_fee_bps?: number;
     /**
-     * PlatformFeesPaidSol is the platform fee paid across every fill, folded
-     * out of realized PnL like priority fees and tips.
+     * The platform fees paid over every fill. Already taken from the realized PnL.
      */
     platform_fees_paid_sol?: number;
     /**
-     * PositionsOpenedUnmarked counts positions the run opened while it had NO
-     * price to mark them with, so that every price-based exit rule
-     * (take-profit, stop, trailing stop, max-drawdown) evaluated as undefined
-     * and could not fire. A copy seeds the mark from its own triggering swap
-     * until the first candle closes, so a run records 0; a non-zero value is a
-     * run from before that rule. Additive JSONB field — old rows decode as 0.
+     * The positions opened while the token had no known price, so that stops and take profits could
+     * not work until it had one.
      */
     positions_opened_unmarked?: number;
     realized_pnl_sol?: number;
     /**
-     * RevertFeesSol is the priority fee and base fee total burned by
-     * CopiesReverted fills — money spent on txs that opened or closed nothing,
-     * their tips rolling back. Already included in FeesPaidSol and
-     * BaseFeesPaidSol; broken out so the cost of a too-tight slippage setting
-     * is visible on its own.
+     * The priority and network fees paid by the copies that failed. Already in `fees_paid_sol` and
+     * `base_fees_paid_sol`.
      */
     revert_fees_sol?: number;
     roi_pct?: number;
     /**
-     * ScopeExitsUnpriced counts the forced closes an `on_retire: sell` policy
-     * could not fill because nothing had priced the token yet when it left
-     * the selection: the position stays open, its exits keep firing, and
-     * whatever is left at the end is marked in HeldPositions. Additive JSONB
-     * field — old rows decode as 0.
+     * The sales asked for when a token left the selection, and that could not fill because the
+     * token had no price yet. The position stays open and its exits keep working.
      */
     scope_exits_unpriced?: number;
     /**
-     * SellsNotLanded counts the sales sent that did not land, every resend
-     * included (`not_landed` declines on the sell side).
+     * The number of sales sent that did not land, each new attempt included.
      */
     sells_not_landed?: number;
     /**
-     * SimulationAssumptions is free-text notes about which real-world
-     * cost components the simulator did NOT model (route hops, MEV,
-     * partial fills, pre-trade gas estimation, etc.). Rendered
-     * prominently on the result page so users don't read "won 4.2 SOL"
-     * too literally. A run list carries them only with include=assumptions.
+     * What the simulation leaves out, in plain sentences. A list of runs carries it only with
+     * `include=assumptions`.
      */
     simulation_assumptions?: Array<string>;
     starting_balance_sol?: number;
@@ -4602,20 +4050,17 @@ export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
     total_pnl_sol?: number;
     trades?: number;
     /**
-     * TransferFeesPaidSol is the SOL value Token-2022 transfer fees took across
-     * every fill; it is already inside the fill prices, so it is not folded again.
+     * What the tokens' transfer fees took over every fill, in SOL. Already in the fill prices.
      */
     transfer_fees_paid_sol?: number;
     unrealized_pnl_sol?: number;
     /**
-     * Warnings are caveats about this run's own inputs, such as a token
-     * selection that stopped at its candidate cap. Additive JSONB field.
+     * What to know about this run's data, such as a token selection that stopped at its limit.
      */
     warnings?: Array<string>;
     wins?: number;
     /**
-     * WsolRentSol is the WSOL account's rent the run's first buy locked; 0
-     * when the run bought nothing.
+     * The deposit of the run's WSOL account, taken at its first buy. 0 when it bought nothing.
      */
     wsol_rent_sol?: number;
 };
@@ -4623,72 +4068,57 @@ export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
 export type PulsightInternalCoreUsecasesBacktestBacktestTrade = {
     backtest_id?: string;
     /**
-     * BaseFeeSol is the network fee this fill's transaction paid per
-     * signature, folded out of realized PnL like FeeSol.
+     * The network fee of this trade. Already taken from the realized PnL.
      */
     base_fee_sol?: number;
     fee_sol?: number;
     idx?: number;
     /**
-     * LandingDriftBps is the ADVERSE-signed price drift this copy actually
-     * crossed between the target's post-swap price and the landing price it
-     * filled at, in basis points (positive = the gap cost you, for buys and
-     * sells alike). Set only on fills of a latency_slots > 0 run; 0 means
-     * nobody traded the pool inside the gap. Nil on zero-latency runs and
-     * candle-driven fills.
+     * How far the price moved against you between the copied swap and your copy, in basis points.
+     * Positive means it cost you, on a buy or a sale. 0 means nobody traded in between. Absent on a
+     * run without latency and on trades driven by candles.
      */
     landing_drift_bps?: number;
     mint?: string;
     /**
-     * PlatformFeeSol is the platform fee this fill pays, in SOL.
+     * The platform fee of this trade, in SOL.
      */
     platform_fee_sol?: number;
     /**
-     * Pool is the AMM market this trade executed in. For a COPY trade it's the
-     * pool the mirrored target actually swapped in (per-leg dex_swaps); for an
-     * EMIT trade it's the run's pinned pool (SingleMint pin) or nil when the
-     * run resolved the mint's dominant pool (whose identity isn't surfaced).
+     * The pool the trade executed in: the one the copied wallet used for a copy, or the one you
+     * chose. Absent when the run took the token's main pool.
      */
     pool?: string;
     pool_sol_at_trigger?: number;
     /**
-     * PriceImpactPct is OUR own price impact on this fill, as a percent of the
-     * mid price (size / pool_sol, the constant-product average-fill premium).
-     * Nil when the engine had no pool snapshot at the tick (impact unknown →
-     * pricing degraded to slippage-only). A buy moves price up, a sell down;
-     * the magnitude is recorded either way.
+     * How far this trade moved the price, in percent: about its size divided by the pool's SOL.
+     * Absent when the pool's depth is unknown, and only slippage then applies.
      */
     price_impact_pct?: number;
     price_per_token?: number;
     realized_pnl_sol?: number;
     /**
-     * RentSol is the account rent this fill moved out of the cash: the token
-     * account's on the buy that opens a position, plus the WSOL account's on
-     * the run's first buy; negative on the sale that closes the position, when
-     * the token account's rent comes back. Locked capital, never P&L.
+     * The account deposits this trade moved out of the cash: the token account's when a position
+     * opens, plus one for the run on its first buy. Negative when the position closes and the
+     * deposit comes back. It is not a cost.
      */
     rent_sol?: number;
     side?: PulsightInternalCoreUsecasesBacktestSide;
     sol_amount?: number;
     source?: PulsightInternalCoreUsecasesBacktestTradeSource;
     /**
-     * SwapFeeBps is the venue swap fee this fill paid, rounded to the nearest
-     * basis point; the fill itself is charged to the millionth.
+     * The swap fee of this trade, rounded to the basis point.
      */
     swap_fee_bps?: number;
     /**
-     * TargetPriceImpactPct is the MIRRORED trader's own price impact on the
-     * swap we copied — set on copy trades triggered by a target swap, measured
-     * against the reconstructed pre-swap reserve. It describes THEIR fill, so
-     * it is reported the same under a landing-latency run; it is never folded
-     * into our own price. Nil for candle-driven emit trades.
+     * How far the copied swap moved the price, in percent. It is given for information and never
+     * charged to you. Absent on trades driven by candles.
      */
     target_price_impact_pct?: number;
     tip_sol?: number;
     token_amount?: number;
     /**
-     * TransferFeeSol is the SOL value the token's Token-2022 transfer fee took
-     * from this fill.
+     * What the token's transfer fee took from this trade, in SOL.
      */
     transfer_fee_sol?: number;
     triggering_swap_sig?: string;
@@ -4701,43 +4131,45 @@ export type PulsightInternalCoreUsecasesBacktestDeclineReason = 'cooldown' | 'un
 
 export type PulsightInternalCoreUsecasesBacktestEdgeStats = {
     /**
-     * ClosedPositions is the sample size: positions opened and sold back to flat.
+     * The number of positions opened and entirely sold.
      */
     closed_positions?: number;
     /**
-     * DeflatedSharpe is the probability, between 0 and 1, that the true Sharpe beats the best Sharpe expected by luck across Trials runs of the strategy.
+     * The chance, 0 to 1, that the true Sharpe beats the best one luck would give over `trials`
+     * runs of the strategy.
      */
     deflated_sharpe?: number;
     /**
-     * ExpectancyPct is the mean per-position return, in percent of the SOL committed.
+     * The average return of a position, in percent of the SOL put in.
      */
     expectancy_pct?: number;
     /**
-     * ExpectancySol is the mean net PnL per closed position, in SOL.
+     * The average net PnL per closed position, in SOL.
      */
     expectancy_sol?: number;
     /**
-     * ProbabilisticSharpe is the probability, between 0 and 1, that the true Sharpe is above zero given the sample's length, skewness and kurtosis.
+     * The chance, 0 to 1, that the true Sharpe is above zero.
      */
     probabilistic_sharpe?: number;
     /**
-     * ReturnKurtosis is the returns' kurtosis (fourth standardised moment, 3 for a normal law).
+     * The kurtosis of the returns. Above 3, a few extreme positions weigh a lot.
      */
     return_kurtosis?: number;
     /**
-     * ReturnSkewness is the returns' skewness (third standardised moment).
+     * The skewness of the returns. Positive when a few large wins carry the result.
      */
     return_skewness?: number;
     /**
-     * Sharpe is the mean per-position return over its sample standard deviation.
+     * The average return of a position divided by its standard deviation. Not annualised.
      */
     sharpe?: number;
     /**
-     * TStat is the t-statistic of the mean return against zero: Sharpe × √n.
+     * The t-statistic of the average return. Above 2, it is unlikely to be zero by chance.
      */
     t_stat?: number;
     /**
-     * Trials is the number of finished backtests of the strategy the deflation counts, this one included.
+     * The number of finished runs of the strategy, this one included, that `deflated_sharpe` takes
+     * into account.
      */
     trials?: number;
 };
@@ -4747,8 +4179,7 @@ export type PulsightInternalCoreUsecasesBacktestEquityCurve = {
     max_drawdown_sol?: number;
     points?: Array<PulsightInternalCoreUsecasesBacktestEquityPoint>;
     /**
-     * SampledEveryNSteps is 1 when every step is a point, more when the walk
-     * was sampled to MaxEquityPoints.
+     * 1 when every trade has its point, more when the series was shortened.
      */
     sampled_every_n_steps?: number;
 };
@@ -4760,66 +4191,53 @@ export type PulsightInternalCoreUsecasesBacktestEquityPoint = {
 
 export type PulsightInternalCoreUsecasesBacktestExecutionCosts = {
     /**
-     * AtaRentLamports is the rent deposit of the token account a position
-     * opens: it leaves the cash at the position's opening fill and comes back
-     * when a sale closes the position entirely, so it is locked capital, never
-     * P&L, and stays locked while any remainder rides. Default 2039280.
+     * The deposit of the token account a position opens, in lamports. It leaves the cash when the
+     * position opens and comes back when it is entirely sold. Default 2039280.
      */
     ata_rent_lamports?: number;
     /**
-     * BaseFeeLamports is the network fee each transaction pays per signature,
-     * on every fill and every reverted fill. Default 5000.
+     * The network fee of each transaction, in lamports. Default 5000.
      */
     base_fee_lamports?: number;
     /**
-     * BuyDroppedRate is the share of sent buys that never reach the chain
-     * (dropped or expired): the buy fills nothing and pays nothing. 0..1,
-     * default 0 until the live calibration is validated.
+     * The share of buys that never reach the chain: nothing is bought and nothing is paid. 0 to 1,
+     * default 0.
      */
     buy_dropped_rate?: number;
     /**
-     * BuyFailedRate is the share of sent buys that land on chain and fail for
-     * a cause the run does not simulate itself: the buy fills nothing, burns
-     * its priority fee and base fee, and its tip rolls back with it. 0..1,
-     * default 0.
+     * The share of buys that land and fail: nothing is bought, and the priority and network fees
+     * are paid, not the tip. 0 to 1, default 0.
      */
     buy_failed_rate?: number;
     /**
-     * LandingSeed seeds the draw that decides which transactions do not land:
-     * each one is drawn from the seed, the mint, the side, the attempt and the
-     * triggering swap's signature (a candle-driven fill's second otherwise),
-     * so a run and its re-run lose the same transactions. Default 0.
+     * Chooses which transactions are lost. The same request with the same seed loses the same ones.
+     * Default 0.
      */
     landing_seed?: number;
     /**
-     * SellDroppedRate is the share of sent sales that never reach the chain:
-     * the position stays open and nothing is paid; the sale is sent again as
-     * the exit's retry_attempts allow (3 times for a scope exit), else its
-     * exit re-arms. 0..1, default 0.
+     * The share of sales that never reach the chain: the position stays open and nothing is paid.
+     * The sale is sent again as `retry_attempts` allows. 0 to 1, default 0.
      */
     sell_dropped_rate?: number;
     /**
-     * SellFailedRate is the share of sent sales that land on chain and fail:
-     * as a dropped sale, plus its priority fee and base fee burned and its tip
-     * rolled back. 0..1, default 0.
+     * The share of sales that land and fail: the position stays open, and the priority and network
+     * fees are paid, not the tip. 0 to 1, default 0.
      */
     sell_failed_rate?: number;
     /**
-     * TipProviders names the landing providers a live transaction is sent
-     * through (helius, jito, nextblock, …). Each raises the exec node's tip to
-     * its floor and, when the node sets none, pays its default tip. Empty
-     * (default) charges the exec node's tip as it stands.
+     * The services your transactions are sent through, such as helius, jito or nextblock. Each
+     * raises the tip to its minimum, and pays its default tip when the action sets none. Empty by
+     * default: the action's tip is charged as it is.
      */
     tip_providers?: Array<string>;
     /**
-     * TipSubmission is how the transaction reaches those providers: "spam"
-     * (default) pays the highest of their tips, "failover" the first one's.
+     * How the transaction is sent to them: `spam`, the default, pays the highest of their tips,
+     * `failover` the first one's.
      */
     tip_submission?: 'spam' | 'failover';
     /**
-     * WsolRentLamports is the rent deposit of the run's WSOL account, taken
-     * from the cash once, at the run's first buy, and locked for the rest of
-     * the run. Default 2039280.
+     * The deposit of the run's WSOL account, in lamports, taken at its first buy and locked until
+     * the end. Default 2039280.
      */
     wsol_rent_lamports?: number;
 };
@@ -4827,23 +4245,22 @@ export type PulsightInternalCoreUsecasesBacktestExecutionCosts = {
 export type PulsightInternalCoreUsecasesBacktestMintBreakdown = {
     buys?: number;
     /**
-     * Declines counts the target swaps on the mint a copy exec wanted to act
-     * on but did not fill.
+     * The number of trades on this token the run wanted to copy and did not.
      */
     declines?: number;
     /**
-     * FeesSol is the swap, tip, platform and transfer fees its fills paid.
+     * The swap, tip, platform and transfer fees its trades paid.
      */
     fees_sol?: number;
     first_ts?: string;
     /**
-     * HeldAtEnd reports a position still open when the run ended.
+     * A position still open when the run ended.
      */
     held_at_end?: boolean;
     last_ts?: string;
     mint?: string;
     /**
-     * Pool is the pool most of the mint's fills priced on.
+     * The pool most of the token's trades used.
      */
     pool?: string;
     realized_pnl_sol?: number;
@@ -4853,8 +4270,7 @@ export type PulsightInternalCoreUsecasesBacktestMintBreakdown = {
 export type PulsightInternalCoreUsecasesBacktestPreviewMarker = {
     pool_sol_at_trigger?: number;
     /**
-     * Price is the pessimistic execution price (slippage applied) so
-     * the marker lines up with what a real run would have recorded.
+     * The price of the trade with slippage applied, as a full run would record it.
      */
     price?: number;
     side?: PulsightInternalCoreUsecasesBacktestSide;
@@ -4869,8 +4285,7 @@ export type PulsightInternalCoreUsecasesBacktestPreviewRequest = {
     def?: PulsightInternalCoreDomainStrategyStrategyDef;
     mint?: string;
     /**
-     * Pool pins the preview to one market of the mint. Empty lets the
-     * candle source resolve the dominant pool within the window.
+     * The pool to preview. When empty, the token's main pool over the window is used.
      */
     pool?: string;
     time_range?: PulsightInternalCoreUsecasesBacktestTimeRange;
@@ -4894,8 +4309,7 @@ export type PulsightInternalCoreUsecasesBacktestSide = 'buy' | 'sell';
 
 export type PulsightInternalCoreUsecasesBacktestTargetMintComparison = {
     /**
-     * FollowedPct is our buys over the target's, in percent; absent when the
-     * target bought nothing.
+     * Your buys compared with the copied wallets', in percent. Absent when they bought nothing.
      */
     followed_pct?: number;
     mint?: string;
@@ -4905,9 +4319,8 @@ export type PulsightInternalCoreUsecasesBacktestTargetMintComparison = {
     target_buys?: number;
     target_sells?: number;
     /**
-     * TargetSolIn and TargetSolOut are the SOL the target spent buying and
-     * received selling in the window; their difference is a cash flow, not a
-     * realized PnL, since a position can stay open.
+     * The SOL the copied wallets spent buying the token in the window. `target_sol_out` is what
+     * their sales brought. The difference is not a PnL, since a position can still be open.
      */
     target_sol_in?: number;
     target_sol_out?: number;
@@ -4923,14 +4336,11 @@ export type PulsightInternalCoreUsecasesBacktestTipSubmission = 'spam' | 'failov
 export type PulsightInternalCoreUsecasesBacktestTokenScope = {
     kind?: PulsightInternalCoreUsecasesBacktestTokenScopeKind;
     /**
-     * MaxMints is the strategy scope's token slot cap, stamped by the runner
-     * at submit from the def's concurrency cap so the tick budget and the
-     * credit hold have a token bound; requests don't set it. Legacy kinds
-     * carried it on the wire.
+     * Set by Pulsight from the strategy's own limit. Leave it out of a request.
      */
     max_mints?: number;
     /**
-     * SingleMint
+     * The token to simulate, for a run on a single token.
      */
     mint?: string;
     /**
@@ -4938,13 +4348,8 @@ export type PulsightInternalCoreUsecasesBacktestTokenScope = {
      */
     mints?: Array<string>;
     /**
-     * Pool optionally pins a SingleMint run to one specific market (the AMM
-     * pool pubkey) of the mint. Empty ⇒ the candle source resolves the mint's
-     * dominant pool within the replay window (the historical default). Only
-     * valid on the SingleMint variant — a pool belongs to exactly one mint, so
-     * it is meaningless on a multi-mint / dynamic scope. Mirrors the preview's
-     * PreviewRequest.Pool so a pinned run replays the same market the builder
-     * previewed.
+     * The pool to simulate, for a run on a single token. When empty, the token's main pool over the
+     * window is used.
      */
     pool?: string;
 };
@@ -4955,10 +4360,7 @@ export type PulsightInternalCoreUsecasesBacktestTradeSource = 'copy_buy' | 'copy
 
 export type PulsightInternalCoreUsecasesTraderPnlSeriesPoint = {
     /**
-     * ArbPnl is the day's arbitrage take-home (tx-grain). It is
-     * ALREADY included in Profit and Net — exposed separately so the UI can
-     * show the split. Arb round-trip rows book zero realized PnL upstream,
-     * so the inclusion never double-counts.
+     * The day's profit from arbitrage. `profit` and `net` already include it.
      */
     arb_pnl?: number;
     arb_pnl_usd?: number;
@@ -4971,21 +4373,15 @@ export type PulsightInternalCoreUsecasesTraderPnlSeriesPoint = {
     failed_cost_usd?: number;
     failed_txs?: number;
     /**
-     * Costs of the day (lamports): fees, pot top-ups, tips, and failed-tx
-     * burn, against what pump paid the wallet that day — cashback CLAIMED and
-     * holder rewards RECEIVED, both cash basis — with `net = profit - fees
-     * - topups - tips - failed_cost + cashback + holder_rewards` (profit
-     * already includes the arbitrage take-home). The charts plot NET as the
-     * headline series; `profit` stays as the flat/gross component.
+     * The day's costs, in lamports. `net` is `profit` less `fees`, `topups`, `tips` and
+     * `failed_cost`, plus the `cashback` claimed and the `holder_rewards` received.
      */
     fees?: number;
     fees_usd?: number;
     holder_reward_payouts?: number;
     /**
-     * HolderRewards is the day's holder-reward payouts valued in SOL, and
-     * HolderRewardPayouts how many payouts there were. A payout in a quote
-     * we cannot price in SOL adds nothing to the value but still counts, so
-     * a day can carry payouts with zero lamports.
+     * The holder rewards received that day, in lamports. `holder_reward_payouts` is the number of
+     * payouts, including those with no SOL price, which add nothing here.
      */
     holder_rewards?: number;
     holder_rewards_usd?: number;
@@ -4995,32 +4391,27 @@ export type PulsightInternalCoreUsecasesTraderPnlSeriesPoint = {
     platform_fees_usd?: number;
     profit?: number;
     /**
-     * The Usd twins are the same day's figures on the trades' USD stamps
-     * (micro-USD).
+     * The day's realized PnL in micro-USD, each trade valued when it executed, like every field
+     * that ends in `_usd`.
      */
     profit_usd?: number;
     success_rate?: number;
     tips?: number;
     tips_usd?: number;
     /**
-     * Topups is what the wallet deposited into pump holder-rewards pots: a
-     * cost in no fee line.
+     * What the wallet put into pump.fun holder-rewards pots. It is a cost, not a fee.
      */
     topups?: number;
     topups_usd?: number;
     /**
-     * TxFees, DexFees and PlatformFees itemize Fees: the network fees once
-     * per transaction, the venue fees and venue cashback charged on top of the
-     * swap amounts, and what trading tools and routers charged.
+     * The day's network fees. With `dex_fees`, those of the venues, and `platform_fees`, those of
+     * tools and routers, they make up `fees`.
      */
     tx_fees?: number;
     tx_fees_usd?: number;
     /**
-     * Txs is the day's landed transaction count; FailedTxs the failed-tx
-     * ledger's failed swaps+arbs+other. SuccessRate divides the OBSERVED
-     * landed count (the `observed_hours` only) by observed+failed — nil
-     * when no hour of the day was observed, so unobserved history reads
-     * "not measured" rather than a fake 100%.
+     * The day's transactions that succeeded. `failed_txs` is the number that failed. `success_rate`
+     * is null when no hour of the day was observed.
      */
     txs?: number;
 };
@@ -5032,8 +4423,8 @@ export type PulsightInternalCoreUsecasesTraderPnlSeriesResult = {
 
 export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     /**
-     * AccountCounts is the row's wallet's Tracked · Renamed · Fav counters, set only on a
-     * session-less traders board read, whose caller cannot read the counters' own route.
+     * How many accounts track, renamed or favorited the wallet. Set only when you read the traders
+     * without being signed in.
      */
     account_counts?: PulsightInternalCoreDomainTraderAccountCounts;
     arb_tx_ratio_1d?: number;
@@ -5053,9 +4444,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     avg_realized_profit_all_usd?: number;
     avg_sell_count_per_token?: number;
     /**
-     * Behavioral1d/7d/30d/All are the rows the "Behavioural" panel
-     * toggles between. nil → panel renders its empty state for that
-     * window.
+     * How the wallet trades over 1 day. The other windows are in `behavioral_7d`, `behavioral_30d`
+     * and `behavioral_all`. Null when unknown.
      */
     behavioral_1d?: PulsightInternalCoreDomainAggregatorTraderBehavioralStats;
     behavioral_30d?: PulsightInternalCoreDomainAggregatorTraderBehavioralStats;
@@ -5082,8 +4472,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     cashback_30d?: number;
     cashback_30d_usd?: number;
     /**
-     * Pump cashback: accrued in the window (the screening signal) and
-     * swept. Claimed is ALREADY inside NetProfit7d — never add it on top.
+     * The pump.fun cashback earned in the window. `cashback_claimed_7d` is what was claimed, which
+     * net PnL already includes.
      */
     cashback_7d?: number;
     cashback_7d_usd?: number;
@@ -5116,8 +4506,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     didnt_buy_sells_1d?: number;
     didnt_buy_sells_30d?: number;
     /**
-     * Uncovered-sell counters: sells with no observed buy of the mint /
-     * sells exceeding the observed bought balance, scoped to the window.
+     * The sells of a token with no known buy. `sold_gt_bought_sells_7d` counts those that sold more
+     * than was bought.
      */
     didnt_buy_sells_7d?: number;
     didnt_buy_sells_all?: number;
@@ -5125,10 +4515,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     failed_txs_30d?: number;
     failed_txs_7d?: number;
     /**
-     * There is deliberately no lifetime success/spam rate here: their
-     * denominator is the one read that cannot prune by partition, so it is
-     * not paid per listing page. The trader-detail reliability panel serves
-     * them per wallet.
+     * The number of failed transactions since the wallet's first trade known to Pulsight. The rates
+     * of success and spam have no lifetime figure here.
      */
     failed_txs_all?: number;
     holder_reward_payouts_1d?: number;
@@ -5144,22 +4532,17 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     holder_rewards_all?: number;
     holder_rewards_all_usd?: number;
     /**
-     * HoldingPnlLamports is the wallet's current unrealised PnL across
-     * all open positions, in lamports, off its board row. Nil when no held
-     * position carries a mark.
+     * The unrealized PnL of the wallet's open positions, in lamports. Absent when none has a price.
      */
     holding_pnl_lamports?: number;
     /**
-     * HoldingPnlUsd, PnlDistributionUsd, PnlSparkline7dUsd and
-     * PnlSparkline30dUsd are the USD twins of the four snapshot figures below
-     * (micro-USD, stamped at execution), and TraderUsd carries the twin of
-     * every windowed money figure on the row.
+     * The same figure in micro-USD.
      */
     holding_pnl_usd?: number;
     id?: string;
     /**
-     * Label/LabelType identify a known wallet (CEX/fee/KOL/...) from the
-     * known_addresses registry; empty when the wallet isn't labelled.
+     * The name of a known wallet, such as "Bybit". `label_type` gives its kind, such as "cex" or
+     * "kol". Empty when unknown.
      */
     label?: string;
     label_type?: string;
@@ -5170,28 +4553,23 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     last_active_timestamp?: number;
     median_buy_count_per_token?: number;
     /**
-     * Median price move per buy over the last 30 days, in percent.
+     * The median price move of the wallet's buys over the last 30 days, in percent.
      */
     median_buy_impact_pct_30d?: number;
     /**
-     * Median price move per buy over the last 7 days, in percent (2 = 2 %):
-     * (B_pre/B_post)^2 - 1 on the pool's base reserve, capped at 1000 %.
-     * Constant-product venues only (pump bonding curve, PumpSwap, Raydium
-     * AMM v4/CPMM, Meteora pools, Fluxbeam, Heaven, Omnipair); about twice the
-     * backtest's target_price_impact_pct for the same swap. Null until the
-     * window is served or when no buy was measured. The figures fold a daily
-     * plane: "7 days" spans 7 to 8 calendar days (the oldest UTC day counts
-     * whole), "30 days" 30 to 31.
+     * The median price move of the wallet's buys over the last 7 days, in percent (2 = 2%), at most
+     * 1,000. Measured on constant-product pools only, such as pump.fun, PumpSwap and Raydium CPMM.
+     * It is about twice the `target_price_impact_pct` of a backtest for the same swap. Null when no
+     * buy could be measured.
      */
     median_buy_impact_pct_7d?: number;
     /**
-     * Median quote reserve of the pool before each buy over the last 30 days, in SOL.
+     * The median SOL in the pool before each buy, over the last 30 days.
      */
     median_entry_pool_sol_30d?: number;
     /**
-     * Median quote reserve of the pool before each buy over the last 7 days,
-     * in SOL; on the pump bonding curve it includes the curve's virtual SOL.
-     * Null when no measured buy was valued.
+     * The median SOL in the pool before each buy, over the last 7 days. On a pump.fun curve it
+     * includes the virtual SOL. Null when unknown.
      */
     median_entry_pool_sol_7d?: number;
     median_first_buy_reactivity?: number;
@@ -5210,7 +4588,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     net_profit_30d?: number;
     net_profit_30d_usd?: number;
     /**
-     * Net-of-costs figures — see trader.Trader for the definitions.
+     * The net PnL of the window, in lamports: realized PnL less every cost, plus the rewards
+     * received.
      */
     net_profit_7d?: number;
     net_profit_7d_usd?: number;
@@ -5218,17 +4597,15 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     net_profit_all_usd?: number;
     oldest_trade_at?: number;
     /**
-     * 90th-percentile price move per buy over the last 30 days, in percent.
+     * The 90th percentile of the price move of the wallet's buys over the last 30 days, in percent.
      */
     p90_buy_impact_pct_30d?: number;
     /**
-     * 90th-percentile price move per buy over the last 7 days, in percent.
+     * The 90th percentile of the price move of the wallet's buys over the last 7 days, in percent.
      */
     p90_buy_impact_pct_7d?: number;
     /**
-     * Periods is one row per canonical window (1d, 7d, 30d, all) off the
-     * wallet's board row. Drives the period stats panel on the
-     * trader-detail page.
+     * The wallet's figures over each window: 1d, 7d, 30d and all.
      */
     periods?: Array<PulsightInternalCoreDomainAggregatorTraderPeriodStatsRow>;
     platform_fees_1d?: number;
@@ -5238,40 +4615,30 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     platform_fees_7d?: number;
     platform_fees_7d_usd?: number;
     /**
-     * PnlDistribution is the 5-bucket realised-PnL distribution for
-     * the request window: [<-50%, -50–0%, 0–2×, 2–5×, >5×]. Nil when
-     * the snapshot wasn't inlined.
+     * How the PnL of the wallet's tokens is spread: the number under -50%, from -50% to 0%, from 0
+     * to 2×, from 2 to 5× and above 5×. Absent when it was not read.
      */
     pnl_distribution?: Array<number>;
     pnl_distribution_usd?: Array<number>;
     /**
-     * PnlDistributions is one 5-bucket realised-PnL distribution row per
-     * canonical window (1d, 7d, 30d, all), windowed for real — unlike the
-     * list path's snapshot-folded PnlDistribution above, which is the
-     * leaderboard's all-time buckets. Drives the trader-detail "PnL
-     * distribution" chips and their window toggle.
+     * The same spread over each window: 1d, 7d, 30d and all.
      */
     pnl_distributions?: Array<PulsightInternalCoreUsecasesTraderTraderPnlDistributionRow>;
     /**
-     * PnlSparkline30d is the net-PnL series over the last 30 UTC days,
-     * one point per day, oldest first, in lamports per day. Only a 30d page
-     * carries it.
+     * The net PnL per day over the last 30 days, oldest first, in lamports. Only a page read over
+     * 30 days has it.
      */
     pnl_sparkline_30d?: Array<number>;
     pnl_sparkline_30d_usd?: Array<number>;
     /**
-     * PnlSparkline7d is the 7-day net-PnL series (NetProfit7d's measure,
-     * one point per UTC day), oldest first, expressed in lamports per day
-     * on the wire (the FormattedSol contract). Nil when the snapshot wasn't
-     * inlined.
+     * The net PnL per day over the last 7 days, oldest first, in lamports. Absent when it was not
+     * read.
      */
     pnl_sparkline_7d?: Array<number>;
     pnl_sparkline_7d_usd?: Array<number>;
     realized_profit?: number;
     /**
-     * 1-day window. Same measures and derivations as the 7d/30d blocks,
-     * hydrated per page instead of read off the leaderboard — DISPLAY-only,
-     * so neither `sort` nor an `f=` clause can address these.
+     * The same figures over 1 day. You cannot sort by them, nor filter on them with `f=`.
      */
     realized_profit_1d?: number;
     realized_profit_1d_usd?: number;
@@ -5295,10 +4662,7 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     roi_30d_usd?: number;
     roi_7d_usd?: number;
     /**
-     * Lifetime window, also DISPLAY-only; the gross figure is
-     * RealizedProfit. No lifetime failure record is served: the failed-tx
-     * planes are TTL-bounded to three months while the landed side is not,
-     * so a lifetime success or spam rate would be structurally flattering.
+     * The return since the wallet's first trade known to Pulsight, to read only.
      */
     roi_all?: number;
     roi_all_usd?: number;
@@ -5307,8 +4671,7 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     sell_7d?: number;
     sell_all?: number;
     /**
-     * Similarity is the row's style closeness to the page's reference wallet
-     * (`ref`); absent without one.
+     * How close the wallet is to the one in `ref`. Absent without it.
      */
     similarity?: PulsightInternalCoreDomainTraderSimilarity;
     sol_balance?: number;
@@ -5328,10 +4691,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     token_num_7d?: number;
     token_num_all?: number;
     /**
-     * TokensCreated / TokensGraduated are the wallet's lifetime
-     * creator-token counts (distinct mints created, and the subset that
-     * graduated). Inlined from the folded snapshot; nil when the snapshot
-     * wasn't inlined. Mirror the creator_tokens_* leaderboard filters.
+     * The number of tokens the wallet created. `tokens_graduated` is how many graduated. Absent
+     * when it was not read.
      */
     tokens_created?: number;
     tokens_graduated?: number;
@@ -5348,9 +4709,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     total_costs_7d?: number;
     total_costs_7d_usd?: number;
     /**
-     * Every fee, tip and other cost the wallet paid over its whole history.
-     * Null in a list of traders, which does not read it; set when the wallet
-     * is read on its own.
+     * Every fee, tip and other cost the wallet ever paid. Null in a list of traders, set when you
+     * read one wallet.
      */
     total_costs_all?: number;
     total_costs_all_usd?: number;
@@ -5363,9 +4723,8 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     tx_fees_30d?: number;
     tx_fees_30d_usd?: number;
     /**
-     * The lines of TotalCosts7d beside tips and failed-tx burn: network fees,
-     * venue fees (with venue cashback charged on top), platform fees, and
-     * what the wallet deposited into pump holder-rewards pots.
+     * The network fees of the window. With `dex_fees_7d`, `platform_fees_7d`, `topups_7d`, the tips
+     * and the cost of failed transactions, they make up `total_costs_7d`.
      */
     tx_fees_7d?: number;
     tx_fees_7d_usd?: number;
@@ -5388,20 +4747,16 @@ export type PulsightInternalCoreUsecasesTraderTraderListResult = {
     next_cursor_value?: number;
     offset?: number;
     /**
-     * Reference is the reference wallet's own row on the page's basis (its
-     * similarity block compares it with itself), on a page read with `ref`;
-     * absent when the board holds no row for it.
+     * The row of the wallet in `ref`. Absent when Pulsight has no figures for it.
      */
     reference?: PulsightInternalCoreUsecasesTraderTraderListItem;
     /**
-     * Total is how many traders the request matches in all, whatever `limit`
-     * and `offset`. Absent on a page continued by cursor, and when the count
-     * could not be read.
+     * How many traders match in all. Absent on a page read with a cursor, and when the count could
+     * not be read.
      */
     total?: number;
     /**
-     * Unit is the currency the page was ranked, filtered and cursored in
-     * (sol|usd); every row carries both currencies regardless.
+     * The currency the page was ranked and filtered in (sol or usd). Every row carries both.
      */
     unit?: string;
 };
@@ -5467,7 +4822,7 @@ export type PostBacktestsData = {
     body: PulsightInternalCoreUsecasesBacktestBacktestRequest;
     headers?: {
         /**
-         * Deduplicates retried submissions: a repeat with the same key replays the existing run instead of charging and starting a new one (max 128 chars)
+         * Send the same key again to get the run you already started, instead of paying for a new one (at most 128 characters)
          */
         'Idempotency-Key'?: string;
     };
@@ -5590,7 +4945,7 @@ export type GetBacktestsLimitsResponse = GetBacktestsLimitsResponses[keyof GetBa
 
 export type PostBacktestsPickTokensData = {
     /**
-     * Token-selection source (def | strategy_id) + resolution window; the mints returned are the ones matching at the window's END
+     * The strategy, as `def` or `strategy_id`, and the window. The tokens returned are those that match at the end of it
      */
     body: InternalAdaptersPrimaryHttpHandlerPickTokensRequest;
     path?: never;
@@ -5825,11 +5180,11 @@ export type GetCashbackLeaderboardData = {
          */
         window?: string;
         /**
-         * Currency the board is ranked and filtered in: sol (lamports) or usd (micro-USD stamped at execution); money clause values are whole units of it. Every row carries both currencies (`_usd` twins).
+         * The currency to rank and filter in: `sol` or `usd`. Amounts in filters are whole units of it. Every row carries both, in lamports and in micro-USD (`_usd` fields).
          */
         unit?: string;
         /**
-         * rewards_total|holder_rewards|holder_reward_payouts|cashback|cashback_claimed|cashback_share|cashback_claim_count|cashback_volume over the board's window, or the key of a clause in `f=` as sent, e.g. `net_profit_7d` (default rewards_total)
+         * rewards_total, holder_rewards, holder_reward_payouts, cashback, cashback_claimed, cashback_share, cashback_claim_count or cashback_volume, over the window, or the key of one of your `f=` filters, such as `net_profit_7d`. Default rewards_total
          */
         sort_by?: string;
         /**
@@ -5845,7 +5200,7 @@ export type GetCashbackLeaderboardData = {
          */
         offset?: number;
         /**
-         * Filter clause key|op|value, repeatable; `label|any|*` keeps the wallets the known-address registry labels, `label|any|kol` only its KOLs
+         * Filter as `key|op|value`, repeated as needed. `label|any|*` keeps the known wallets, `label|any|kol` only the KOLs
          */
         f?: Array<string>;
     };
@@ -5993,7 +5348,7 @@ export type GetLegsExportErrors = {
      */
     401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * The caller is not an api token, the token lacks data:export, or the export is not granted to the account
+     * The request has no api token, the token lacks `data:export`, or the account does not have the export
      */
     403: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -6022,11 +5377,11 @@ export type GetLegsExportDeclaredQuotesErrors = {
      */
     401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * The caller is not an api token, the token lacks data:export, or the export is not granted to the account
+     * The request has no api token, the token lacks `data:export`, or the account does not have the export
      */
     403: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * Every export slot is busy, or the account already has an export file streaming; retry after Retry-After seconds
+     * Too many downloads are running, or your account already has one: try again after the seconds in Retry-After
      */
     429: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -6068,15 +5423,15 @@ export type GetLegsExportByDayFactsByDatasetErrors = {
      */
     401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * CREDIT_EXHAUSTED — api credit pool empty
+     * CREDIT_EXHAUSTED: no api credits left
      */
     402: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * The caller is not an api token, the token lacks data:export, or the export is not granted to the account
+     * The request has no api token, the token lacks `data:export`, or the account does not have the export
      */
     403: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * Every export slot is busy, or the account already has an export file streaming; retry after Retry-After seconds
+     * Too many downloads are running, or your account already has one: try again after the seconds in Retry-After
      */
     429: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -6118,15 +5473,15 @@ export type GetLegsExportByDayLegsByPartErrors = {
      */
     401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * CREDIT_EXHAUSTED — api credit pool empty
+     * CREDIT_EXHAUSTED: no api credits left
      */
     402: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * The caller is not an api token, the token lacks data:export, or the export is not granted to the account
+     * The request has no api token, the token lacks `data:export`, or the account does not have the export
      */
     403: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * Every export slot is busy, or the account already has an export file streaming; retry after Retry-After seconds
+     * Too many downloads are running, or your account already has one: try again after the seconds in Retry-After
      */
     429: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -6164,15 +5519,15 @@ export type GetLegsExportByDayPoolsErrors = {
      */
     401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * CREDIT_EXHAUSTED — api credit pool empty
+     * CREDIT_EXHAUSTED: no api credits left
      */
     402: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * The caller is not an api token, the token lacks data:export, or the export is not granted to the account
+     * The request has no api token, the token lacks `data:export`, or the account does not have the export
      */
     403: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * Every export slot is busy, or the account already has an export file streaming; retry after Retry-After seconds
+     * Too many downloads are running, or your account already has one: try again after the seconds in Retry-After
      */
     429: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -6276,27 +5631,27 @@ export type GetMintsData = {
          */
         window: string;
         /**
-         * Mint pubkey prefix, case-insensitive symbol/name substring, or a pool address, which returns the pool's tokens first with `matched_pool` set (lifts the default liquidity floor)
+         * The start of a token's address, a part of its name or symbol, or a pool address, which lists that pool's tokens first with `matched_pool`. It also lifts the default liquidity floor
          */
         search?: string;
         /**
-         * trades|traders|recent|volume|buys|sells|net_buy|price_change|liquidity_usdc|age|organic (age = newest first_seen first, organic = organic-trader count)
+         * trades, traders, recent, volume, buys, sells, net_buy, price_change, liquidity_usdc, age (newest first) or organic (number of organic traders)
          */
         sort?: string;
         /**
-         * Restrict to mints traded on any of these DEXes (repeatable); the values are listed at https://pulsight.xyz/docs/data-coverage
+         * Keeps the tokens traded on any of these DEXes, repeated as needed. The values are listed at https://pulsight.xyz/docs/data-coverage
          */
         dex?: Array<string>;
         /**
-         * Activity-gate lookback hours (1, 6 or 24; default 24)
+         * Keeps the tokens that traded in the last 1, 6 or 24 hours. Default 24
          */
         hours?: 1 | 6 | 24;
         /**
-         * Currency every money floor and money sort is read in: sol or usd. Each row carries both currencies (`_usd` twins) whatever the unit.
+         * The currency of the money filters and sorts: `sol` or `usd`. Every row carries both (`_usd` fields).
          */
         unit?: string;
         /**
-         * Min window volume, in whole units of `unit` (SOL or USD, the row's stored figure).
+         * Min volume in the window, in whole units of `unit`.
          */
         min_volume?: number;
         /**
@@ -6308,15 +5663,15 @@ export type GetMintsData = {
          */
         min_sell_volume?: number;
         /**
-         * Min window net buy (buys − sells), whole units of `unit`.
+         * Min net buys (buys less sells) in the window, in whole units of `unit`.
          */
         min_net_buy?: number;
         /**
-         * Min reference-pool depth (liquidity), whole units of `unit`. Omitted ⇒ a default dust floor (1 SOL / 200 USD) on untargeted browse; pass 0 to disable.
+         * Min liquidity of the token's main pool, in whole units of `unit`. Without it, a floor of 1 SOL or 200 USD applies unless you search for a token; pass 0 to remove it.
          */
         min_pool?: number;
         /**
-         * Min LIFETIME network fees paid trading the mint (tx fees + tips), whole units of `unit` — the basis of each row's total_fees.
+         * Min network fees paid trading the token since its creation (transaction fees and tips), in whole units of `unit`. It compares each row's total_fees.
          */
         min_fees?: number;
         /**
@@ -6324,7 +5679,7 @@ export type GetMintsData = {
          */
         min_pool_sol?: number;
         /**
-         * Min market cap in USD (price × circulating supply). Mints with no computable market cap are excluded. Omitted ⇒ no floor.
+         * Min market cap in USD (price × circulating supply). Tokens whose market cap is unknown are left out.
          */
         min_market_cap_usd?: number;
         /**
@@ -6332,27 +5687,27 @@ export type GetMintsData = {
          */
         min_fees_sol?: number;
         /**
-         * Min LIFETIME network fees per lifetime trade, whole units of `unit` — total_fees over total_tx_count.
+         * Min network fees per trade since the token's creation, in whole units of `unit`: total_fees over total_tx_count.
          */
         min_fee_per_swap?: number;
         /**
-         * Min share of the mint's trades whose transaction paid a landing tip, in percent — the row's tipped_share_pct. Mints without it are excluded.
+         * Min share of the token's trades that paid a landing tip, in percent: the row's tipped_share_pct. Tokens without that figure are left out.
          */
         min_tipped_share?: number;
         /**
-         * Min tax in percent — the row's own tax: its reference pool's swap fee plus the mint's Token-2022 transfer fee, never the hop a token-quoted pool adds for a SOL trade (`tax.via`). Compared exactly, to the millionth (`tax.buy_ppm`), on the known part: a swap fee known only as a lower bound counts as that bound, and a mint whose swap fee is unknown passes only when its transfer fee alone reaches the floor; a fee under a basis point is known, never unknown (0.004 % passes `min_tax=0.003`).
+         * Min tax in percent: the swap fee of the token's main pool plus the token's transfer fee, without the extra swap of a pool not quoted in SOL (`tax.via`). A swap fee known only as a minimum counts as that minimum. When it is unknown, only the transfer fee counts.
          */
         min_tax?: number;
         /**
-         * Max tax in percent, on the same basis as min_tax (the reference pool's swap fee plus the transfer fee, without `tax.via`): a mint whose swap fee is unknown passes unless its transfer fee alone exceeds the ceiling.
+         * Max tax in percent, on the same basis as min_tax. A token whose swap fee is unknown passes unless its transfer fee alone is above the limit.
          */
         max_tax?: number;
         /**
-         * Only mints first seen within the last N seconds (launched < N ago). Mints with no observed first_seen are excluded.
+         * Keeps the tokens launched within the last N seconds. Those whose launch time is unknown are left out.
          */
         max_age_secs?: number;
         /**
-         * Only mints first seen at least N seconds ago (launched > N ago). Mints with no observed first_seen are excluded.
+         * Keeps the tokens launched at least N seconds ago. Those whose launch time is unknown are left out.
          */
         min_age_secs?: number;
         /**
@@ -6373,7 +5728,7 @@ export type GetMintsErrors = {
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * CREDIT_EXHAUSTED — api credit pool empty (only when credit enforcement is enabled)
+     * CREDIT_EXHAUSTED: no api credits left
      */
     402: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
@@ -6381,11 +5736,11 @@ export type GetMintsErrors = {
      */
     500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * ANALYTICS_UNAVAILABLE — the analytics store refused the read (concurrency/memory ceiling); retry after backoff
+     * ANALYTICS_UNAVAILABLE: the service is too busy to answer; wait, then try again
      */
     503: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * ANALYTICS_TIMEOUT — the read exceeded HEAVY_READ_BUDGET; retry with a narrower window or a smaller page
+     * ANALYTICS_TIMEOUT: the request took too long; ask for a shorter window or a smaller page
      */
     504: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -6772,11 +6127,11 @@ export type GetMintsByPubkeyMarketsData = {
          */
         window?: string;
         /**
-         * With a window shorter than all, also list every market that did not trade in it, with zero swaps and volume; ties on the sort key rank by lifetime volume
+         * Also lists the markets that did not trade in the window, with zero swaps and volume
          */
         include_idle?: boolean;
         /**
-         * Rank by SOL volume (also the share's order), swap count, latest swap, tax (its known part; a pool whose swap fee is unknown ranks last either way) or market (venue, then the pair's other token). Default volume.
+         * Ranks by SOL volume, number of swaps, latest swap, tax (pools whose swap fee is unknown come last) or market (venue, then the other token). Default volume.
          */
         sort?: 'volume' | 'swaps' | 'last' | 'tax' | 'market';
         /**
@@ -6784,7 +6139,7 @@ export type GetMintsByPubkeyMarketsData = {
          */
         order?: 'asc' | 'desc';
         /**
-         * Page size, 1 to 500; every market when omitted
+         * Page size, 1 to 500. Without it, every market is returned
          */
         limit?: number;
         /**
@@ -6792,7 +6147,7 @@ export type GetMintsByPubkeyMarketsData = {
          */
         offset?: number;
         /**
-         * Search, at most 64 characters: every word must appear in the venue, the pair (either way round), the pool address or the other token's mint, ignoring case, spaces and punctuation
+         * Search, at most 64 characters. Every word must be in the venue, the pair, the pool's address or the other token's address
          */
         q?: string;
         /**
@@ -6800,11 +6155,11 @@ export type GetMintsByPubkeyMarketsData = {
          */
         pool?: Array<string>;
         /**
-         * Min tax in percent — each row's own tax: that pool's swap fee plus the mint's transfer fee. Compared exactly, to the millionth (`tax.buy_ppm`), on the known part: a swap fee known only as a lower bound counts as that bound, and a pool whose swap fee is unknown passes only when the mint's transfer fee alone reaches the floor.
+         * Min tax in percent: that pool's swap fee plus the token's transfer fee. A swap fee known only as a minimum counts as that minimum. When it is unknown, only the transfer fee counts.
          */
         min_tax?: number;
         /**
-         * Max tax in percent, on the same basis as min_tax: a pool whose swap fee is unknown passes unless the mint's transfer fee alone exceeds the ceiling.
+         * Max tax in percent, on the same basis as min_tax. A pool whose swap fee is unknown passes unless the token's transfer fee alone is above the limit.
          */
         max_tax?: number;
     };
@@ -7005,7 +6360,7 @@ export type GetMintsByPubkeySelectionTradersData = {
          */
         ranges: string;
         /**
-         * Restrict to trades whose primary pool is one of these (repeat or comma-separate)
+         * Keeps the trades made on these pools, repeated or comma-separated
          */
         pool?: Array<string>;
         /**
@@ -7013,7 +6368,7 @@ export type GetMintsByPubkeySelectionTradersData = {
          */
         side?: string;
         /**
-         * Floor on bought plus sold inside the selection, in whole units of unit
+         * Min value bought and sold inside the selection, in whole units of `unit`
          */
         min_volume?: number;
         /**
@@ -7033,7 +6388,7 @@ export type GetMintsByPubkeySelectionTradersData = {
          */
         limit?: number;
         /**
-         * Page offset (default 0, offset + limit <= 500)
+         * Rows to skip. Default 0; `offset` plus `limit` is at most 500
          */
         offset?: number;
     };
@@ -7304,15 +6659,15 @@ export type GetOhlcvData = {
          */
         tf: string;
         /**
-         * Market (pool pubkey) to chart; defaults to the mint's default market (lifetime-dominant pool, preferring the currently-active one on a genuine market rotation) — so tokens idle past 24h still chart. The default pool carries is_default on /api/mints/{pubkey}/markets
+         * The pool to chart. Without it, the token's default market: the pool with the most volume, or the one that took over from it. That pool has `is_default` in /api/mints/{pubkey}/markets
          */
         pool?: string;
         /**
-         * Market scope (lineage|pool). Unpinned: defaults to lineage, which merges a graduated token's bonding curve with the pool it migrated to so it charts as one continuous market; pool reads the single dominant pool. With `pool` set: defaults to pool (that pool verbatim); pass lineage to expand the pinned pool to its own migration lineage — the market a specific fill happened in.
+         * What to chart (lineage|pool). `lineage` joins a token's launch curve and the pool it moved to into one series, and is the default without `pool`. `pool` charts a single pool, and is the default with `pool`. Pass both `pool` and `lineage` to chart the whole series one pool belongs to.
          */
         market?: string;
         /**
-         * Currency of the prices, each the price of one whole token: native, the market's own quote token (SOL on a SOL market, USDC on a USDC one), sol or usd. Default native.
+         * The currency of the prices, per whole token: `native` (the market's own quote token, such as SOL or USDC), `sol` or `usd`. Default native.
          */
         quote?: string;
         /**
@@ -7324,11 +6679,11 @@ export type GetOhlcvData = {
          */
         to?: string;
         /**
-         * Max candles to return when `from` is omitted (count of candles, gaps ignored; default 500, capped at 5000)
+         * Max candles returned when you leave out `from`. Default 500, at most 5,000
          */
         limit?: number;
         /**
-         * Drop clear price-outlier candles at read time (cosmetic; never changes stored data). Default false.
+         * Leaves out the candles whose price is clearly wrong. Default false.
          */
         removeOutliers?: boolean;
     };
@@ -7341,7 +6696,7 @@ export type GetOhlcvErrors = {
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * CREDIT_EXHAUSTED — api credit pool empty (only when credit enforcement is enabled)
+     * CREDIT_EXHAUSTED: no api credits left
      */
     402: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
@@ -7396,7 +6751,7 @@ export type GetProgramsLeaderboardData = {
     path?: never;
     query?: {
         /**
-         * arbitrage|amm|router|unknown|all (default arbitrage; router = router/aggregator programs; unknown = none of the other three)
+         * arbitrage, amm, router, unknown (none of the other three) or all. Default arbitrage
          */
         board?: string;
         /**
@@ -7506,7 +6861,7 @@ export type GetProgramsSummaryData = {
     path?: never;
     query?: {
         /**
-         * arbitrage|amm|router|unknown|all (default arbitrage)
+         * arbitrage, amm, router, unknown (none of the other three) or all. Default arbitrage
          */
         board?: string;
         /**
@@ -7987,11 +7342,11 @@ export type GetSwapsData = {
          */
         mint?: string;
         /**
-         * Trader pubkey; repeatable or comma-separated (optional; combinable with mint)
+         * The trader's wallet, repeated or comma-separated. Optional, and can be combined with `mint`
          */
         trader?: string;
         /**
-         * Market (pool pubkey) to scope trades to; repeatable or comma-separated, OR-combined (optional)
+         * The pool the trades were made on, repeated or comma-separated. Optional
          */
         pool?: string;
         /**
@@ -8011,11 +7366,11 @@ export type GetSwapsData = {
          */
         to_ts?: number;
         /**
-         * Cursor: return the latest rows strictly before this Unix epoch timestamp (no lower bound); pass the oldest returned row's second
+         * Returns the latest rows before this Unix time in seconds. To page, pass the second of the oldest row you received
          */
         before_ts?: number;
         /**
-         * Page size (default 100, max 1000); a page never ends inside a second, so it can hold fewer rows while older ones remain, and a single-second page holds that whole second (up to 5000 rows)
+         * Page size (default 100, max 1,000). A page never stops inside a second, so it can hold fewer rows, or up to 5,000 when they all share one second
          */
         limit?: number;
     };
@@ -8028,7 +7383,7 @@ export type GetSwapsErrors = {
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * CREDIT_EXHAUSTED — api credit pool empty (only when credit enforcement is enabled)
+     * CREDIT_EXHAUSTED: no api credits left
      */
     402: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
@@ -8203,7 +7558,7 @@ export type GetTokenFiltersData = {
     path?: never;
     query?: {
         /**
-         * Surface the presets belong to: the listing or one pulse column
+         * Where the presets are used: the token listing, or one of its three columns
          */
         scope?: 'listing' | 'pulse_new' | 'pulse_final' | 'pulse_migrated';
     };
@@ -8616,7 +7971,7 @@ export type GetTradersData = {
          */
         offset?: number;
         /**
-         * Ranking key. `realized_profit` (the default) ranks NET PnL after costs, the opposite of the `f=` key `realized_profit`, which is gross; `total_profit` ranks gross realized PnL. Every other key is the `f=` key of the figure it ranks, plus `roi` and `total_costs`; `pnl` and `net_profit` alias `realized_profit`, `last_seen` aliases `last_active_ts`, and an unknown key ranks net PnL. A key with no figure for the window is refused with a 400: token_num, didnt_buy_sells, sold_gt_bought_sells, success_rate, spam_rate, failed_txs, landed_txs and total_costs have no lifetime figure. `similarity` ranks by the rows' similarity to `ref`, which it requires (400 without it, and 400 when the reference has fewer than 3 traits measured at the window); rows with no score rank last in both directions, and the cursor is the unrounded score.
+         * What to rank by. `realized_profit`, the default, is the net PnL after costs, unlike the `f=` key of the same name, which is before costs. `total_profit` is the realized PnL before costs. Every other key is an `f=` key, plus `roi` and `total_costs`. `pnl` and `net_profit` mean `realized_profit`, `last_seen` means `last_active_ts`, and an unknown key ranks by net PnL. A key with no figure for the window is refused with a 400: the lifetime has none for token_num, didnt_buy_sells, sold_gt_bought_sells, success_rate, spam_rate, failed_txs, landed_txs and total_costs. `similarity` needs `ref`, and rows without a score come last.
          */
         sort_by?: 'realized_profit' | 'net_profit' | 'pnl' | 'total_profit' | 'roi' | 'winrate' | 'arb_tx_ratio' | 'avg_realized_profit' | 'median_realized_profit' | 'buy' | 'sell' | 'buy_sell_ratio' | 'token_num' | 'didnt_buy_sells' | 'sold_gt_bought_sells' | 'rewards_total' | 'holder_rewards' | 'holder_reward_payouts' | 'cashback' | 'cashback_claimed' | 'cashback_share' | 'cashback_claim_count' | 'landed_txs' | 'failed_txs' | 'spam_rate' | 'success_rate' | 'total_costs' | 'sol_balance' | 'holding_pnl' | 'avg_buy_count_per_token' | 'median_buy_count_per_token' | 'avg_sell_count_per_token' | 'median_sell_count_per_token' | 'avg_first_buy_reactivity' | 'median_first_buy_reactivity' | 'avg_holding_time' | 'median_holding_time' | 'oldest_trade_at' | 'creator_tokens_created' | 'creator_tokens_graduated' | 'last_active_ts' | 'last_seen' | 'similarity';
         /**
@@ -8624,11 +7979,11 @@ export type GetTradersData = {
          */
         direction?: string;
         /**
-         * The window the page is ranked over: the sorted figure's window and the listed population. A ranked page lists the traders with 10+ trades in the last 30 days: at 1d, 7d and 30d those of them who traded in the window, at all their lifetime figures; a `search`, `favorites_only` or `tracked_only` page matches its wallets whatever their activity. An `f=` clause without a window suffix compiles at 30d when window=30d and at 7d otherwise, whatever this window.
+         * The window the page is ranked over. It lists the traders with at least 10 trades in the last 30 days who traded in the window, or all of them for the lifetime. A `search`, `favorites_only` or `tracked_only` page matches wallets whatever their activity. An `f=` filter without a window reads 30 days when window=30d, and 7 days otherwise.
          */
         window?: '1d' | '7d' | '30d' | 'all';
         /**
-         * Filter clauses `key[_window]|op|value[|value2]`, AND-combined. A windowed key without a suffix compiles at 30d when window=30d and at 7d otherwise; a buy-impact key without a suffix is refused on a 1d or all page. `label|any|<category>[,<category>]` keeps the wallets the known-address registry labels in one of those categories (such as kol, pumpfun or fomo), and `label|any|*` every labelled wallet, the view the app's board opens on.
+         * Filters as `key[_window]|op|value[|value2]`, combined with AND. A key without a window reads 30 days when window=30d, and 7 days otherwise. A buy-impact key needs its window on a 1d or all page. `label|any|<category>[,<category>]` keeps the known wallets of these categories, such as kol, pumpfun or fomo, and `label|any|*` every known wallet.
          */
         f?: Array<string>;
         /**
@@ -8636,19 +7991,19 @@ export type GetTradersData = {
          */
         favorites_only?: boolean;
         /**
-         * Restrict to the caller's tracked wallets (authenticated only); with favorites_only, to the tracked favorites
+         * Keeps the wallets you track, which needs a signed-in account. With favorites_only, keeps those of them that are favorites
          */
         tracked_only?: boolean;
         /**
-         * Comma list of the window families each row carries beyond 7d and 30d: 1d, all. They ride the same board row; the family of the page's window is always included.
+         * Windows each row carries beyond 7d and 30d, comma-separated: 1d, all. The page's own window is always there.
          */
         extra_windows?: string;
         /**
-         * Currency the page is ranked, filtered and cursored in: sol (lamports) or usd (micro-USD stamped at execution). Money clause values are whole units of that currency. Every row carries both currencies (`_usd` twins) whatever the unit.
+         * The currency to rank and filter in: `sol` or `usd`. Amounts in filters are whole units of it. Every row carries both, in lamports and in micro-USD (`_usd` fields).
          */
         unit?: string;
         /**
-         * Reference wallet of a similar listing. Every row carries `similarity`, its style closeness to this wallet (0-100 over win rate, tokens traded and SOL per buy at `window`, median buys and sells per token and median hold over every position, and tags; an unmeasured trait counts half; no score below 3 measured traits), the envelope carries the wallet's own row as `reference`, and the wallet is left out of its own result. The page never ranks off a precomputed board. Required by sort_by=similarity.
+         * The wallet to compare with. Each row then has `similarity`, from 0 to 100: how close it is on win rate, tokens traded, SOL per buy, buys and sells per token, hold time and tags. A trait that was not measured counts half, and there is no score under 3 traits. The wallet's own row comes as `reference`, outside the results. Required by sort_by=similarity.
          */
         ref?: string;
     };
@@ -8657,7 +8012,7 @@ export type GetTradersData = {
 
 export type GetTradersErrors = {
     /**
-     * INVALID_INPUT — a sort_by with no figure for the window, an unknown unit, a buy-impact filter the ledger does not serve yet, a `ref` that is not a wallet, or sort_by=similarity without `ref` or with a reference measured on fewer than 3 traits
+     * INVALID_INPUT: a sort_by with no figure for the window, an unknown unit, or a `ref` that is missing, not a wallet, or has fewer than 3 traits measured
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
@@ -8665,19 +8020,19 @@ export type GetTradersErrors = {
      */
     401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * CREDIT_EXHAUSTED — api credit pool empty (only when credit enforcement is enabled)
+     * CREDIT_EXHAUSTED: no api credits left
      */
     402: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * The leaderboard read failed; a failed read is never served as an empty page
+     * The traders could not be read. A failure never looks like an empty page
      */
     500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * ANALYTICS_UNAVAILABLE — the analytics store refused the read (concurrency/memory ceiling); retry after backoff
+     * ANALYTICS_UNAVAILABLE: the service is too busy to answer; wait, then try again
      */
     503: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * ANALYTICS_TIMEOUT — the read exceeded HEAVY_READ_BUDGET; retry with a narrower period or a smaller page
+     * ANALYTICS_TIMEOUT: the request took too long; ask for a shorter window or a smaller page
      */
     504: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -8719,11 +8074,11 @@ export type GetTradersByWalletByWalletAddressErrors = {
      */
     500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * ANALYTICS_UNAVAILABLE — the analytics store refused the read (concurrency/memory ceiling); retry after backoff
+     * ANALYTICS_UNAVAILABLE: the service is too busy to answer; wait, then try again
      */
     503: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
-     * ANALYTICS_TIMEOUT — the read exceeded HEAVY_READ_BUDGET
+     * ANALYTICS_TIMEOUT: the request took too long; try again
      */
     504: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
@@ -8748,7 +8103,7 @@ export type GetTradersSearchData = {
          */
         q?: string;
         /**
-         * Blockchain filter — only 'sol' is accepted. Empty defaults to 'sol'.
+         * Blockchain. Only `sol` is accepted, and it is the default.
          */
         chain?: string;
         /**
@@ -8864,7 +8219,7 @@ export type GetTradersByWalletAddressCashbackClaimsData = {
     };
     query?: {
         /**
-         * cashback_claim|holder_reward — omit for both
+         * cashback_claim or holder_reward. Leave it out for both
          */
         kind?: string;
         /**
