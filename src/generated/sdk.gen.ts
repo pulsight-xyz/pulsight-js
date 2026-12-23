@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteBacktestsByIdData, DeleteBacktestsByIdResponses, DeleteStrategiesByIdData, DeleteStrategiesByIdErrors, DeleteStrategiesByIdResponses, DeleteTokenFiltersByIdData, DeleteTokenFiltersByIdErrors, DeleteTokenFiltersByIdResponses, DeleteTraderFiltersByIdData, DeleteTraderFiltersByIdErrors, DeleteTraderFiltersByIdResponses, DeleteWebhookNotifiersByIdData, DeleteWebhookNotifiersByIdErrors, DeleteWebhookNotifiersByIdResponses, GetBacktestsAssumptionsData, GetBacktestsAssumptionsErrors, GetBacktestsAssumptionsResponses, GetBacktestsByIdBreakdownData, GetBacktestsByIdBreakdownErrors, GetBacktestsByIdBreakdownResponses, GetBacktestsByIdData, GetBacktestsByIdDeclinesData, GetBacktestsByIdDeclinesErrors, GetBacktestsByIdDeclinesResponses, GetBacktestsByIdErrors, GetBacktestsByIdResponses, GetBacktestsByIdTradesData, GetBacktestsByIdTradesErrors, GetBacktestsByIdTradesResponses, GetBacktestsData, GetBacktestsErrors, GetBacktestsLimitsData, GetBacktestsLimitsErrors, GetBacktestsLimitsResponses, GetBacktestsResponses, GetCashbackLeaderboardData, GetCashbackLeaderboardErrors, GetCashbackLeaderboardResponses, GetCashbackSummaryData, GetCashbackSummaryErrors, GetCashbackSummaryResponses, GetDatastreamUsageData, GetDatastreamUsageErrors, GetDatastreamUsageResponses, GetHealthData, GetHealthErrors, GetHealthLiveData, GetHealthLiveResponses, GetHealthResponses, GetLegsExportByDayFactsByDatasetData, GetLegsExportByDayFactsByDatasetErrors, GetLegsExportByDayFactsByDatasetResponses, GetLegsExportByDayLegsByPartData, GetLegsExportByDayLegsByPartErrors, GetLegsExportByDayLegsByPartResponses, GetLegsExportByDayPoolsData, GetLegsExportByDayPoolsErrors, GetLegsExportByDayPoolsResponses, GetLegsExportData, GetLegsExportDeclaredQuotesData, GetLegsExportDeclaredQuotesErrors, GetLegsExportDeclaredQuotesResponses, GetLegsExportErrors, GetLegsExportResponses, GetMeCreditsData, GetMeCreditsErrors, GetMeCreditsLedgerData, GetMeCreditsLedgerErrors, GetMeCreditsLedgerResponses, GetMeCreditsResponses, GetMintsByPubkeyActivityData, GetMintsByPubkeyActivityErrors, GetMintsByPubkeyActivityResponses, GetMintsByPubkeyBundlersData, GetMintsByPubkeyBundlersErrors, GetMintsByPubkeyBundlersResponses, GetMintsByPubkeyData, GetMintsByPubkeyErrors, GetMintsByPubkeyIdentitiesByCategoryData, GetMintsByPubkeyIdentitiesByCategoryErrors, GetMintsByPubkeyIdentitiesByCategoryResponses, GetMintsByPubkeyIdentitiesData, GetMintsByPubkeyIdentitiesErrors, GetMintsByPubkeyIdentitiesResponses, GetMintsByPubkeyInsidersData, GetMintsByPubkeyInsidersErrors, GetMintsByPubkeyInsidersResponses, GetMintsByPubkeyLiveData, GetMintsByPubkeyLiveErrors, GetMintsByPubkeyLiveResponses, GetMintsByPubkeyLpEventsData, GetMintsByPubkeyLpEventsErrors, GetMintsByPubkeyLpEventsResponses, GetMintsByPubkeyMarketsData, GetMintsByPubkeyMarketsErrors, GetMintsByPubkeyMarketsResponses, GetMintsByPubkeyMigrationsData, GetMintsByPubkeyMigrationsErrors, GetMintsByPubkeyMigrationsResponses, GetMintsByPubkeyResponses, GetMintsByPubkeyRiskCohortsData, GetMintsByPubkeyRiskCohortsErrors, GetMintsByPubkeyRiskCohortsResponses, GetMintsByPubkeyRiskData, GetMintsByPubkeyRiskErrors, GetMintsByPubkeyRiskResponses, GetMintsByPubkeySafetyEventsData, GetMintsByPubkeySafetyEventsErrors, GetMintsByPubkeySafetyEventsResponses, GetMintsByPubkeySelectionTradersData, GetMintsByPubkeySelectionTradersErrors, GetMintsByPubkeySelectionTradersResponses, GetMintsByPubkeySnipersData, GetMintsByPubkeySnipersErrors, GetMintsByPubkeySnipersResponses, GetMintsByPubkeyStatsData, GetMintsByPubkeyStatsErrors, GetMintsByPubkeyStatsResponses, GetMintsByPubkeyTopHoldersData, GetMintsByPubkeyTopHoldersErrors, GetMintsByPubkeyTopHoldersResponses, GetMintsByPubkeyTopTradersData, GetMintsByPubkeyTopTradersErrors, GetMintsByPubkeyTopTradersResponses, GetMintsByPubkeyTradersByTraderData, GetMintsByPubkeyTradersByTraderErrors, GetMintsByPubkeyTradersByTraderResponses, GetMintsData, GetMintsErrors, GetMintsResponses, GetOhlcvData, GetOhlcvErrors, GetOhlcvResponses, GetProgramLogosByProgramIdData, GetProgramLogosByProgramIdErrors, GetProgramLogosByProgramIdResponses, GetProgramsByProgramIdDailyData, GetProgramsByProgramIdDailyErrors, GetProgramsByProgramIdDailyResponses, GetProgramsLeaderboardData, GetProgramsLeaderboardErrors, GetProgramsLeaderboardResponses, GetProgramsSummaryData, GetProgramsSummaryErrors, GetProgramsSummaryResponses, GetSolPriceData, GetSolPriceErrors, GetSolPriceResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetStrategiesByIdData, GetStrategiesByIdErrors, GetStrategiesByIdResponses, GetStrategiesDashboardData, GetStrategiesDashboardErrors, GetStrategiesDashboardResponses, GetStrategiesData, GetStrategiesErrors, GetStrategiesResponses, GetStrategiesWithStatsData, GetStrategiesWithStatsErrors, GetStrategiesWithStatsResponses, GetSubscriptionsMeData, GetSubscriptionsMeErrors, GetSubscriptionsMeResponses, GetSwapsData, GetSwapsErrors, GetSwapsResponses, GetTipsAdoptionData, GetTipsAdoptionErrors, GetTipsAdoptionResponses, GetTipsGlobalData, GetTipsGlobalErrors, GetTipsGlobalResponses, GetTipsSeriesData, GetTipsSeriesErrors, GetTipsSeriesResponses, GetTipsServicesData, GetTipsServicesErrors, GetTipsServicesResponses, GetTipsServicesSeriesData, GetTipsServicesSeriesErrors, GetTipsServicesSeriesResponses, GetTokenFiltersByIdData, GetTokenFiltersByIdErrors, GetTokenFiltersByIdResponses, GetTokenFiltersData, GetTokenFiltersErrors, GetTokenFiltersResponses, GetTraderFiltersByIdData, GetTraderFiltersByIdErrors, GetTraderFiltersByIdResponses, GetTraderFiltersData, GetTraderFiltersErrors, GetTraderFiltersResponses, GetTradersByWalletAddressCashbackClaimsData, GetTradersByWalletAddressCashbackClaimsErrors, GetTradersByWalletAddressCashbackClaimsResponses, GetTradersByWalletAddressCashbackData, GetTradersByWalletAddressCashbackErrors, GetTradersByWalletAddressCashbackResponses, GetTradersByWalletAddressCopyRelationsData, GetTradersByWalletAddressCopyRelationsErrors, GetTradersByWalletAddressCopyRelationsResponses, GetTradersByWalletAddressCreatedTokensData, GetTradersByWalletAddressCreatedTokensErrors, GetTradersByWalletAddressCreatedTokensResponses, GetTradersByWalletAddressNeighboursData, GetTradersByWalletAddressNeighboursResponses, GetTradersByWalletAddressPnlSeriesData, GetTradersByWalletAddressPnlSeriesErrors, GetTradersByWalletAddressPnlSeriesResponses, GetTradersByWalletAddressPriceImpactData, GetTradersByWalletAddressPriceImpactErrors, GetTradersByWalletAddressPriceImpactResponses, GetTradersByWalletAddressReliabilityData, GetTradersByWalletAddressReliabilityErrors, GetTradersByWalletAddressReliabilityResponses, GetTradersByWalletAddressTipsData, GetTradersByWalletAddressTipsErrors, GetTradersByWalletAddressTipsResponses, GetTradersByWalletAddressTipsServicesData, GetTradersByWalletAddressTipsServicesErrors, GetTradersByWalletAddressTipsServicesResponses, GetTradersByWalletAddressTokensData, GetTradersByWalletAddressTokensErrors, GetTradersByWalletAddressTokensResponses, GetTradersByWalletByWalletAddressData, GetTradersByWalletByWalletAddressErrors, GetTradersByWalletByWalletAddressResponses, GetTradersData, GetTradersErrors, GetTradersResponses, GetTradersSearchData, GetTradersSearchErrors, GetTradersSearchResponses, GetTradersSnapshotData, GetTradersSnapshotErrors, GetTradersSnapshotResponses, GetWebhookNotifiersByIdData, GetWebhookNotifiersByIdErrors, GetWebhookNotifiersByIdResponses, GetWebhookNotifiersData, GetWebhookNotifiersErrors, GetWebhookNotifiersResponses, PatchWebhookNotifiersByIdData, PatchWebhookNotifiersByIdErrors, PatchWebhookNotifiersByIdResponses, PostBacktestsData, PostBacktestsErrors, PostBacktestsEstimateData, PostBacktestsEstimateErrors, PostBacktestsEstimateResponses, PostBacktestsPickTokensData, PostBacktestsPickTokensErrors, PostBacktestsPickTokensResponses, PostBacktestsResponses, PostStrategiesConfluencePreviewData, PostStrategiesConfluencePreviewErrors, PostStrategiesConfluencePreviewResponses, PostStrategiesData, PostStrategiesErrors, PostStrategiesPreviewData, PostStrategiesPreviewErrors, PostStrategiesPreviewResponses, PostStrategiesResponses, PostStrategiesValidateData, PostStrategiesValidateErrors, PostStrategiesValidateResponses, PostTokenFiltersData, PostTokenFiltersErrors, PostTokenFiltersResponses, PostTraderFiltersData, PostTraderFiltersErrors, PostTraderFiltersResponses, PostWebhookNotifiersData, PostWebhookNotifiersErrors, PostWebhookNotifiersResponses, PutStrategiesByIdData, PutStrategiesByIdErrors, PutStrategiesByIdResponses, PutTokenFiltersByIdData, PutTokenFiltersByIdErrors, PutTokenFiltersByIdResponses, PutTraderFiltersByIdData, PutTraderFiltersByIdErrors, PutTraderFiltersByIdResponses } from './types.gen';
+import type { DeleteBacktestsByIdData, DeleteBacktestsByIdResponses, DeleteStrategiesByIdData, DeleteStrategiesByIdErrors, DeleteStrategiesByIdResponses, DeleteTokenFiltersByIdData, DeleteTokenFiltersByIdErrors, DeleteTokenFiltersByIdResponses, DeleteTraderFiltersByIdData, DeleteTraderFiltersByIdErrors, DeleteTraderFiltersByIdResponses, DeleteWebhookNotifiersByIdData, DeleteWebhookNotifiersByIdErrors, DeleteWebhookNotifiersByIdResponses, GetBacktestsAssumptionsData, GetBacktestsAssumptionsErrors, GetBacktestsAssumptionsResponses, GetBacktestsByIdBreakdownData, GetBacktestsByIdBreakdownErrors, GetBacktestsByIdBreakdownResponses, GetBacktestsByIdData, GetBacktestsByIdDeclinesData, GetBacktestsByIdDeclinesErrors, GetBacktestsByIdDeclinesResponses, GetBacktestsByIdErrors, GetBacktestsByIdResponses, GetBacktestsByIdTradesData, GetBacktestsByIdTradesErrors, GetBacktestsByIdTradesResponses, GetBacktestsData, GetBacktestsErrors, GetBacktestsLimitsData, GetBacktestsLimitsErrors, GetBacktestsLimitsResponses, GetBacktestsResponses, GetCashbackLeaderboardData, GetCashbackLeaderboardErrors, GetCashbackLeaderboardResponses, GetCashbackSummaryData, GetCashbackSummaryErrors, GetCashbackSummaryResponses, GetDatastreamUsageData, GetDatastreamUsageErrors, GetDatastreamUsageResponses, GetHealthData, GetHealthErrors, GetHealthLiveData, GetHealthLiveResponses, GetHealthResponses, GetLegsExportByDayFactsByDatasetData, GetLegsExportByDayFactsByDatasetErrors, GetLegsExportByDayFactsByDatasetResponses, GetLegsExportByDayLegsByPartData, GetLegsExportByDayLegsByPartErrors, GetLegsExportByDayLegsByPartResponses, GetLegsExportByDayPoolsData, GetLegsExportByDayPoolsErrors, GetLegsExportByDayPoolsResponses, GetLegsExportData, GetLegsExportDeclaredQuotesData, GetLegsExportDeclaredQuotesErrors, GetLegsExportDeclaredQuotesResponses, GetLegsExportErrors, GetLegsExportResponses, GetMeCreditsData, GetMeCreditsErrors, GetMeCreditsLedgerData, GetMeCreditsLedgerErrors, GetMeCreditsLedgerResponses, GetMeCreditsResponses, GetMintsByPubkeyActivityData, GetMintsByPubkeyActivityErrors, GetMintsByPubkeyActivityResponses, GetMintsByPubkeyBundlersData, GetMintsByPubkeyBundlersErrors, GetMintsByPubkeyBundlersResponses, GetMintsByPubkeyData, GetMintsByPubkeyErrors, GetMintsByPubkeyIdentitiesByCategoryData, GetMintsByPubkeyIdentitiesByCategoryErrors, GetMintsByPubkeyIdentitiesByCategoryResponses, GetMintsByPubkeyIdentitiesData, GetMintsByPubkeyIdentitiesErrors, GetMintsByPubkeyIdentitiesResponses, GetMintsByPubkeyInsidersData, GetMintsByPubkeyInsidersErrors, GetMintsByPubkeyInsidersResponses, GetMintsByPubkeyLiveData, GetMintsByPubkeyLiveErrors, GetMintsByPubkeyLiveResponses, GetMintsByPubkeyLpEventsData, GetMintsByPubkeyLpEventsErrors, GetMintsByPubkeyLpEventsResponses, GetMintsByPubkeyMarketsData, GetMintsByPubkeyMarketsErrors, GetMintsByPubkeyMarketsResponses, GetMintsByPubkeyMigrationsData, GetMintsByPubkeyMigrationsErrors, GetMintsByPubkeyMigrationsResponses, GetMintsByPubkeyResponses, GetMintsByPubkeyRiskCohortsData, GetMintsByPubkeyRiskCohortsErrors, GetMintsByPubkeyRiskCohortsResponses, GetMintsByPubkeyRiskData, GetMintsByPubkeyRiskErrors, GetMintsByPubkeyRiskResponses, GetMintsByPubkeySafetyEventsData, GetMintsByPubkeySafetyEventsErrors, GetMintsByPubkeySafetyEventsResponses, GetMintsByPubkeySelectionTradersData, GetMintsByPubkeySelectionTradersErrors, GetMintsByPubkeySelectionTradersResponses, GetMintsByPubkeySnipersData, GetMintsByPubkeySnipersErrors, GetMintsByPubkeySnipersResponses, GetMintsByPubkeyStatsData, GetMintsByPubkeyStatsErrors, GetMintsByPubkeyStatsResponses, GetMintsByPubkeyTopHoldersData, GetMintsByPubkeyTopHoldersErrors, GetMintsByPubkeyTopHoldersResponses, GetMintsByPubkeyTopTradersData, GetMintsByPubkeyTopTradersErrors, GetMintsByPubkeyTopTradersResponses, GetMintsByPubkeyTradersByTraderData, GetMintsByPubkeyTradersByTraderErrors, GetMintsByPubkeyTradersByTraderResponses, GetMintsData, GetMintsErrors, GetMintsResponses, GetOhlcvData, GetOhlcvErrors, GetOhlcvResponses, GetPerpsFeedData, GetPerpsFeedErrors, GetPerpsFeedResponses, GetPerpsMarketsBySymbolBookData, GetPerpsMarketsBySymbolBookErrors, GetPerpsMarketsBySymbolBookResponses, GetPerpsMarketsBySymbolCandlesData, GetPerpsMarketsBySymbolCandlesErrors, GetPerpsMarketsBySymbolCandlesResponses, GetPerpsMarketsBySymbolData, GetPerpsMarketsBySymbolErrors, GetPerpsMarketsBySymbolFundingData, GetPerpsMarketsBySymbolFundingErrors, GetPerpsMarketsBySymbolFundingResponses, GetPerpsMarketsBySymbolLiquidationMapData, GetPerpsMarketsBySymbolLiquidationMapErrors, GetPerpsMarketsBySymbolLiquidationMapResponses, GetPerpsMarketsBySymbolLiquidationsData, GetPerpsMarketsBySymbolLiquidationsErrors, GetPerpsMarketsBySymbolLiquidationsResponses, GetPerpsMarketsBySymbolOrdersData, GetPerpsMarketsBySymbolOrdersErrors, GetPerpsMarketsBySymbolOrdersResponses, GetPerpsMarketsBySymbolPositionsData, GetPerpsMarketsBySymbolPositionsErrors, GetPerpsMarketsBySymbolPositionsResponses, GetPerpsMarketsBySymbolResponses, GetPerpsMarketsBySymbolTopTradersData, GetPerpsMarketsBySymbolTopTradersErrors, GetPerpsMarketsBySymbolTopTradersResponses, GetPerpsMarketsBySymbolTradesData, GetPerpsMarketsBySymbolTradesErrors, GetPerpsMarketsBySymbolTradesResponses, GetPerpsMarketsData, GetPerpsMarketsErrors, GetPerpsMarketsResponses, GetPerpsOverviewData, GetPerpsOverviewErrors, GetPerpsOverviewResponses, GetPerpsPositioningData, GetPerpsPositioningErrors, GetPerpsPositioningResponses, GetPerpsTradersByWalletClosedData, GetPerpsTradersByWalletClosedErrors, GetPerpsTradersByWalletClosedResponses, GetPerpsTradersByWalletData, GetPerpsTradersByWalletErrors, GetPerpsTradersByWalletFillsData, GetPerpsTradersByWalletFillsErrors, GetPerpsTradersByWalletFillsResponses, GetPerpsTradersByWalletFundingData, GetPerpsTradersByWalletFundingErrors, GetPerpsTradersByWalletFundingResponses, GetPerpsTradersByWalletLiquidationsData, GetPerpsTradersByWalletLiquidationsErrors, GetPerpsTradersByWalletLiquidationsResponses, GetPerpsTradersByWalletMarketsData, GetPerpsTradersByWalletMarketsErrors, GetPerpsTradersByWalletMarketsResponses, GetPerpsTradersByWalletOrdersData, GetPerpsTradersByWalletOrdersErrors, GetPerpsTradersByWalletOrdersResponses, GetPerpsTradersByWalletPnlData, GetPerpsTradersByWalletPnlErrors, GetPerpsTradersByWalletPnlResponses, GetPerpsTradersByWalletPositionsData, GetPerpsTradersByWalletPositionsErrors, GetPerpsTradersByWalletPositionsResponses, GetPerpsTradersByWalletResponses, GetPerpsTradersData, GetPerpsTradersErrors, GetPerpsTradersResponses, GetProgramLogosByProgramIdData, GetProgramLogosByProgramIdErrors, GetProgramLogosByProgramIdResponses, GetProgramsByProgramIdDailyData, GetProgramsByProgramIdDailyErrors, GetProgramsByProgramIdDailyResponses, GetProgramsLeaderboardData, GetProgramsLeaderboardErrors, GetProgramsLeaderboardResponses, GetProgramsSummaryData, GetProgramsSummaryErrors, GetProgramsSummaryResponses, GetSolPriceData, GetSolPriceErrors, GetSolPriceResponses, GetStatusData, GetStatusErrors, GetStatusResponses, GetStrategiesByIdData, GetStrategiesByIdErrors, GetStrategiesByIdResponses, GetStrategiesDashboardData, GetStrategiesDashboardErrors, GetStrategiesDashboardResponses, GetStrategiesData, GetStrategiesErrors, GetStrategiesResponses, GetStrategiesWithStatsData, GetStrategiesWithStatsErrors, GetStrategiesWithStatsResponses, GetSubscriptionsMeData, GetSubscriptionsMeErrors, GetSubscriptionsMeResponses, GetSwapsData, GetSwapsErrors, GetSwapsResponses, GetTipsAdoptionData, GetTipsAdoptionErrors, GetTipsAdoptionResponses, GetTipsGlobalData, GetTipsGlobalErrors, GetTipsGlobalResponses, GetTipsSeriesData, GetTipsSeriesErrors, GetTipsSeriesResponses, GetTipsServicesData, GetTipsServicesErrors, GetTipsServicesResponses, GetTipsServicesSeriesData, GetTipsServicesSeriesErrors, GetTipsServicesSeriesResponses, GetTokenFiltersByIdData, GetTokenFiltersByIdErrors, GetTokenFiltersByIdResponses, GetTokenFiltersData, GetTokenFiltersErrors, GetTokenFiltersResponses, GetTraderFiltersByIdData, GetTraderFiltersByIdErrors, GetTraderFiltersByIdResponses, GetTraderFiltersData, GetTraderFiltersErrors, GetTraderFiltersResponses, GetTradersByWalletAddressCashbackClaimsData, GetTradersByWalletAddressCashbackClaimsErrors, GetTradersByWalletAddressCashbackClaimsResponses, GetTradersByWalletAddressCashbackData, GetTradersByWalletAddressCashbackErrors, GetTradersByWalletAddressCashbackResponses, GetTradersByWalletAddressCopyRelationsData, GetTradersByWalletAddressCopyRelationsErrors, GetTradersByWalletAddressCopyRelationsResponses, GetTradersByWalletAddressCreatedTokensData, GetTradersByWalletAddressCreatedTokensErrors, GetTradersByWalletAddressCreatedTokensResponses, GetTradersByWalletAddressNeighboursData, GetTradersByWalletAddressNeighboursResponses, GetTradersByWalletAddressPnlSeriesData, GetTradersByWalletAddressPnlSeriesErrors, GetTradersByWalletAddressPnlSeriesResponses, GetTradersByWalletAddressPriceImpactData, GetTradersByWalletAddressPriceImpactErrors, GetTradersByWalletAddressPriceImpactResponses, GetTradersByWalletAddressReliabilityData, GetTradersByWalletAddressReliabilityErrors, GetTradersByWalletAddressReliabilityResponses, GetTradersByWalletAddressTipsData, GetTradersByWalletAddressTipsErrors, GetTradersByWalletAddressTipsResponses, GetTradersByWalletAddressTipsServicesData, GetTradersByWalletAddressTipsServicesErrors, GetTradersByWalletAddressTipsServicesResponses, GetTradersByWalletAddressTokensData, GetTradersByWalletAddressTokensErrors, GetTradersByWalletAddressTokensResponses, GetTradersByWalletByWalletAddressData, GetTradersByWalletByWalletAddressErrors, GetTradersByWalletByWalletAddressResponses, GetTradersData, GetTradersErrors, GetTradersResponses, GetTradersSearchData, GetTradersSearchErrors, GetTradersSearchResponses, GetTradersSnapshotData, GetTradersSnapshotErrors, GetTradersSnapshotResponses, GetWebhookNotifiersByIdData, GetWebhookNotifiersByIdErrors, GetWebhookNotifiersByIdResponses, GetWebhookNotifiersData, GetWebhookNotifiersErrors, GetWebhookNotifiersResponses, PatchWebhookNotifiersByIdData, PatchWebhookNotifiersByIdErrors, PatchWebhookNotifiersByIdResponses, PostBacktestsData, PostBacktestsErrors, PostBacktestsEstimateData, PostBacktestsEstimateErrors, PostBacktestsEstimateResponses, PostBacktestsPickTokensData, PostBacktestsPickTokensErrors, PostBacktestsPickTokensResponses, PostBacktestsResponses, PostStrategiesConfluencePreviewData, PostStrategiesConfluencePreviewErrors, PostStrategiesConfluencePreviewResponses, PostStrategiesData, PostStrategiesErrors, PostStrategiesPreviewData, PostStrategiesPreviewErrors, PostStrategiesPreviewResponses, PostStrategiesResponses, PostStrategiesValidateData, PostStrategiesValidateErrors, PostStrategiesValidateResponses, PostTokenFiltersData, PostTokenFiltersErrors, PostTokenFiltersResponses, PostTraderFiltersData, PostTraderFiltersErrors, PostTraderFiltersResponses, PostWebhookNotifiersData, PostWebhookNotifiersErrors, PostWebhookNotifiersResponses, PutStrategiesByIdData, PutStrategiesByIdErrors, PutStrategiesByIdResponses, PutTokenFiltersByIdData, PutTokenFiltersByIdErrors, PutTokenFiltersByIdResponses, PutTraderFiltersByIdData, PutTraderFiltersByIdErrors, PutTraderFiltersByIdResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -482,6 +482,270 @@ export const getMintsByPubkeyTradersByTrader = <ThrowOnError extends boolean = f
 export const getOhlcv = <ThrowOnError extends boolean = false>(options: Options<GetOhlcvData, ThrowOnError>) => (options.client ?? client).get<GetOhlcvResponses, GetOhlcvErrors, ThrowOnError>({
     security: [{ name: 'Authorization', type: 'apiKey' }],
     url: '/api/ohlcv',
+    ...options
+});
+
+/**
+ * Last perps trades of every market
+ *
+ * The last trades of every market in three lists: positions opened or added to, closed or reduced, and liquidated. Each list is newest first, with its count and value over the last hour, both under the same filters. Market makers, and accounts with more than 1,000 orders or trades a day, are left out.
+ */
+export const getPerpsFeed = <ThrowOnError extends boolean = false>(options?: Options<GetPerpsFeedData, ThrowOnError>) => (options?.client ?? client).get<GetPerpsFeedResponses, GetPerpsFeedErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/feed',
+    ...options
+});
+
+/**
+ * Perps markets
+ *
+ * Every perpetual market of Phoenix, Jupiter and GMTrade, the most traded of the day first. A market several venues list is one row under one symbol, with their totals added up. The price is the mark of the venue with an order book, else of the one that trades it most.
+ */
+export const getPerpsMarkets = <ThrowOnError extends boolean = false>(options?: Options<GetPerpsMarketsData, ThrowOnError>) => (options?.client ?? client).get<GetPerpsMarketsResponses, GetPerpsMarketsErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets',
+    ...options
+});
+
+/**
+ * One perps market
+ *
+ * One perpetual market with the state of each venue that lists it: mark and index price, open interest, side, hourly rates, largest leverage. What traded on it is given over 5 minutes, 1, 4 and 24 hours.
+ */
+export const getPerpsMarketsBySymbol = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolResponses, GetPerpsMarketsBySymbolErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}',
+    ...options
+});
+
+/**
+ * Order book of a perps market
+ *
+ * The best 50 levels of each side of a market's order book on Phoenix, the one venue that has one. `order_size` is the part of a level that is orders left in the book, the rest being market makers' quotes.
+ */
+export const getPerpsMarketsBySymbolBook = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolBookData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolBookResponses, GetPerpsMarketsBySymbolBookErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/book',
+    ...options
+});
+
+/**
+ * Candles of a perps market
+ *
+ * Candles of a market, oldest first. The price is one venue's, named in `price_venue`: pass it back to keep a chart on that venue. The other figures add up every venue asked for. An interval in which nothing happened has no candle. To page back, pass the oldest `time` as `to` until `at_start` is true.
+ */
+export const getPerpsMarketsBySymbolCandles = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolCandlesData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolCandlesResponses, GetPerpsMarketsBySymbolCandlesErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/candles',
+    ...options
+});
+
+/**
+ * Funding of a perps market by hour
+ *
+ * What holding a position of a market cost each hour, venue by venue, the last hour first. Funding passes between longs and shorts, positive when the longs pay. Borrowing is what each side pays the pool. Both are shares of the position's value.
+ */
+export const getPerpsMarketsBySymbolFunding = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolFundingData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolFundingResponses, GetPerpsMarketsBySymbolFundingErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/funding',
+    ...options
+});
+
+/**
+ * Liquidation map of a perps market
+ *
+ * The value of the open positions a market would close by force at each distance from its mark, every other market held still. `moves` gives what a move of 2, 5, 10 and 20 percent each way would close. Market makers are left out of everyone's positions. `without_price_usd` is the part with no liquidation price.
+ */
+export const getPerpsMarketsBySymbolLiquidationMap = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolLiquidationMapData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolLiquidationMapResponses, GetPerpsMarketsBySymbolLiquidationMapErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/liquidation-map',
+    ...options
+});
+
+/**
+ * Liquidations of a perps market
+ *
+ * The trades that closed a position by force on a market over the last 90 days, newest first. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsMarketsBySymbolLiquidations = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolLiquidationsData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolLiquidationsResponses, GetPerpsMarketsBySymbolLiquidationsErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/liquidations',
+    ...options
+});
+
+/**
+ * Orders of a perps market
+ *
+ * The orders placed on a market over the last 90 days, the last placed first, each with what became of it. Orders that never wait (market, immediate or cancel), market makers, and accounts with more than 1,000 orders or trades a day are left out. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsMarketsBySymbolOrders = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolOrdersData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolOrdersResponses, GetPerpsMarketsBySymbolOrdersErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/orders',
+    ...options
+});
+
+/**
+ * Open positions of a perps market
+ *
+ * The positions open now on a market, valued at its last mark, with how they split between longs and shorts. Market makers are left out.
+ */
+export const getPerpsMarketsBySymbolPositions = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolPositionsData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolPositionsResponses, GetPerpsMarketsBySymbolPositionsErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/positions',
+    ...options
+});
+
+/**
+ * Top traders of a perps market
+ *
+ * The traders of a market ranked on their net PnL there over a period, each with what it holds on it now.
+ */
+export const getPerpsMarketsBySymbolTopTraders = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolTopTradersData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolTopTradersResponses, GetPerpsMarketsBySymbolTopTradersErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/top-traders',
+    ...options
+});
+
+/**
+ * Trades of a perps market
+ *
+ * The trades of a market over the last 90 days, newest first. A row is all a transaction did to its trader's position; the makers on the other side are not listed. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsMarketsBySymbolTrades = <ThrowOnError extends boolean = false>(options: Options<GetPerpsMarketsBySymbolTradesData, ThrowOnError>) => (options.client ?? client).get<GetPerpsMarketsBySymbolTradesResponses, GetPerpsMarketsBySymbolTradesErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/markets/{symbol}/trades',
+    ...options
+});
+
+/**
+ * Perps overview
+ *
+ * Volume, fees, liquidations, open interest and traders of a period, for all venues together and for each one. `previous` holds the same figures for the period just before. `points` cuts the period into steps of `step_seconds`, the running one included.
+ */
+export const getPerpsOverview = <ThrowOnError extends boolean = false>(options?: Options<GetPerpsOverviewData, ThrowOnError>) => (options?.client ?? client).get<GetPerpsOverviewResponses, GetPerpsOverviewErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/overview',
+    ...options
+});
+
+/**
+ * What the top 100 perps traders hold
+ *
+ * What the 100 traders with the best net PnL of a period hold now, market by market, beside everyone's side. On Phoenix, where every long faces a short, everyone means the traders who do not quote the market. On the other venues it is the venue's open interest.
+ */
+export const getPerpsPositioning = <ThrowOnError extends boolean = false>(options?: Options<GetPerpsPositioningData, ThrowOnError>) => (options?.client ?? client).get<GetPerpsPositioningResponses, GetPerpsPositioningErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/positioning',
+    ...options
+});
+
+/**
+ * Perps leaderboard
+ *
+ * Perps traders ranked on one figure of a period, with what each holds now. Net PnL is realized PnL plus funding minus fees. A rank on win rate, return, profit factor, hold or leverage needs `min_closed` closed positions. Money is a `{sol, usd}` pair in lamports and micro-dollars, or micro-dollars alone when its name ends in `_usd`.
+ */
+export const getPerpsTraders = <ThrowOnError extends boolean = false>(options?: Options<GetPerpsTradersData, ThrowOnError>) => (options?.client ?? client).get<GetPerpsTradersResponses, GetPerpsTradersErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders',
+    ...options
+});
+
+/**
+ * Perps figures of a wallet
+ *
+ * The figures of a wallet over 1, 7 and 30 days and since its first trade, with what it holds now. There is one entry per venue, and one with an empty `venue` for all of them together. A wallet that never traded a perpetual answers `traded: false`.
+ */
+export const getPerpsTradersByWallet = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletResponses, GetPerpsTradersByWalletErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}',
+    ...options
+});
+
+/**
+ * Closed perps positions of a wallet
+ *
+ * The positions a wallet closed, the last closed first, each from its opening to its close. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsTradersByWalletClosed = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletClosedData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletClosedResponses, GetPerpsTradersByWalletClosedErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/closed',
+    ...options
+});
+
+/**
+ * Perps trades of a wallet
+ *
+ * The trades of a wallet over the last 90 days, newest first, one row for all a transaction did to one position. `realized` is before fees and funding, null when nothing was closed or when its cost is not known. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsTradersByWalletFills = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletFillsData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletFillsResponses, GetPerpsTradersByWalletFillsErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/fills',
+    ...options
+});
+
+/**
+ * Funding payments of a wallet
+ *
+ * The funding a wallet received or paid over the last 90 days, newest first, a negative amount being paid. Jupiter has no funding. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsTradersByWalletFunding = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletFundingData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletFundingResponses, GetPerpsTradersByWalletFundingErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/funding',
+    ...options
+});
+
+/**
+ * Liquidations of a wallet
+ *
+ * The trades that closed a wallet's positions by force over the last 90 days, newest first. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsTradersByWalletLiquidations = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletLiquidationsData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletLiquidationsResponses, GetPerpsTradersByWalletLiquidationsErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/liquidations',
+    ...options
+});
+
+/**
+ * Perps results of a wallet by market
+ *
+ * What a wallet made on each market over a period, the best result first, longs and shorts apart. `best` and `worst` are the closed positions that made and lost the most.
+ */
+export const getPerpsTradersByWalletMarkets = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletMarketsData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletMarketsResponses, GetPerpsTradersByWalletMarketsErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/markets',
+    ...options
+});
+
+/**
+ * Perps orders of a wallet
+ *
+ * The orders a wallet placed over the last 90 days, the last placed first, each with what became of it. Page by passing `next_before` as `before` until it is null.
+ */
+export const getPerpsTradersByWalletOrders = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletOrdersData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletOrdersResponses, GetPerpsTradersByWalletOrdersErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/orders',
+    ...options
+});
+
+/**
+ * Perps PnL of a wallet over time
+ *
+ * The net PnL of a wallet: `points` has one per hour of the period with a result, or per day with `period=all`. `days` has every UTC day with a result since the first trade. Each point is the result of its own step, not a running total.
+ */
+export const getPerpsTradersByWalletPnl = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletPnlData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletPnlResponses, GetPerpsTradersByWalletPnlErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/pnl',
+    ...options
+});
+
+/**
+ * Open perps positions of a wallet
+ *
+ * Every position a wallet has open now, the largest first, valued at its market's last mark. Each comes with its liquidation price and the nearest stop and take-profit waiting on it.
+ */
+export const getPerpsTradersByWalletPositions = <ThrowOnError extends boolean = false>(options: Options<GetPerpsTradersByWalletPositionsData, ThrowOnError>) => (options.client ?? client).get<GetPerpsTradersByWalletPositionsResponses, GetPerpsTradersByWalletPositionsErrors, ThrowOnError>({
+    security: [{ name: 'Authorization', type: 'apiKey' }],
+    url: '/api/perps/traders/{wallet}/positions',
     ...options
 });
 

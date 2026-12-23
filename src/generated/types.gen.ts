@@ -2780,6 +2780,1164 @@ export type PulsightInternalCoreDomainCreditTransaction = {
     user_id?: string;
 };
 
+export type PulsightInternalCoreDomainPerpsAction = 'open' | 'increase' | 'decrease' | 'close' | 'flip' | 'adjust';
+
+export type PulsightInternalCoreDomainPerpsActivity = {
+    bought_usd?: number;
+    /**
+     * The move of the mark price. Null when the price at the start of the window is not
+     * known.
+     */
+    change?: number | null;
+    liquidated_long_usd?: number;
+    liquidated_short_usd?: number;
+    sold_usd?: number;
+    traders?: number;
+    trades?: number;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+    window?: PulsightInternalCoreDomainPerpsWindow;
+};
+
+export type PulsightInternalCoreDomainPerpsBoardPage = {
+    /**
+     * When the period's figures were last computed.
+     */
+    computed_at?: string | null;
+    items?: Array<PulsightInternalCoreDomainPerpsBoardRow>;
+    /**
+     * How many closed positions a trader needs to rank on win rate, return, profit
+     * factor, hold time or leverage.
+     */
+    min_closed?: number;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    /**
+     * Which traders are ranked. When the request names none: the known ones once enough
+     * of them trade, else all.
+     */
+    scope?: PulsightInternalCoreDomainPerpsScope;
+    total?: number;
+    unit?: PulsightInternalCoreDomainPerpsUnit;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsBoardRow = {
+    /**
+     * How many days had a trade.
+     */
+    active_days?: number;
+    best?: PulsightInternalCoreDomainPerpsMoney | null;
+    cancels?: number;
+    closed?: number;
+    /**
+     * The deepest fall of the realized result from its highest point.
+     */
+    drawdown?: PulsightInternalCoreDomainPerpsMoney;
+    drawdown_share?: number | null;
+    expiries?: number;
+    fees?: PulsightInternalCoreDomainPerpsMoney;
+    fills?: number;
+    /**
+     * What funding payments brought in. Negative when the trader paid.
+     */
+    funding?: PulsightInternalCoreDomainPerpsMoney;
+    held?: PulsightInternalCoreDomainPerpsHeld;
+    label?: string;
+    label_type?: string;
+    largest_position_usd?: number;
+    last_active_at?: string | null;
+    liquidated_usd?: number;
+    /**
+     * What the liquidations left the trader, fees included.
+     */
+    liquidation_result?: PulsightInternalCoreDomainPerpsMoney;
+    liquidations?: number;
+    long_net?: PulsightInternalCoreDomainPerpsMoney;
+    long_volume_usd?: number;
+    loss?: PulsightInternalCoreDomainPerpsMoney;
+    maker_volume_usd?: number;
+    /**
+     * The most margin each account held while its positions were open, added up.
+     */
+    margin_usd?: number;
+    markets?: number;
+    /**
+     * How long the median closed position was held.
+     */
+    median_hold_seconds?: number | null;
+    /**
+     * The median of the highest leverage of each closed position.
+     */
+    median_leverage?: number | null;
+    /**
+     * What was realized, less the fees, plus the funding.
+     */
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    opened?: number;
+    orders?: number;
+    peak_leverage?: number | null;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    /**
+     * The largest positions open now, up to four.
+     */
+    positions?: Array<PulsightInternalCoreDomainPerpsHeldPosition>;
+    /**
+     * The results of the winning positions, added up. `loss` adds up those of the losing
+     * ones.
+     */
+    profit?: PulsightInternalCoreDomainPerpsMoney;
+    profit_factor?: number | null;
+    profit_factor_sol?: number | null;
+    /**
+     * How a market maker quotes. Null for everyone else.
+     */
+    quotes?: PulsightInternalCoreDomainPerpsQuotes | null;
+    rank?: number;
+    realized?: PulsightInternalCoreDomainPerpsMoney;
+    /**
+     * `net` over `margin_usd`, in dollars. Null when the margin of an account is not
+     * known.
+     */
+    return?: number | null;
+    short_net?: PulsightInternalCoreDomainPerpsMoney;
+    short_volume_usd?: number;
+    stops?: number;
+    tags?: Array<PulsightInternalCoreDomainPerpsTag>;
+    take_profits?: number;
+    /**
+     * Empty for all venues together.
+     */
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+    wallet_address?: string;
+    win_rate?: number | null;
+    win_rate_sol?: number | null;
+    /**
+     * Closed positions with a result above zero in dollars.
+     */
+    won?: number;
+    /**
+     * The same count, judged in SOL.
+     */
+    won_sol?: number;
+    worst?: PulsightInternalCoreDomainPerpsMoney | null;
+};
+
+export type PulsightInternalCoreDomainPerpsCandle = {
+    bought_usd?: number;
+    close?: number;
+    high?: number;
+    liquidated_long_usd?: number;
+    liquidated_short_usd?: number;
+    low?: number;
+    open?: number;
+    /**
+     * What is open at the end of the candle. Null until a venue states it.
+     */
+    open_interest_usd?: number | null;
+    /**
+     * When the candle starts, in Unix seconds.
+     */
+    time?: number;
+    trades?: number;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsCandlePage = {
+    /**
+     * True when nothing older is stored.
+     */
+    at_start?: boolean;
+    interval?: string;
+    items?: Array<PulsightInternalCoreDomainPerpsCandle>;
+    market?: string;
+    price?: PulsightInternalCoreDomainPerpsPriceKind;
+    price_venue?: PulsightInternalCoreDomainPerpsVenue;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsCause = 'order' | 'trigger' | 'stop_loss' | 'take_profit' | 'liquidation' | 'auto_deleverage' | 'market_shutdown';
+
+export type PulsightInternalCoreDomainPerpsClass = 'crypto' | 'stocks' | 'commodities' | 'forex' | 'indices' | 'other';
+
+export type PulsightInternalCoreDomainPerpsClosedPage = {
+    items?: Array<PulsightInternalCoreDomainPerpsClosedPosition>;
+    next_before?: number | null;
+};
+
+export type PulsightInternalCoreDomainPerpsClosedPosition = {
+    closed_at?: string;
+    /**
+     * `order`, `stop_loss`, `take_profit`, `liquidation`, `auto_deleverage` or
+     * `market_shutdown`.
+     */
+    closed_by?: PulsightInternalCoreDomainPerpsCause;
+    entry_price?: number | null;
+    exit_price?: number | null;
+    fees?: PulsightInternalCoreDomainPerpsMoney;
+    fills?: number;
+    funding?: PulsightInternalCoreDomainPerpsMoney;
+    hold_seconds?: number;
+    id?: string;
+    leverage?: number | null;
+    liquidated?: boolean;
+    margin_usd?: number | null;
+    market?: string;
+    /**
+     * What was realized, less the fees, plus the funding.
+     */
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    opened_at?: string;
+    /**
+     * True when part of its cost or of its result is not known.
+     */
+    partial?: boolean;
+    realized?: PulsightInternalCoreDomainPerpsMoney;
+    /**
+     * `net` over the most margin it held, in dollars.
+     */
+    return?: number | null;
+    side?: PulsightInternalCoreDomainPerpsSide;
+    /**
+     * The most the position reached, like `value_usd`.
+     */
+    size?: number;
+    value_usd?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsExtreme = {
+    closed_at?: string;
+    market?: string;
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    side?: PulsightInternalCoreDomainPerpsSide;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsFeed = {
+    at?: string;
+    closed?: Array<PulsightInternalCoreDomainPerpsFeedTrade>;
+    last_hour?: {
+        closed?: PulsightInternalCoreDomainPerpsFeedCount;
+        liquidated?: PulsightInternalCoreDomainPerpsFeedCount;
+        opened?: PulsightInternalCoreDomainPerpsFeedCount;
+    };
+    liquidated?: Array<PulsightInternalCoreDomainPerpsFeedTrade>;
+    opened?: Array<PulsightInternalCoreDomainPerpsFeedTrade>;
+    /**
+     * The last slot read. The live stream follows from there.
+     */
+    through_slot?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsFeedCount = {
+    count?: number;
+    value_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsFeedTrade = {
+    action?: PulsightInternalCoreDomainPerpsAction;
+    at?: string;
+    cause?: PulsightInternalCoreDomainPerpsCause;
+    fees?: PulsightInternalCoreDomainPerpsMoney;
+    /**
+     * The trader's part in the trade: `taker`, `maker`, `quoter` (a market maker's
+     * quote) or `matched` (the venue moved the position itself).
+     */
+    filled_as?: 'taker' | 'maker' | 'quoter' | 'matched';
+    id?: string;
+    label?: string;
+    label_type?: string;
+    /**
+     * What the position uses after the trade or, once closed, what it used until then.
+     */
+    leverage?: number | null;
+    margin_usd?: number | null;
+    market?: string;
+    price?: number | null;
+    /**
+     * The result before fees and funding. Null when nothing was closed, or when the cost
+     * of what was closed is not known.
+     */
+    realized?: PulsightInternalCoreDomainPerpsMoney | null;
+    /**
+     * What was realized, less the fees, over the margin behind the part closed. Null
+     * when its cost or its leverage is not known.
+     */
+    return?: number | null;
+    /**
+     * The side of the position the trade moved.
+     */
+    side?: PulsightInternalCoreDomainPerpsSide;
+    /**
+     * Empty when the transaction is not on record.
+     */
+    signature?: string;
+    size?: number;
+    /**
+     * The trader's tags, from the last 30 days and from what they hold now.
+     */
+    tags?: Array<PulsightInternalCoreDomainPerpsTag>;
+    /**
+     * The size at the price traded.
+     */
+    value?: PulsightInternalCoreDomainPerpsMoney;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    wallet_address?: string;
+};
+
+export type PulsightInternalCoreDomainPerpsFigures = {
+    /**
+     * How many days had a trade.
+     */
+    active_days?: number;
+    best?: PulsightInternalCoreDomainPerpsMoney | null;
+    cancels?: number;
+    closed?: number;
+    /**
+     * The deepest fall of the realized result from its highest point.
+     */
+    drawdown?: PulsightInternalCoreDomainPerpsMoney;
+    drawdown_share?: number | null;
+    expiries?: number;
+    fees?: PulsightInternalCoreDomainPerpsMoney;
+    fills?: number;
+    /**
+     * What funding payments brought in. Negative when the trader paid.
+     */
+    funding?: PulsightInternalCoreDomainPerpsMoney;
+    largest_position_usd?: number;
+    last_active_at?: string | null;
+    liquidated_usd?: number;
+    /**
+     * What the liquidations left the trader, fees included.
+     */
+    liquidation_result?: PulsightInternalCoreDomainPerpsMoney;
+    liquidations?: number;
+    long_net?: PulsightInternalCoreDomainPerpsMoney;
+    long_volume_usd?: number;
+    loss?: PulsightInternalCoreDomainPerpsMoney;
+    maker_volume_usd?: number;
+    /**
+     * The most margin each account held while its positions were open, added up.
+     */
+    margin_usd?: number;
+    markets?: number;
+    /**
+     * How long the median closed position was held.
+     */
+    median_hold_seconds?: number | null;
+    /**
+     * The median of the highest leverage of each closed position.
+     */
+    median_leverage?: number | null;
+    /**
+     * What was realized, less the fees, plus the funding.
+     */
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    opened?: number;
+    orders?: number;
+    peak_leverage?: number | null;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    /**
+     * The results of the winning positions, added up. `loss` adds up those of the losing
+     * ones.
+     */
+    profit?: PulsightInternalCoreDomainPerpsMoney;
+    profit_factor?: number | null;
+    profit_factor_sol?: number | null;
+    /**
+     * How a market maker quotes. Null for everyone else.
+     */
+    quotes?: PulsightInternalCoreDomainPerpsQuotes | null;
+    realized?: PulsightInternalCoreDomainPerpsMoney;
+    /**
+     * `net` over `margin_usd`, in dollars. Null when the margin of an account is not
+     * known.
+     */
+    return?: number | null;
+    short_net?: PulsightInternalCoreDomainPerpsMoney;
+    short_volume_usd?: number;
+    stops?: number;
+    tags?: Array<PulsightInternalCoreDomainPerpsTag>;
+    take_profits?: number;
+    /**
+     * Empty for all venues together.
+     */
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+    win_rate?: number | null;
+    win_rate_sol?: number | null;
+    /**
+     * Closed positions with a result above zero in dollars.
+     */
+    won?: number;
+    /**
+     * The same count, judged in SOL.
+     */
+    won_sol?: number;
+    worst?: PulsightInternalCoreDomainPerpsMoney | null;
+};
+
+export type PulsightInternalCoreDomainPerpsFundingExtreme = {
+    hourly?: number;
+    market?: string;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsFundingHistory = {
+    items?: Array<PulsightInternalCoreDomainPerpsFundingHour>;
+    market?: string;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsFundingHour = {
+    hour?: string;
+    mark_price?: number | null;
+    open_interest_usd?: number | null;
+    rates?: PulsightInternalCoreDomainPerpsRates;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsFundingPage = {
+    items?: Array<PulsightInternalCoreDomainPerpsFundingPayment>;
+    next_before?: number | null;
+};
+
+export type PulsightInternalCoreDomainPerpsFundingPayment = {
+    /**
+     * Negative when the trader paid.
+     */
+    amount?: PulsightInternalCoreDomainPerpsMoney;
+    at?: string;
+    id?: string;
+    market?: string;
+    side?: PulsightInternalCoreDomainPerpsSide;
+    size?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsHeld = {
+    long_usd?: number;
+    /**
+     * The smallest distance to a liquidation price, as a share of the mark price.
+     */
+    nearest_liquidation?: number | null;
+    /**
+     * The market of that liquidation price. Empty when there is none.
+     */
+    nearest_market?: string;
+    positions?: number;
+    short_usd?: number;
+    unpriced?: number;
+    /**
+     * Leaves out the positions counted in `unpriced`.
+     */
+    unrealized_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsHeldPosition = {
+    leverage?: number | null;
+    liquidation_distance?: number | null;
+    market?: string;
+    side?: PulsightInternalCoreDomainPerpsSide;
+    unrealized_usd?: number | null;
+    value_usd?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsLadder = {
+    asks?: Array<PulsightInternalCoreDomainPerpsLevel>;
+    at?: string;
+    bids?: Array<PulsightInternalCoreDomainPerpsLevel>;
+    market?: string;
+    mid?: number | null;
+    /**
+     * The distance between the best prices, in hundredths of a percent.
+     */
+    spread_bps?: number | null;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsLevel = {
+    /**
+     * The part of `size` that is orders left in the book. The rest is what market makers
+     * quote.
+     */
+    order_size?: number;
+    price?: number;
+    size?: number;
+    /**
+     * The value of every level from the best price to this one.
+     */
+    total_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsLiquidationBucket = {
+    /**
+     * The far edge of the step, as a share of the mark price. Negative below it.
+     */
+    distance?: number;
+    long_usd?: number;
+    positions?: number;
+    price?: number | null;
+    short_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsLiquidationGroup = 'all' | 'top100' | 'tracked';
+
+export type PulsightInternalCoreDomainPerpsLiquidationMap = {
+    at?: string;
+    buckets?: Array<PulsightInternalCoreDomainPerpsLiquidationBucket>;
+    /**
+     * Whose positions are counted: `all`, `top100` or `tracked`.
+     */
+    group?: PulsightInternalCoreDomainPerpsLiquidationGroup;
+    mark_price?: number | null;
+    market?: string;
+    moves?: Array<PulsightInternalCoreDomainPerpsLiquidationMove>;
+    positions?: number;
+    /**
+     * What the group holds on each side of this market.
+     */
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    /**
+     * The width of a bucket, as a share of the mark price.
+     */
+    step?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    /**
+     * The value of the positions whose liquidation price is not known, or that this
+     * market alone cannot close.
+     */
+    without_price_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsLiquidationMove = {
+    move?: number;
+    positions?: number;
+    price?: number | null;
+    value_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsMarket = {
+    change_24h?: number | null;
+    class?: PulsightInternalCoreDomainPerpsClass;
+    /**
+     * The last hour's funding on `funding_venue`, the venue with the most open interest
+     * among those that have one.
+     */
+    funding_hourly?: number | null;
+    funding_venue?: PulsightInternalCoreDomainPerpsVenue;
+    liquidated_24h_long_usd?: number;
+    liquidated_24h_short_usd?: number;
+    liquidated_24h_usd?: number;
+    mark_price?: number | null;
+    max_leverage?: number | null;
+    name?: string;
+    open_interest_usd?: number | null;
+    /**
+     * The venue the price comes from: the one with an order book, else the one that
+     * trades the market most.
+     */
+    price_venue?: PulsightInternalCoreDomainPerpsVenue;
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    symbol?: string;
+    traders_24h?: number;
+    /**
+     * The mark price at the end of each of the last hours, oldest first.
+     */
+    trend?: Array<number>;
+    venues?: Array<PulsightInternalCoreDomainPerpsVenue>;
+    volume_24h?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsMarketDetail = {
+    activity?: Array<PulsightInternalCoreDomainPerpsActivity>;
+    at?: string;
+    /**
+     * Every venue that lists the market, whichever one the request names.
+     */
+    by_venue?: Array<PulsightInternalCoreDomainPerpsVenueState>;
+    change_24h?: number | null;
+    class?: PulsightInternalCoreDomainPerpsClass;
+    /**
+     * The last hour's funding on `funding_venue`, the venue with the most open interest
+     * among those that have one.
+     */
+    funding_hourly?: number | null;
+    funding_venue?: PulsightInternalCoreDomainPerpsVenue;
+    liquidated_24h_long_usd?: number;
+    liquidated_24h_short_usd?: number;
+    liquidated_24h_usd?: number;
+    mark_price?: number | null;
+    max_leverage?: number | null;
+    name?: string;
+    open_interest_usd?: number | null;
+    /**
+     * The venue the price comes from: the one with an order book, else the one that
+     * trades the market most.
+     */
+    price_venue?: PulsightInternalCoreDomainPerpsVenue;
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    symbol?: string;
+    traders_24h?: number;
+    /**
+     * The mark price at the end of each of the last hours, oldest first.
+     */
+    trend?: Array<number>;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    venues?: Array<PulsightInternalCoreDomainPerpsVenue>;
+    volume_24h?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsMarketPositioning = {
+    class?: PulsightInternalCoreDomainPerpsClass;
+    everyone?: PulsightInternalCoreDomainPerpsSideShare;
+    market?: string;
+    name?: string;
+    top?: PulsightInternalCoreDomainPerpsSideShare;
+    /**
+     * How many of the best traders hold it.
+     */
+    traders?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsMarketResult = {
+    closed?: number;
+    liquidations?: number;
+    long_net?: PulsightInternalCoreDomainPerpsMoney;
+    market?: string;
+    name?: string;
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    peak_leverage?: number | null;
+    short_net?: PulsightInternalCoreDomainPerpsMoney;
+    venues?: Array<PulsightInternalCoreDomainPerpsVenue>;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+    win_rate?: number | null;
+    win_rate_sol?: number | null;
+    won?: number;
+    won_sol?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsMarketTrader = {
+    closed?: number;
+    /**
+     * What the trader has open on this market now.
+     */
+    held?: Array<PulsightInternalCoreDomainPerpsHeldPosition>;
+    label?: string;
+    label_type?: string;
+    liquidations?: number;
+    long_net?: PulsightInternalCoreDomainPerpsMoney;
+    market?: string;
+    name?: string;
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    peak_leverage?: number | null;
+    rank?: number;
+    short_net?: PulsightInternalCoreDomainPerpsMoney;
+    venues?: Array<PulsightInternalCoreDomainPerpsVenue>;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+    wallet_address?: string;
+    win_rate?: number | null;
+    win_rate_sol?: number | null;
+    won?: number;
+    won_sol?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsMarketTraders = {
+    items?: Array<PulsightInternalCoreDomainPerpsMarketTrader>;
+    market?: string;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsMarketsPage = {
+    at?: string;
+    items?: Array<PulsightInternalCoreDomainPerpsMarket>;
+    summary?: PulsightInternalCoreDomainPerpsMarketsSummary;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsMarketsSummary = {
+    /**
+     * The volume of the last day by venue, largest first.
+     */
+    by_venue?: Array<PulsightInternalCoreDomainPerpsVenueVolume>;
+    highest_funding?: PulsightInternalCoreDomainPerpsFundingExtreme | null;
+    liquidated_24h_long_usd?: number;
+    liquidated_24h_short_usd?: number;
+    lowest_funding?: PulsightInternalCoreDomainPerpsFundingExtreme | null;
+    markets?: number;
+    open_interest_usd?: number;
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    traders_24h?: number;
+    venues?: number;
+    volume_24h?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsMoney = {
+    sol?: number;
+    usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsOrder = {
+    entire_position?: boolean;
+    /**
+     * How much of an order book's order traded. Null on the other venues.
+     */
+    filled_size?: number | null;
+    id?: string;
+    /**
+     * `market`, `limit`, `post_only`, `immediate_or_cancel`, `stop_loss` or
+     * `take_profit`.
+     */
+    kind?: string;
+    label?: string;
+    label_type?: string;
+    limit_price?: number | null;
+    market?: string;
+    placed_at?: string;
+    /**
+     * The venue's own word for the last change. Empty when it gives none.
+     */
+    reason?: string;
+    reduce_only?: boolean;
+    /**
+     * `buy` or `sell`. Empty when the venue does not say.
+     */
+    side?: string;
+    signature?: string;
+    size?: number | null;
+    /**
+     * The share of the position it closes, for an order sized that way.
+     */
+    size_percent?: number | null;
+    state?: PulsightInternalCoreDomainPerpsOrderState;
+    trigger_price?: number | null;
+    /**
+     * When it last changed or traded.
+     */
+    updated_at?: string;
+    /**
+     * The size at the order's own price. Null when it has none.
+     */
+    value_usd?: number | null;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    wallet_address?: string;
+};
+
+export type PulsightInternalCoreDomainPerpsOrderPage = {
+    items?: Array<PulsightInternalCoreDomainPerpsOrder>;
+    /**
+     * The `before` of the next page. Null on the last one.
+     */
+    next_before?: number | null;
+};
+
+export type PulsightInternalCoreDomainPerpsOrderState = 'open' | 'partly_filled' | 'filled' | 'cancelled' | 'expired' | 'rejected' | 'removed';
+
+export type PulsightInternalCoreDomainPerpsOverview = {
+    fees_usd?: number;
+    /**
+     * The start of the first point, in Unix seconds. `to` is the end of the last one.
+     */
+    from?: number;
+    liquidated_long_usd?: number;
+    liquidated_short_usd?: number;
+    /**
+     * How many markets are listed. One listed on several venues counts once.
+     */
+    markets?: number;
+    /**
+     * What was open at the end of the period.
+     */
+    open_interest_usd?: number;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    /**
+     * The same length of time just before. Null for all time, and while the data does
+     * not reach back that far.
+     */
+    previous?: PulsightInternalCoreDomainPerpsOverviewFigures | null;
+    /**
+     * Which side the traders are on now.
+     */
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    /**
+     * The length of a point.
+     */
+    step_seconds?: number;
+    to?: number;
+    /**
+     * Wallets with a trade over the period.
+     */
+    traders?: number;
+    venues?: Array<PulsightInternalCoreDomainPerpsVenueOverview>;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsOverviewFigures = {
+    fees_usd?: number;
+    liquidated_long_usd?: number;
+    liquidated_short_usd?: number;
+    /**
+     * What was open at the end of the period.
+     */
+    open_interest_usd?: number;
+    /**
+     * Wallets with a trade over the period.
+     */
+    traders?: number;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsOverviewPoint = {
+    liquidated_long_usd?: number;
+    liquidated_short_usd?: number;
+    /**
+     * What is open at the end of the step. Null before the first one on record.
+     */
+    open_interest_usd?: number | null;
+    /**
+     * When the step starts, in Unix seconds.
+     */
+    time?: number;
+    volume_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsPeriod = '1d' | '7d' | '30d' | 'all';
+
+export type PulsightInternalCoreDomainPerpsPnlDay = {
+    closed?: number;
+    day?: string;
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+    won?: number;
+    won_sol?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsPnlPoint = {
+    at?: string;
+    net?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsPnlSeries = {
+    days?: Array<PulsightInternalCoreDomainPerpsPnlDay>;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    points?: Array<PulsightInternalCoreDomainPerpsPnlPoint>;
+    /**
+     * `hour` or `day`.
+     */
+    step?: string;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsPosition = {
+    cost_usd?: number;
+    entry_price?: number | null;
+    fees_usd?: number;
+    funding_usd?: number;
+    id?: string;
+    label?: string;
+    label_type?: string;
+    /**
+     * The account's leverage when `shared_margin` is true.
+     */
+    leverage?: number | null;
+    /**
+     * How far the mark price is from `liquidation_price`, as a share of the mark price.
+     */
+    liquidation_distance?: number | null;
+    /**
+     * The mark price that would close the position by force, every other market held
+     * still. Null when it is not known, or when this market alone cannot close it.
+     */
+    liquidation_price?: number | null;
+    /**
+     * What backs the position, or the whole account when `shared_margin` is true.
+     */
+    margin_usd?: number | null;
+    mark_price?: number | null;
+    market?: string;
+    /**
+     * Null for a position opened before the first trade on record.
+     */
+    opened_at?: string | null;
+    realized_usd?: number;
+    shared_margin?: boolean;
+    side?: PulsightInternalCoreDomainPerpsSide;
+    /**
+     * In units of the market's asset.
+     */
+    size?: number;
+    /**
+     * The nearest stop loss waiting. Only a trader's own list states it, and
+     * `take_profit_price` with it.
+     */
+    stop_price?: number | null;
+    take_profit_price?: number | null;
+    unrealized_usd?: number | null;
+    updated_at?: string;
+    /**
+     * The size at the mark price, or at its cost when no mark price is known.
+     */
+    value_usd?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    /**
+     * Empty while the owner of the account is not known.
+     */
+    wallet_address?: string;
+};
+
+export type PulsightInternalCoreDomainPerpsPositionPage = {
+    at?: string;
+    items?: Array<PulsightInternalCoreDomainPerpsPosition>;
+    market?: string;
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    total?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsPositioning = {
+    at?: string;
+    everyone?: PulsightInternalCoreDomainPerpsSideShare;
+    holding?: number;
+    markets?: Array<PulsightInternalCoreDomainPerpsMarketPositioning>;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    top?: PulsightInternalCoreDomainPerpsSideShare;
+    /**
+     * How many traders were read. `holding` counts those with an open position.
+     */
+    traders?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsPriceKind = 'mark' | 'trade' | 'index';
+
+export type PulsightInternalCoreDomainPerpsQuotes = {
+    /**
+     * The share of the quoted sides that were the book's best price.
+     */
+    best_price_share?: number;
+    depth_usd?: number;
+    /**
+     * Minutes with a quote in the book, counted once per market.
+     */
+    minutes?: number;
+    spread_bps?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsRates = {
+    /**
+     * What the longs pay the pool. `borrow_short` is what the shorts pay it.
+     */
+    borrow_long?: number | null;
+    borrow_short?: number | null;
+    /**
+     * What passes between longs and shorts. Positive when the longs pay the shorts.
+     */
+    funding?: number | null;
+};
+
+export type PulsightInternalCoreDomainPerpsReturnCounts = {
+    gain_0_to_25?: number;
+    gain_25_to_100?: number;
+    /**
+     * Positions that made more than their margin.
+     */
+    gain_over_100?: number;
+    /**
+     * Positions that lost up to a quarter of their margin, or ended level.
+     */
+    loss_0_to_25?: number;
+    loss_over_25?: number;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    /**
+     * Empty for all venues together.
+     */
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+};
+
+export type PulsightInternalCoreDomainPerpsScope = 'known' | 'all' | '';
+
+export type PulsightInternalCoreDomainPerpsSide = 'long' | 'short' | '';
+
+export type PulsightInternalCoreDomainPerpsSideShare = {
+    /**
+     * The long side's share of both. Null when nothing is held.
+     */
+    long_share?: number | null;
+    long_usd?: number;
+    short_usd?: number;
+};
+
+export type PulsightInternalCoreDomainPerpsTag = 'high-leverage' | 'low-leverage' | 'perp-scalper' | 'perp-swing' | 'long-biased' | 'short-biased' | 'market-maker' | 'liquidated' | 'funding-earner' | 'hedged' | 'perp-whale';
+
+export type PulsightInternalCoreDomainPerpsTrade = {
+    action?: PulsightInternalCoreDomainPerpsAction;
+    at?: string;
+    cause?: PulsightInternalCoreDomainPerpsCause;
+    fees?: PulsightInternalCoreDomainPerpsMoney;
+    /**
+     * The trader's part in the trade: `taker`, `maker`, `quoter` (a market maker's
+     * quote) or `matched` (the venue moved the position itself).
+     */
+    filled_as?: 'taker' | 'maker' | 'quoter' | 'matched';
+    id?: string;
+    label?: string;
+    label_type?: string;
+    /**
+     * What the position uses after the trade or, once closed, what it used until then.
+     */
+    leverage?: number | null;
+    margin_usd?: number | null;
+    market?: string;
+    price?: number | null;
+    /**
+     * The result before fees and funding. Null when nothing was closed, or when the cost
+     * of what was closed is not known.
+     */
+    realized?: PulsightInternalCoreDomainPerpsMoney | null;
+    /**
+     * What was realized, less the fees, over the margin behind the part closed. Null
+     * when its cost or its leverage is not known.
+     */
+    return?: number | null;
+    /**
+     * The side of the position the trade moved.
+     */
+    side?: PulsightInternalCoreDomainPerpsSide;
+    /**
+     * Empty when the transaction is not on record.
+     */
+    signature?: string;
+    size?: number;
+    /**
+     * The size at the price traded.
+     */
+    value?: PulsightInternalCoreDomainPerpsMoney;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    wallet_address?: string;
+};
+
+export type PulsightInternalCoreDomainPerpsTradePage = {
+    items?: Array<PulsightInternalCoreDomainPerpsTrade>;
+    /**
+     * The `before` of the next page. Null on the last one.
+     */
+    next_before?: number | null;
+};
+
+export type PulsightInternalCoreDomainPerpsTraderMarkets = {
+    /**
+     * The position closed over the period with the highest net result in dollars, and in
+     * `worst` the lowest. Null when none was closed.
+     */
+    best?: PulsightInternalCoreDomainPerpsExtreme | null;
+    /**
+     * The same two, counted in SOL.
+     */
+    best_sol?: PulsightInternalCoreDomainPerpsExtreme | null;
+    items?: Array<PulsightInternalCoreDomainPerpsMarketResult>;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    worst?: PulsightInternalCoreDomainPerpsExtreme | null;
+    worst_sol?: PulsightInternalCoreDomainPerpsExtreme | null;
+};
+
+export type PulsightInternalCoreDomainPerpsTraderPage = {
+    computed_at?: string | null;
+    figures?: Array<PulsightInternalCoreDomainPerpsFigures>;
+    held?: PulsightInternalCoreDomainPerpsHeld;
+    /**
+     * The tags of the positions open now. Those of each period are in `figures`.
+     */
+    held_tags?: Array<PulsightInternalCoreDomainPerpsTag>;
+    label?: string;
+    label_type?: string;
+    /**
+     * One entry for each period and venue with a closed position.
+     */
+    returns?: Array<PulsightInternalCoreDomainPerpsReturnCounts>;
+    /**
+     * False for a wallet with no perpetual trade on record.
+     */
+    traded?: boolean;
+    wallet_address?: string;
+};
+
+export type PulsightInternalCoreDomainPerpsTraderPositions = {
+    /**
+     * When the positions were read.
+     */
+    at?: string;
+    held?: PulsightInternalCoreDomainPerpsHeld;
+    items?: Array<PulsightInternalCoreDomainPerpsPosition>;
+};
+
+export type PulsightInternalCoreDomainPerpsUnit = 'usd' | 'sol';
+
+export type PulsightInternalCoreDomainPerpsVenue = 'phoenix' | 'jupiter' | 'gmtrade' | '';
+
+export type PulsightInternalCoreDomainPerpsVenueOverview = {
+    fees_usd?: number;
+    liquidated_long_usd?: number;
+    liquidated_short_usd?: number;
+    /**
+     * How many markets the venue lists.
+     */
+    markets?: number;
+    /**
+     * What was open at the end of the period.
+     */
+    open_interest_usd?: number;
+    /**
+     * One entry per step, oldest first.
+     */
+    points?: Array<PulsightInternalCoreDomainPerpsOverviewPoint>;
+    previous?: PulsightInternalCoreDomainPerpsOverviewFigures | null;
+    /**
+     * Which side its traders are on now.
+     */
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    /**
+     * Wallets with a trade over the period.
+     */
+    traders?: number;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsVenueState = {
+    has_book?: boolean;
+    index_price?: number | null;
+    mark_price?: number | null;
+    marked_at?: string | null;
+    max_leverage?: number | null;
+    /**
+     * Null when the venue does not state it. An order book counts one side, which the
+     * other equals; a pool adds both.
+     */
+    open_interest_usd?: number | null;
+    /**
+     * The rates of the last hour.
+     */
+    rates?: PulsightInternalCoreDomainPerpsRates;
+    /**
+     * What traders hold on each side. On an order book, market makers are left out.
+     */
+    side?: PulsightInternalCoreDomainPerpsSideShare;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    volume_24h?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsVenueVolume = {
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    volume_24h?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsWindow = '5m' | '1h' | '4h' | '24h';
+
 export type PulsightInternalCoreDomainStrategyComparisonOp = 'gt' | 'gte' | 'lt' | 'lte' | 'eq';
 
 export type PulsightInternalCoreDomainStrategyConfluenceCount = 'entries' | 'buys';
@@ -6715,6 +7873,1415 @@ export type GetOhlcvResponses = {
 };
 
 export type GetOhlcvResponse = GetOhlcvResponses[keyof GetOhlcvResponses];
+
+export type GetPerpsFeedData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * One market, by its symbol (SOL)
+         */
+        market?: string;
+        /**
+         * Side of the position the trade moved
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only the trades that did one of these to their position (repeatable or comma-separated)
+         */
+        action?: Array<'open' | 'increase' | 'decrease' | 'close' | 'flip'>;
+        /**
+         * Smallest trade, in dollars
+         */
+        min_usd?: number;
+        /**
+         * known keeps the wallets that carry a public label
+         */
+        scope?: 'known' | 'all';
+        /**
+         * Only the caller's tracked wallets (authenticated only)
+         */
+        tracked_only?: boolean;
+        /**
+         * Trades of each list, at most 100
+         */
+        limit?: number;
+    };
+    url: '/api/perps/feed';
+};
+
+export type GetPerpsFeedErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsFeedError = GetPerpsFeedErrors[keyof GetPerpsFeedErrors];
+
+export type GetPerpsFeedResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsFeed;
+};
+
+export type GetPerpsFeedResponse = GetPerpsFeedResponses[keyof GetPerpsFeedResponses];
+
+export type GetPerpsMarketsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+    };
+    url: '/api/perps/markets';
+};
+
+export type GetPerpsMarketsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsError = GetPerpsMarketsErrors[keyof GetPerpsMarketsErrors];
+
+export type GetPerpsMarketsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsMarketsPage;
+};
+
+export type GetPerpsMarketsResponse = GetPerpsMarketsResponses[keyof GetPerpsMarketsResponses];
+
+export type GetPerpsMarketsBySymbolData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+    };
+    url: '/api/perps/markets/{symbol}';
+};
+
+export type GetPerpsMarketsBySymbolErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolError = GetPerpsMarketsBySymbolErrors[keyof GetPerpsMarketsBySymbolErrors];
+
+export type GetPerpsMarketsBySymbolResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsMarketDetail;
+};
+
+export type GetPerpsMarketsBySymbolResponse = GetPerpsMarketsBySymbolResponses[keyof GetPerpsMarketsBySymbolResponses];
+
+export type GetPerpsMarketsBySymbolBookData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: never;
+    url: '/api/perps/markets/{symbol}/book';
+};
+
+export type GetPerpsMarketsBySymbolBookErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market, or no order book on it
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolBookError = GetPerpsMarketsBySymbolBookErrors[keyof GetPerpsMarketsBySymbolBookErrors];
+
+export type GetPerpsMarketsBySymbolBookResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsLadder;
+};
+
+export type GetPerpsMarketsBySymbolBookResponse = GetPerpsMarketsBySymbolBookResponses[keyof GetPerpsMarketsBySymbolBookResponses];
+
+export type GetPerpsMarketsBySymbolCandlesData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * Length of a candle
+         */
+        interval?: '1m' | '5m' | '15m' | '30m' | '1h' | '4h' | '1d';
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Price charted: the mark positions are valued at, the price of the trades, or the index the venue follows
+         */
+        price?: 'mark' | 'trade' | 'index';
+        /**
+         * Venue whose price is charted; the one whose mark the market shows when absent
+         */
+        price_venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Only candles that start at or after this time, Unix seconds
+         */
+        from?: number;
+        /**
+         * Only candles that start before this time, Unix seconds; now when absent
+         */
+        to?: number;
+        /**
+         * Most candles returned, at most 1500: the run goes back that many intervals; 500 when `from` is absent too, 1500 otherwise
+         */
+        limit?: number;
+    };
+    url: '/api/perps/markets/{symbol}/candles';
+};
+
+export type GetPerpsMarketsBySymbolCandlesErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolCandlesError = GetPerpsMarketsBySymbolCandlesErrors[keyof GetPerpsMarketsBySymbolCandlesErrors];
+
+export type GetPerpsMarketsBySymbolCandlesResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsCandlePage;
+};
+
+export type GetPerpsMarketsBySymbolCandlesResponse = GetPerpsMarketsBySymbolCandlesResponses[keyof GetPerpsMarketsBySymbolCandlesResponses];
+
+export type GetPerpsMarketsBySymbolFundingData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Hours to go back, at most 720
+         */
+        hours?: number;
+    };
+    url: '/api/perps/markets/{symbol}/funding';
+};
+
+export type GetPerpsMarketsBySymbolFundingErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolFundingError = GetPerpsMarketsBySymbolFundingErrors[keyof GetPerpsMarketsBySymbolFundingErrors];
+
+export type GetPerpsMarketsBySymbolFundingResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsFundingHistory;
+};
+
+export type GetPerpsMarketsBySymbolFundingResponse = GetPerpsMarketsBySymbolFundingResponses[keyof GetPerpsMarketsBySymbolFundingResponses];
+
+export type GetPerpsMarketsBySymbolLiquidationMapData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Whose positions: everyone's, or those of the 100 traders with the best net PnL of `period`
+         */
+        group?: 'all' | 'top100';
+        /**
+         * Period the 100 are ranked over
+         */
+        period?: '1d' | '7d' | '30d' | 'all';
+        /**
+         * Only the positions of the caller's tracked wallets (authenticated only), whatever `group`
+         */
+        tracked_only?: boolean;
+    };
+    url: '/api/perps/markets/{symbol}/liquidation-map';
+};
+
+export type GetPerpsMarketsBySymbolLiquidationMapErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolLiquidationMapError = GetPerpsMarketsBySymbolLiquidationMapErrors[keyof GetPerpsMarketsBySymbolLiquidationMapErrors];
+
+export type GetPerpsMarketsBySymbolLiquidationMapResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsLiquidationMap;
+};
+
+export type GetPerpsMarketsBySymbolLiquidationMapResponse = GetPerpsMarketsBySymbolLiquidationMapResponses[keyof GetPerpsMarketsBySymbolLiquidationMapResponses];
+
+export type GetPerpsMarketsBySymbolLiquidationsData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Side of the position closed
+         */
+        side?: 'long' | 'short';
+        /**
+         * Smallest liquidation, in dollars; the list then goes back 30 days
+         */
+        min_usd?: number;
+        /**
+         * known keeps the wallets that carry a public label
+         */
+        scope?: 'known' | 'all';
+        /**
+         * Only the caller's tracked wallets (authenticated only)
+         */
+        tracked_only?: boolean;
+        /**
+         * Only liquidations before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/markets/{symbol}/liquidations';
+};
+
+export type GetPerpsMarketsBySymbolLiquidationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolLiquidationsError = GetPerpsMarketsBySymbolLiquidationsErrors[keyof GetPerpsMarketsBySymbolLiquidationsErrors];
+
+export type GetPerpsMarketsBySymbolLiquidationsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTradePage;
+};
+
+export type GetPerpsMarketsBySymbolLiquidationsResponse = GetPerpsMarketsBySymbolLiquidationsResponses[keyof GetPerpsMarketsBySymbolLiquidationsResponses];
+
+export type GetPerpsMarketsBySymbolOrdersData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * long keeps the buy orders, short the sell orders
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only orders placed before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/markets/{symbol}/orders';
+};
+
+export type GetPerpsMarketsBySymbolOrdersErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolOrdersError = GetPerpsMarketsBySymbolOrdersErrors[keyof GetPerpsMarketsBySymbolOrdersErrors];
+
+export type GetPerpsMarketsBySymbolOrdersResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsOrderPage;
+};
+
+export type GetPerpsMarketsBySymbolOrdersResponse = GetPerpsMarketsBySymbolOrdersResponses[keyof GetPerpsMarketsBySymbolOrdersResponses];
+
+export type GetPerpsMarketsBySymbolPositionsData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Side of the position
+         */
+        side?: 'long' | 'short';
+        /**
+         * Figure the positions are ordered on
+         */
+        sort?: 'size' | 'open_pnl' | 'nearest_liquidation' | 'leverage';
+        /**
+         * Order; the nearest liquidation comes first when it is absent, the largest figure otherwise
+         */
+        order?: 'asc' | 'desc';
+        /**
+         * Page size, at most 200
+         */
+        limit?: number;
+        /**
+         * Rows to skip
+         */
+        offset?: number;
+    };
+    url: '/api/perps/markets/{symbol}/positions';
+};
+
+export type GetPerpsMarketsBySymbolPositionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolPositionsError = GetPerpsMarketsBySymbolPositionsErrors[keyof GetPerpsMarketsBySymbolPositionsErrors];
+
+export type GetPerpsMarketsBySymbolPositionsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsPositionPage;
+};
+
+export type GetPerpsMarketsBySymbolPositionsResponse = GetPerpsMarketsBySymbolPositionsResponses[keyof GetPerpsMarketsBySymbolPositionsResponses];
+
+export type GetPerpsMarketsBySymbolTopTradersData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * Period
+         */
+        period?: '1d' | '7d' | '30d';
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Currency the net PnL is ranked in
+         */
+        unit?: 'usd' | 'sol';
+        /**
+         * Traders returned, at most 100
+         */
+        limit?: number;
+    };
+    url: '/api/perps/markets/{symbol}/top-traders';
+};
+
+export type GetPerpsMarketsBySymbolTopTradersErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolTopTradersError = GetPerpsMarketsBySymbolTopTradersErrors[keyof GetPerpsMarketsBySymbolTopTradersErrors];
+
+export type GetPerpsMarketsBySymbolTopTradersResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsMarketTraders;
+};
+
+export type GetPerpsMarketsBySymbolTopTradersResponse = GetPerpsMarketsBySymbolTopTradersResponses[keyof GetPerpsMarketsBySymbolTopTradersResponses];
+
+export type GetPerpsMarketsBySymbolTradesData = {
+    body?: never;
+    path: {
+        /**
+         * Symbol of the market (SOL)
+         */
+        symbol: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Side of the position the trade moved
+         */
+        side?: 'long' | 'short';
+        /**
+         * Smallest trade, in dollars; the list then goes back 30 days
+         */
+        min_usd?: number;
+        /**
+         * known keeps the wallets that carry a public label
+         */
+        scope?: 'known' | 'all';
+        /**
+         * Only the caller's tracked wallets (authenticated only)
+         */
+        tracked_only?: boolean;
+        /**
+         * Only trades before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/markets/{symbol}/trades';
+};
+
+export type GetPerpsMarketsBySymbolTradesErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsMarketsBySymbolTradesError = GetPerpsMarketsBySymbolTradesErrors[keyof GetPerpsMarketsBySymbolTradesErrors];
+
+export type GetPerpsMarketsBySymbolTradesResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTradePage;
+};
+
+export type GetPerpsMarketsBySymbolTradesResponse = GetPerpsMarketsBySymbolTradesResponses[keyof GetPerpsMarketsBySymbolTradesResponses];
+
+export type GetPerpsOverviewData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Period
+         */
+        period?: '1d' | '7d' | '30d' | 'all';
+    };
+    url: '/api/perps/overview';
+};
+
+export type GetPerpsOverviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsOverviewError = GetPerpsOverviewErrors[keyof GetPerpsOverviewErrors];
+
+export type GetPerpsOverviewResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsOverview;
+};
+
+export type GetPerpsOverviewResponse = GetPerpsOverviewResponses[keyof GetPerpsOverviewResponses];
+
+export type GetPerpsPositioningData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Period the 100 are ranked over
+         */
+        period?: '1d' | '7d' | '30d' | 'all';
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+    };
+    url: '/api/perps/positioning';
+};
+
+export type GetPerpsPositioningErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsPositioningError = GetPerpsPositioningErrors[keyof GetPerpsPositioningErrors];
+
+export type GetPerpsPositioningResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsPositioning;
+};
+
+export type GetPerpsPositioningResponse = GetPerpsPositioningResponses[keyof GetPerpsPositioningResponses];
+
+export type GetPerpsTradersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Period
+         */
+        period?: '1d' | '7d' | '30d' | 'all';
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * Currency money is ranked and filtered in
+         */
+        unit?: 'usd' | 'sol';
+        /**
+         * known keeps the wallets that carry a public label, all ranks everyone. When absent, known once 20 of them trade, all until then: `scope` in the answer says which. A search ignores it.
+         */
+        scope?: 'known' | 'all';
+        /**
+         * Wallet address, or its first characters
+         */
+        search?: string;
+        /**
+         * Only traders with a position open now on this market, by its symbol (SOL)
+         */
+        market?: string;
+        /**
+         * Only traders with a position open now on this side, on `market` when it is given
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only traders that carry every one of these tags (repeatable or comma-separated)
+         */
+        tag?: Array<'high-leverage' | 'low-leverage' | 'perp-scalper' | 'perp-swing' | 'long-biased' | 'short-biased' | 'market-maker' | 'liquidated' | 'funding-earner' | 'hedged' | 'perp-whale'>;
+        /**
+         * Figure the traders are ranked on; return leaves out those whose margin is not known
+         */
+        sort?: 'net_pnl' | 'return' | 'win_rate' | 'profit_factor' | 'volume' | 'funding' | 'closed' | 'active_days' | 'median_hold' | 'median_leverage' | 'drawdown' | 'liquidations' | 'last_active' | 'size_held' | 'open_pnl' | 'nearest_liquidation';
+        /**
+         * Order; the nearest liquidation comes first when it is absent, the largest figure otherwise
+         */
+        order?: 'asc' | 'desc';
+        /**
+         * Min net PnL, whole `unit`, may be negative
+         */
+        min_net_pnl?: number;
+        /**
+         * Max net PnL, whole `unit`, may be negative
+         */
+        max_net_pnl?: number;
+        /**
+         * Min return on margin, percent
+         */
+        min_return?: number;
+        /**
+         * Max return on margin, percent
+         */
+        max_return?: number;
+        /**
+         * Min win rate, percent
+         */
+        min_win_rate?: number;
+        /**
+         * Max win rate, percent
+         */
+        max_win_rate?: number;
+        /**
+         * Min profit factor
+         */
+        min_profit_factor?: number;
+        /**
+         * Max profit factor
+         */
+        max_profit_factor?: number;
+        /**
+         * Min volume, whole `unit`
+         */
+        min_volume?: number;
+        /**
+         * Max volume, whole `unit`
+         */
+        max_volume?: number;
+        /**
+         * Min funding received, whole `unit`, negative when paid
+         */
+        min_funding?: number;
+        /**
+         * Max funding received, whole `unit`, negative when paid
+         */
+        max_funding?: number;
+        /**
+         * Min share of the volume traded as a maker, percent
+         */
+        min_maker_share?: number;
+        /**
+         * Max share of the volume traded as a maker, percent
+         */
+        max_maker_share?: number;
+        /**
+         * Min share of the volume traded on longs, percent
+         */
+        min_long_share?: number;
+        /**
+         * Max share of the volume traded on longs, percent
+         */
+        max_long_share?: number;
+        /**
+         * Min closed positions
+         */
+        min_closed?: number;
+        /**
+         * Max closed positions
+         */
+        max_closed?: number;
+        /**
+         * Min fills
+         */
+        min_fills?: number;
+        /**
+         * Max fills
+         */
+        max_fills?: number;
+        /**
+         * Min days with a trade
+         */
+        min_active_days?: number;
+        /**
+         * Max days with a trade
+         */
+        max_active_days?: number;
+        /**
+         * Min markets traded
+         */
+        min_markets?: number;
+        /**
+         * Max markets traded
+         */
+        max_markets?: number;
+        /**
+         * Min median hold, seconds
+         */
+        min_median_hold?: number;
+        /**
+         * Max median hold, seconds
+         */
+        max_median_hold?: number;
+        /**
+         * Min median leverage (10 for 10×)
+         */
+        min_median_leverage?: number;
+        /**
+         * Max median leverage (10 for 10×)
+         */
+        max_median_leverage?: number;
+        /**
+         * Min drawdown, whole `unit`, a positive number
+         */
+        min_drawdown?: number;
+        /**
+         * Max drawdown, whole `unit`, a positive number
+         */
+        max_drawdown?: number;
+        /**
+         * Min liquidations
+         */
+        min_liquidations?: number;
+        /**
+         * Max liquidations
+         */
+        max_liquidations?: number;
+        /**
+         * Min value of the positions open now, whole `unit`
+         */
+        min_size_held?: number;
+        /**
+         * Max value of the positions open now, whole `unit`
+         */
+        max_size_held?: number;
+        /**
+         * Min result of the positions open now, whole `unit`
+         */
+        min_open_pnl?: number;
+        /**
+         * Max result of the positions open now, whole `unit`
+         */
+        max_open_pnl?: number;
+        /**
+         * Min distance from the mark to the nearest liquidation price, percent
+         */
+        min_nearest_liquidation?: number;
+        /**
+         * Max distance from the mark to the nearest liquidation price, percent
+         */
+        max_nearest_liquidation?: number;
+        /**
+         * Page size, at most 100
+         */
+        limit?: number;
+        /**
+         * Rows to skip
+         */
+        offset?: number;
+    };
+    url: '/api/perps/traders';
+};
+
+export type GetPerpsTradersErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * no such market
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersError = GetPerpsTradersErrors[keyof GetPerpsTradersErrors];
+
+export type GetPerpsTradersResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsBoardPage;
+};
+
+export type GetPerpsTradersResponse = GetPerpsTradersResponses[keyof GetPerpsTradersResponses];
+
+export type GetPerpsTradersByWalletData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: never;
+    url: '/api/perps/traders/{wallet}';
+};
+
+export type GetPerpsTradersByWalletErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletError = GetPerpsTradersByWalletErrors[keyof GetPerpsTradersByWalletErrors];
+
+export type GetPerpsTradersByWalletResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTraderPage;
+};
+
+export type GetPerpsTradersByWalletResponse = GetPerpsTradersByWalletResponses[keyof GetPerpsTradersByWalletResponses];
+
+export type GetPerpsTradersByWalletClosedData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * One market, by its symbol (SOL)
+         */
+        market?: string;
+        /**
+         * Side of the position
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only positions closed before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/traders/{wallet}/closed';
+};
+
+export type GetPerpsTradersByWalletClosedErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletClosedError = GetPerpsTradersByWalletClosedErrors[keyof GetPerpsTradersByWalletClosedErrors];
+
+export type GetPerpsTradersByWalletClosedResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsClosedPage;
+};
+
+export type GetPerpsTradersByWalletClosedResponse = GetPerpsTradersByWalletClosedResponses[keyof GetPerpsTradersByWalletClosedResponses];
+
+export type GetPerpsTradersByWalletFillsData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * One market, by its symbol (SOL)
+         */
+        market?: string;
+        /**
+         * Side of the position the trade moved
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only trades before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/traders/{wallet}/fills';
+};
+
+export type GetPerpsTradersByWalletFillsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletFillsError = GetPerpsTradersByWalletFillsErrors[keyof GetPerpsTradersByWalletFillsErrors];
+
+export type GetPerpsTradersByWalletFillsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTradePage;
+};
+
+export type GetPerpsTradersByWalletFillsResponse = GetPerpsTradersByWalletFillsResponses[keyof GetPerpsTradersByWalletFillsResponses];
+
+export type GetPerpsTradersByWalletFundingData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * One market, by its symbol (SOL)
+         */
+        market?: string;
+        /**
+         * Side of the position
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only payments before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/traders/{wallet}/funding';
+};
+
+export type GetPerpsTradersByWalletFundingErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletFundingError = GetPerpsTradersByWalletFundingErrors[keyof GetPerpsTradersByWalletFundingErrors];
+
+export type GetPerpsTradersByWalletFundingResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsFundingPage;
+};
+
+export type GetPerpsTradersByWalletFundingResponse = GetPerpsTradersByWalletFundingResponses[keyof GetPerpsTradersByWalletFundingResponses];
+
+export type GetPerpsTradersByWalletLiquidationsData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * One market, by its symbol (SOL)
+         */
+        market?: string;
+        /**
+         * Side of the position closed
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only liquidations before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/traders/{wallet}/liquidations';
+};
+
+export type GetPerpsTradersByWalletLiquidationsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletLiquidationsError = GetPerpsTradersByWalletLiquidationsErrors[keyof GetPerpsTradersByWalletLiquidationsErrors];
+
+export type GetPerpsTradersByWalletLiquidationsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTradePage;
+};
+
+export type GetPerpsTradersByWalletLiquidationsResponse = GetPerpsTradersByWalletLiquidationsResponses[keyof GetPerpsTradersByWalletLiquidationsResponses];
+
+export type GetPerpsTradersByWalletMarketsData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * Period
+         */
+        period?: '1d' | '7d' | '30d' | 'all';
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+    };
+    url: '/api/perps/traders/{wallet}/markets';
+};
+
+export type GetPerpsTradersByWalletMarketsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletMarketsError = GetPerpsTradersByWalletMarketsErrors[keyof GetPerpsTradersByWalletMarketsErrors];
+
+export type GetPerpsTradersByWalletMarketsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTraderMarkets;
+};
+
+export type GetPerpsTradersByWalletMarketsResponse = GetPerpsTradersByWalletMarketsResponses[keyof GetPerpsTradersByWalletMarketsResponses];
+
+export type GetPerpsTradersByWalletOrdersData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+        /**
+         * One market, by its symbol (SOL)
+         */
+        market?: string;
+        /**
+         * long keeps the buy orders, short the sell orders
+         */
+        side?: 'long' | 'short';
+        /**
+         * Only orders placed before this time, Unix milliseconds
+         */
+        before?: number;
+        /**
+         * Page size, at most 200; a page never ends inside a millisecond and can hold a few more
+         */
+        limit?: number;
+    };
+    url: '/api/perps/traders/{wallet}/orders';
+};
+
+export type GetPerpsTradersByWalletOrdersErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletOrdersError = GetPerpsTradersByWalletOrdersErrors[keyof GetPerpsTradersByWalletOrdersErrors];
+
+export type GetPerpsTradersByWalletOrdersResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsOrderPage;
+};
+
+export type GetPerpsTradersByWalletOrdersResponse = GetPerpsTradersByWalletOrdersResponses[keyof GetPerpsTradersByWalletOrdersResponses];
+
+export type GetPerpsTradersByWalletPnlData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * Period of the points
+         */
+        period?: '1d' | '7d' | '30d' | 'all';
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+    };
+    url: '/api/perps/traders/{wallet}/pnl';
+};
+
+export type GetPerpsTradersByWalletPnlErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletPnlError = GetPerpsTradersByWalletPnlErrors[keyof GetPerpsTradersByWalletPnlErrors];
+
+export type GetPerpsTradersByWalletPnlResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsPnlSeries;
+};
+
+export type GetPerpsTradersByWalletPnlResponse = GetPerpsTradersByWalletPnlResponses[keyof GetPerpsTradersByWalletPnlResponses];
+
+export type GetPerpsTradersByWalletPositionsData = {
+    body?: never;
+    path: {
+        /**
+         * Wallet address
+         */
+        wallet: string;
+    };
+    query?: {
+        /**
+         * One venue; all of them together when absent
+         */
+        venue?: 'phoenix' | 'jupiter' | 'gmtrade';
+    };
+    url: '/api/perps/traders/{wallet}/positions';
+};
+
+export type GetPerpsTradersByWalletPositionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradersByWalletPositionsError = GetPerpsTradersByWalletPositionsErrors[keyof GetPerpsTradersByWalletPositionsErrors];
+
+export type GetPerpsTradersByWalletPositionsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTraderPositions;
+};
+
+export type GetPerpsTradersByWalletPositionsResponse = GetPerpsTradersByWalletPositionsResponses[keyof GetPerpsTradersByWalletPositionsResponses];
 
 export type GetProgramLogosByProgramIdData = {
     body?: never;
