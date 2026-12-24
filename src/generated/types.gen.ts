@@ -5367,7 +5367,7 @@ export type PulsightInternalCoreUsecasesBacktestEquityPoint = {
 export type PulsightInternalCoreUsecasesBacktestExecutionCosts = {
     /**
      * The deposit of the token account a position opens, in lamports. It leaves the cash when the
-     * position opens and comes back when it is entirely sold. Default 2039280.
+     * position opens and comes back when it is entirely sold. Default 754475.
      */
     ata_rent_lamports?: number;
     /**
@@ -5412,7 +5412,7 @@ export type PulsightInternalCoreUsecasesBacktestExecutionCosts = {
     tip_submission?: 'spam' | 'failover';
     /**
      * The deposit of the run's WSOL account, in lamports, taken at its first buy and locked until
-     * the end. Default 2039280.
+     * the end. Default 754475.
      */
     wsol_rent_lamports?: number;
 };
