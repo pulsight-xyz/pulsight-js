@@ -1473,8 +1473,8 @@ export type PulsightInternalCoreDomainAggregatorMintRow = {
      */
     tipped_share_pct?: number;
     /**
-     * The share of the circulating supply the 10 largest holders have, in percent. Null until it is
-     * known.
+     * The share of the circulating supply the 10 largest holders have, in percent, the accounts of
+     * programs and the Mayhem agent left out. Null until it is known.
      */
     top10_pct?: number;
     /**
@@ -1800,6 +1800,7 @@ export type PulsightInternalCoreDomainAggregatorProgramBoardCounts = {
     all?: number;
     amm?: number;
     arbitrage?: number;
+    other?: number;
     router?: number;
     unknown?: number;
 };
@@ -1817,7 +1818,8 @@ export type PulsightInternalCoreDomainAggregatorProgramBoardPage = {
 export type PulsightInternalCoreDomainAggregatorProgramBoardRow = {
     arb_txs?: number;
     /**
-     * The program's category. "unknown" when Pulsight has none for it.
+     * The program's category. "other" when Pulsight knows the program but has no category for it,
+     * "unknown" when it does not know the program.
      */
     category?: string;
     censored?: boolean;
@@ -1859,6 +1861,11 @@ export type PulsightInternalCoreDomainAggregatorProgramBoardRow = {
 
 export type PulsightInternalCoreDomainAggregatorProgramBoardSummary = {
     board?: string;
+    /**
+     * How many programs of the board each category holds, the largest first. "amm" counts "dex" too,
+     * and "router" counts "aggregator" too.
+     */
+    categories?: Array<PulsightInternalCoreDomainAggregatorProgramCategoryCount>;
     counts?: PulsightInternalCoreDomainAggregatorProgramBoardCounts;
     earners?: number;
     failed_total?: number;
@@ -1877,6 +1884,11 @@ export type PulsightInternalCoreDomainAggregatorProgramBoardSummary = {
     txs_total?: number;
     volume_total_lamports?: number;
     window?: PulsightInternalCoreDomainAggregatorWindow;
+};
+
+export type PulsightInternalCoreDomainAggregatorProgramCategoryCount = {
+    category?: string;
+    programs?: number;
 };
 
 export type PulsightInternalCoreDomainAggregatorProgramDailySeries = {
@@ -1975,7 +1987,7 @@ export type PulsightInternalCoreDomainAggregatorRiskReport = {
     snipers?: PulsightInternalCoreDomainAggregatorCohortStat;
     supply_known?: boolean;
     /**
-     * % of circulating
+     * % of circulating, accounts of programs and the Mayhem agent left out
      */
     top10?: number;
     /**
@@ -3008,6 +3020,10 @@ export type PulsightInternalCoreDomainPerpsClosedPosition = {
     return?: number | null;
     side?: PulsightInternalCoreDomainPerpsSide;
     /**
+     * The transaction that closed it. Empty when it is not on record.
+     */
+    signature?: string;
+    /**
      * The most the position reached, like `value_usd`.
      */
     size?: number;
@@ -3222,8 +3238,18 @@ export type PulsightInternalCoreDomainPerpsFundingPayment = {
     at?: string;
     id?: string;
     market?: string;
+    /**
+     * Empty when the position it was paid on is not known.
+     */
     side?: PulsightInternalCoreDomainPerpsSide;
-    size?: number;
+    /**
+     * Empty when the transaction is not on record.
+     */
+    signature?: string;
+    /**
+     * Null when the position it was paid on is not known.
+     */
+    size?: number | null;
     venue?: PulsightInternalCoreDomainPerpsVenue;
 };
 
@@ -9379,7 +9405,7 @@ export type GetProgramsLeaderboardData = {
     path?: never;
     query?: {
         /**
-         * arbitrage, amm, router, unknown (none of the other three) or all. Default arbitrage
+         * arbitrage, amm, router, other (every other program Pulsight knows), unknown (the programs it does not know) or all. Default arbitrage
          */
         board?: string;
         /**
@@ -9402,6 +9428,10 @@ export type GetProgramsLeaderboardData = {
          * Page offset
          */
         offset?: number;
+        /**
+         * Only programs of these categories (repeatable or comma-separated), each one of `categories` in the answer, or unknown. amm keeps dex too, and router keeps aggregator too
+         */
+        category?: Array<string>;
         /**
          * Substring match on program id or name
          */
@@ -9489,7 +9519,7 @@ export type GetProgramsSummaryData = {
     path?: never;
     query?: {
         /**
-         * arbitrage, amm, router, unknown (none of the other three) or all. Default arbitrage
+         * arbitrage, amm, router, other (every other program Pulsight knows), unknown (the programs it does not know) or all. Default arbitrage
          */
         board?: string;
         /**
