@@ -128,8 +128,17 @@ export type InternalAdaptersPrimaryHttpHandlerConfluencePreviewRequest = {
 };
 
 export type InternalAdaptersPrimaryHttpHandlerDashboardStats = {
+    /**
+     * The runs on tokens only.
+     */
     aggregate_sim_pnl_sol?: number;
+    /**
+     * The fills of every run on tokens, and the positions every run on perpetual markets closed.
+     */
     backtested_trades?: number;
+    /**
+     * Among the runs on tokens.
+     */
     best_run?: InternalAdaptersPrimaryHttpHandlerBestRunRef;
     running_backtests?: number;
     strategies_with_runs?: number;
@@ -144,6 +153,11 @@ export type InternalAdaptersPrimaryHttpHandlerPaginatedCreditLedger = {
 };
 
 export type InternalAdaptersPrimaryHttpHandlerSimulationAssumptionsResponse = {
+    /**
+     * The same for a backtest on perpetual markets, as in its
+     * `perp_summary.simulation_assumptions`.
+     */
+    perp_simulation_assumptions?: Array<string>;
     /**
      * What a backtest leaves out, in plain sentences. It is the same list as in each run's
      * `summary.simulation_assumptions`.
@@ -169,27 +183,40 @@ export type InternalAdaptersPrimaryHttpHandlerStrategyRunPoint = {
     time_from?: string;
     time_to?: string;
     /**
-     * The run's own `summary.total_pnl_sol`.
+     * The run's own `summary.total_pnl_sol`. 0 on perpetual markets.
      */
     total_pnl_sol?: number;
+    /**
+     * The run's own `perp_summary.result_usd`. Absent on tokens.
+     */
+    total_pnl_usd?: number;
 };
 
 export type InternalAdaptersPrimaryHttpHandlerStrategyStats = {
     draft?: boolean;
     /**
+     * The newest run, with its curve. Absent when the strategy was never run.
+     */
+    last_run?: PulsightInternalCoreUsecasesBacktestRunOverview;
+    /**
      * When that run finished, or when it was submitted if it has not.
      */
     last_run_at?: string;
     /**
-     * That run's `summary.total_pnl_sol`. Null until the run has a summary.
+     * That run's `summary.total_pnl_sol`. Null until the run has a summary, and on perpetual markets.
      */
     last_run_pnl_sol?: number;
+    /**
+     * That run's `perp_summary.result_usd`. Absent on a strategy that trades tokens.
+     */
+    last_run_pnl_usd?: number;
     /**
      * The status of the newest run.
      */
     last_run_status?: string;
     /**
-     * That run's `summary.trades`: every fill, buys included.
+     * That run's `summary.trades`: every fill, buys included. On perpetual markets, the positions it
+     * closed.
      */
     last_run_trades?: number;
     /**
@@ -575,7 +602,14 @@ export type InternalAdaptersPrimaryHttpHandlerTraderTipStatsResponse = {
 };
 
 export type InternalAdaptersPrimaryHttpHandlerValidateStrategyRequest = {
+    /**
+     * The strategy definition. Its format is described at
+     * https://pulsight.xyz/docs/ai/strategy-json
+     */
     def?: PulsightInternalCoreDomainStrategyStrategyDef;
+    /**
+     * The venue it has to run on. Defaults to `solana`.
+     */
     venue?: PulsightInternalCoreDomainStrategyVenueId;
 };
 
@@ -1140,8 +1174,37 @@ export type PulsightInternalCoreDomainAggregatorMintActivityBase = {
 };
 
 export type PulsightInternalCoreDomainAggregatorMintActivityPoint = {
+    /**
+     * True on the point of the wallets named in `apart`. A minute then has up to two points: theirs,
+     * and everyone else's.
+     */
+    apart?: boolean;
+    /**
+     * What the buys and the sells were worth, in lamports. Served with the `volumes` field.
+     */
+    buy_lamports?: number;
+    /**
+     * The wallets that bought in the minute, packed as in `traders`. Served with the `buyers` field.
+     */
+    buyers?: string;
+    /**
+     * The minute's buys and sells, counted apart. Served with the `volumes` field.
+     */
+    buys?: number;
     fees_lamports?: number;
     fees_micro_usd?: number;
+    /**
+     * The minute's last buy and last sell, in unix seconds. Absent when there was none. Served with
+     * the `volumes` field.
+     */
+    last_buy_ts?: number;
+    last_sell_ts?: number;
+    sell_lamports?: number;
+    /**
+     * The wallets that sold in the minute, packed as in `traders`. Served with the `sellers` field.
+     */
+    sellers?: string;
+    sells?: number;
     swaps?: number;
     /**
      * The minute's buys and sells whose landing tip is known, arbitrage left out: what the tipped
@@ -1159,6 +1222,11 @@ export type PulsightInternalCoreDomainAggregatorMintActivityPoint = {
      */
     traders?: string;
     ts?: number;
+    /**
+     * What the buys and the sells were worth together, in micro-USD. Served with the `volumes`
+     * field.
+     */
+    volume_micro_usd?: number;
 };
 
 export type PulsightInternalCoreDomainAggregatorMintActivitySeed = {
@@ -3974,7 +4042,7 @@ export type PulsightInternalCoreDomainPerpsVenueVolume = {
 
 export type PulsightInternalCoreDomainPerpsWindow = '5m' | '1h' | '4h' | '24h';
 
-export type PulsightInternalCoreDomainStrategyComparisonOp = 'gt' | 'gte' | 'lt' | 'lte' | 'eq';
+export type PulsightInternalCoreDomainStrategyComparisonOp = 'gt' | 'gte' | 'lt' | 'lte' | 'eq' | 'crosses_above' | 'crosses_below';
 
 export type PulsightInternalCoreDomainStrategyConfluenceCount = 'entries' | 'buys';
 
@@ -4047,6 +4115,21 @@ export type PulsightInternalCoreDomainStrategyEdge = {
 export type PulsightInternalCoreDomainStrategyEdgePort = 'default' | 'cond' | 'then' | 'else';
 
 export type PulsightInternalCoreDomainStrategyGlobalConstraints = {
+    /**
+     * The most SOL the strategy can have spent, over all its tokens. What sales bring back can be
+     * spent again, and a loss stays spent. Absent means the whole balance.
+     */
+    budget_sol?: number;
+    /**
+     * The loss of one day, in SOL and fees included, after which the strategy stops buying until
+     * midnight UTC. Its sales go on. Absent means never.
+     */
+    daily_loss_stop_sol?: number;
+    /**
+     * The loss of one day, in dollars, after which the strategy opens nothing until midnight UTC. It
+     * still closes. Absent means never.
+     */
+    daily_loss_stop_usd?: number;
     max_buy_sol?: number;
     /**
      * The most buys one position can take, the first included. When absent, an `emit_buy` action
@@ -4056,15 +4139,41 @@ export type PulsightInternalCoreDomainStrategyGlobalConstraints = {
     max_buys_per_token_per_hour?: number;
     max_buys_per_token_per_minute?: number;
     /**
-     * The most tokens the strategy may hold at once. Absent keeps the limit of the Token Selection,
-     * 0 means unlimited, and any other number replaces that limit.
+     * The most tokens the strategy may hold at once. Absent means 10 and 0 means no limit. A
+     * strategy that scans the market holds 100 at most.
      */
     max_concurrent_tokens?: number;
+    /**
+     * The most margin in one market, in dollars. Absent means unlimited.
+     */
+    max_margin_usd?: number;
+    /**
+     * The most positions open at once. Absent means unlimited.
+     */
+    max_open_positions?: number;
+    /**
+     * The most orders that open or add in one market over an hour. Absent means unlimited.
+     */
+    max_opens_per_market_per_hour?: number;
+    /**
+     * On perpetual markets, the most orders that open or add to one position. Absent means one, or
+     * no limit when the rule follows a trader. The limits below are for perpetual markets too, and
+     * the ones in SOL are for tokens.
+     */
+    max_opens_per_position?: number;
     /**
      * The most SOL one position can cost. 0 means unlimited. A buy that would go past it is
      * skipped.
      */
     max_position_exposure_sol?: number;
+    /**
+     * The most SOL all open positions can cost together. Absent means unlimited.
+     */
+    max_total_exposure_sol?: number;
+    /**
+     * The most margin in all markets together, in dollars. Absent means unlimited.
+     */
+    max_total_margin_usd?: number;
     min_buy_sol?: number;
 };
 
@@ -4077,6 +4186,8 @@ export type PulsightInternalCoreDomainStrategyNode = {
 export type PulsightInternalCoreDomainStrategyNodeKind = {
     [key: string]: unknown;
 };
+
+export type PulsightInternalCoreDomainStrategyPerpSide = 'long' | 'short' | 'theirs';
 
 export type PulsightInternalCoreDomainStrategyRecord = {
     created_at?: string;
@@ -4093,9 +4204,20 @@ export type PulsightInternalCoreDomainStrategyRecord = {
     deleted_at?: string;
     description?: string;
     id?: string;
+    /**
+     * The strategy builder's own page: where it shows each block. Nothing else reads it.
+     */
+    layout?: {
+        [key: string]: unknown;
+    };
     name?: string;
     updated_at?: string;
     user_id?: string;
+    /**
+     * What the last write left out, such as a field that does not exist. Absent when nothing was, and
+     * on a read.
+     */
+    warnings?: Array<string>;
 };
 
 export type PulsightInternalCoreDomainStrategySameOperatorPair = {
@@ -4130,8 +4252,8 @@ export type PulsightInternalCoreDomainStrategyStrategyDef = {
     entry?: PulsightInternalCoreDomainStrategySubGraph;
     exit?: PulsightInternalCoreDomainStrategySubGraph;
     /**
-     * The Token Selection: the conditions a token must meet for the strategy to trade it. Absent on
-     * a strategy that follows its wallets' tokens or is given tokens at each run.
+     * Where the tokens come from: one `token_source` block. Absent on a strategy that follows the
+     * tokens of the traders it copies, or is given tokens at each run.
      */
     selection?: PulsightInternalCoreDomainStrategySubGraph;
     /**
@@ -4139,6 +4261,11 @@ export type PulsightInternalCoreDomainStrategyStrategyDef = {
      * own.
      */
     timeframe?: string;
+    /**
+     * The version of the format the strategy needs. Absent for the first one. Set when a strategy is
+     * saved.
+     */
+    version?: number;
 };
 
 export type PulsightInternalCoreDomainStrategySubGraph = {
@@ -4758,8 +4885,15 @@ export type PulsightInternalCorePortsInputPlanLimitsRead = {
 };
 
 export type PulsightInternalCorePortsInputStrategyValidation = {
+    /**
+     * Everything to fix, each with the block and the field it is about.
+     */
     errors?: Array<string>;
     valid?: boolean;
+    /**
+     * What a save would leave out, such as a field that does not exist.
+     */
+    warnings?: Array<string>;
 };
 
 export type PulsightInternalCorePortsInputStreamMultipliers = {
@@ -4857,6 +4991,39 @@ export type PulsightInternalCorePortsInputUserPoolCredits = {
     used?: number;
 };
 
+export type PulsightInternalCoreUsecasesBacktestBacktestAct = {
+    /**
+     * `pause_token`, `stop_strategy` or `alert`.
+     */
+    act?: PulsightInternalCoreUsecasesBacktestBacktestActKind;
+    /**
+     * The token whose rule acted.
+     */
+    mint?: string;
+    /**
+     * The block that acted and what made it act.
+     */
+    rule?: PulsightInternalCoreUsecasesBacktestOrderRule;
+    /**
+     * Whether a stop sold every open position first.
+     */
+    sells_first?: boolean;
+    /**
+     * The message of an alert.
+     */
+    text?: string;
+    /**
+     * When it happened, in epoch seconds.
+     */
+    ts?: number;
+    /**
+     * The end of a pause, in epoch seconds.
+     */
+    until?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestBacktestActKind = 'pause_token' | 'stop_strategy' | 'alert';
+
 export type PulsightInternalCoreUsecasesBacktestBacktestBreakdown = {
     backtest_id?: string;
     declines_by_reason?: {
@@ -4902,6 +5069,10 @@ export type PulsightInternalCoreUsecasesBacktestBacktestDecline = {
      * The SOL the trade would have spent or brought. 0 when its size could not be computed.
      */
     requested_sol?: number;
+    /**
+     * The block that wanted to trade and what made it act. Absent on an older run.
+     */
+    rule?: PulsightInternalCoreUsecasesBacktestOrderRule;
     side?: PulsightInternalCoreUsecasesBacktestSide;
     /**
      * The kind of action that wanted to trade.
@@ -4920,8 +5091,8 @@ export type PulsightInternalCoreUsecasesBacktestBacktestDecline = {
 export type PulsightInternalCoreUsecasesBacktestBacktestEstimate = {
     /**
      * What the run should cost, in api credits: 10 per token and day, 20 below a one-minute
-     * timeframe, doubled when each pool is simulated. At least 100, and never more than
-     * `credits_hold`.
+     * timeframe, doubled when each pool is simulated, and doubled again when the strategy uses an
+     * `any_trade` block. At least 100, and never more than `credits_hold`.
      */
     credits?: number;
     /**
@@ -4998,8 +5169,15 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     finished_at?: string;
     id?: string;
     latency_slots?: number;
+    /**
+     * The share of the cash the run keeps away from buys, in percent.
+     */
     native_reserve_pct?: number;
     per_pool?: boolean;
+    /**
+     * The result of a run on perpetual markets, which has no `summary`.
+     */
+    perp_summary?: PulsightInternalCoreUsecasesBacktestPerpSummary;
     progress_note?: string;
     progress_pct?: number;
     /**
@@ -5010,6 +5188,10 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRecord = {
     scope?: PulsightInternalCoreUsecasesBacktestTokenScope;
     started_at?: string;
     starting_balance_sol?: number;
+    /**
+     * The starting balance of a run on perpetual markets, in dollars. Absent on a run on tokens.
+     */
+    starting_balance_usd?: number;
     status?: PulsightInternalCoreUsecasesBacktestBacktestStatus;
     strategy_id?: string;
     /**
@@ -5040,12 +5222,13 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRequest = {
      * How many blocks late the copies land, 0 to 3. At 0, the default, a copy fills at the price
      * the copied swap left, and slippage is always charged. From 1 to 3, it fills at the pool's
      * real price that many blocks later, and `slippage_bps` becomes a limit: past it, the buy fails
-     * and pays its fees. Trades driven by candles are not affected.
+     * and pays its fees. A trade driven by a candle fills at its close at 0, with slippage. From 1
+     * to 3, it fills at the pool's real price one second later, without slippage or limit.
      */
     latency_slots?: number;
     /**
      * The share of the cash buys cannot use, in percent, 0 to 50, and at least 0.01 SOL when above
-     * 0. Default 0. Refused with `unlimited_capital`.
+     * 0. Default 5. Refused with `unlimited_capital`, which keeps nothing aside.
      */
     native_reserve_pct?: number;
     /**
@@ -5056,6 +5239,11 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRequest = {
     per_pool?: boolean;
     scope?: PulsightInternalCoreUsecasesBacktestTokenScope;
     starting_balance_sol?: number;
+    /**
+     * The balance of a strategy on perpetual markets, in dollars. It takes the place of
+     * `starting_balance_sol`, and the options of tokens are left out.
+     */
+    starting_balance_usd?: number;
     strategy_id?: string;
     time_range?: PulsightInternalCoreUsecasesBacktestTimeRange;
     timeframe?: PulsightInternalCoreDomainAggregatorTimeframe;
@@ -5073,6 +5261,14 @@ export type PulsightInternalCoreUsecasesBacktestBacktestRequest = {
 export type PulsightInternalCoreUsecasesBacktestBacktestStatus = 'pending' | 'running' | 'done' | 'failed' | 'cancelled';
 
 export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
+    /**
+     * The pauses, alerts and stop of the run, in order. The first 200 only.
+     */
+    acts?: Array<PulsightInternalCoreUsecasesBacktestBacktestAct>;
+    /**
+     * How many alerts the rules sent.
+     */
+    alerts?: number;
     /**
      * The deposits of token accounts still open at the end of the run, one per open position. They
      * are not a cost: each comes back when its position closes.
@@ -5207,6 +5403,10 @@ export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
     our_avg_price_impact_pct?: number;
     our_median_price_impact_pct?: number;
     /**
+     * How many times a rule paused a token.
+     */
+    pauses?: number;
+    /**
      * Whether the run simulated each market of a token on its own.
      */
     per_pool?: boolean;
@@ -5245,9 +5445,17 @@ export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
      */
     simulation_assumptions?: Array<string>;
     starting_balance_sol?: number;
+    /**
+     * When the strategy stopped itself, in epoch seconds. Absent when it ran to the end.
+     */
+    stopped_at?: number;
     target_avg_price_impact_pct?: number;
     target_median_price_impact_pct?: number;
     tips_paid_sol?: number;
+    /**
+     * How many tokens it traded. Absent when it traded none.
+     */
+    tokens_traded?: number;
     total_pnl_sol?: number;
     trades?: number;
     /**
@@ -5256,7 +5464,7 @@ export type PulsightInternalCoreUsecasesBacktestBacktestSummary = {
     transfer_fees_paid_sol?: number;
     unrealized_pnl_sol?: number;
     /**
-     * What to know about this run's data, such as a token selection that stopped at its limit.
+     * What to know about this run's data, such as a search for tokens that stopped at its limit.
      */
     warnings?: Array<string>;
     wins?: number;
@@ -5275,9 +5483,10 @@ export type PulsightInternalCoreUsecasesBacktestBacktestTrade = {
     fee_sol?: number;
     idx?: number;
     /**
-     * How far the price moved against you between the copied swap and your copy, in basis points.
-     * Positive means it cost you, on a buy or a sale. 0 means nobody traded in between. Absent on a
-     * run without latency and on trades driven by candles.
+     * How far the price moved against you before your trade landed, in basis points. It starts from
+     * the copied swap, or from the candle's close on a trade driven by candles. Positive means it
+     * cost you, on a buy or a sale. 0 means nobody traded in between. Absent on a run without
+     * latency.
      */
     landing_drift_bps?: number;
     mint?: string;
@@ -5286,8 +5495,7 @@ export type PulsightInternalCoreUsecasesBacktestBacktestTrade = {
      */
     platform_fee_sol?: number;
     /**
-     * The pool the trade executed in: the one the copied wallet used for a copy, or the one you
-     * chose. Absent when the run took the token's main pool.
+     * The pool that set the trade's price: the copied trade's own, else the token's market.
      */
     pool?: string;
     pool_sol_at_trigger?: number;
@@ -5304,6 +5512,11 @@ export type PulsightInternalCoreUsecasesBacktestBacktestTrade = {
      * deposit comes back. It is not a cost.
      */
     rent_sol?: number;
+    /**
+     * The block that placed the order and what made it act. Absent on a sale forced at the end of a
+     * scope, and on an older run.
+     */
+    rule?: PulsightInternalCoreUsecasesBacktestOrderRule;
     side?: PulsightInternalCoreUsecasesBacktestSide;
     sol_amount?: number;
     source?: PulsightInternalCoreUsecasesBacktestTradeSource;
@@ -5328,7 +5541,7 @@ export type PulsightInternalCoreUsecasesBacktestBacktestTrade = {
 
 export type PulsightInternalCoreUsecasesBacktestCapitalModel = 'portfolio' | 'unlimited';
 
-export type PulsightInternalCoreUsecasesBacktestDeclineReason = 'cooldown' | 'unpriced' | 'non_sol_quote' | 'pool_not_simulated' | 'zero_size' | 'size_out_of_range' | 'max_buys_per_position' | 'exposure_cap' | 'no_bracket' | 'rate_limited' | 'reverted' | 'unmirrored' | 'curve_complete' | 'insufficient_balance' | 'not_landed';
+export type PulsightInternalCoreUsecasesBacktestDeclineReason = 'cooldown' | 'unpriced' | 'non_sol_quote' | 'pool_not_simulated' | 'zero_size' | 'size_out_of_range' | 'max_buys_per_position' | 'exposure_cap' | 'no_bracket' | 'rate_limited' | 'reverted' | 'unmirrored' | 'curve_complete' | 'untradable' | 'no_free_slot' | 'not_selected' | 'budget' | 'total_exposure_cap' | 'max_positions' | 'daily_loss' | 'insufficient_balance' | 'not_landed' | 'paused' | 'price_moved' | 'no_amount';
 
 export type PulsightInternalCoreUsecasesBacktestEdgeStats = {
     /**
@@ -5459,13 +5672,238 @@ export type PulsightInternalCoreUsecasesBacktestMintBreakdown = {
      */
     held_at_end?: boolean;
     last_ts?: string;
+    losses?: number;
     mint?: string;
+    /**
+     * What the token brought or cost the run: the realized PnL, less the costs of its buys and of
+     * its failed transactions, plus the position still open at the end.
+     */
+    net_pnl_sol?: number;
     /**
      * The pool most of the token's trades used.
      */
     pool?: string;
     realized_pnl_sol?: number;
     sells?: number;
+    /**
+     * The sells that made a profit, and those that made a loss.
+     */
+    wins?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestOrderRule = {
+    /**
+     * The conditions that made it act, each with what it read. On a refused order, the conditions that
+     * were met.
+     */
+    because?: Array<PulsightInternalCoreUsecasesBacktestRuleCause>;
+    /**
+     * The graph of the block, such as `entry` or `exit`.
+     */
+    graph?: string;
+    /**
+     * The id of the block in that graph.
+     */
+    node?: string;
+};
+
+export type PulsightInternalCoreUsecasesBacktestPerpAct = 'open' | 'add' | 'reduce' | 'close' | 'liquidate';
+
+export type PulsightInternalCoreUsecasesBacktestPerpAlert = {
+    market?: string;
+    rule?: PulsightInternalCoreUsecasesBacktestOrderRule;
+    text?: string;
+    ts?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestPerpDecline = {
+    /**
+     * The reason in a few words, such as the limit that was reached.
+     */
+    detail?: string;
+    idx?: number;
+    /**
+     * The margin the order would have put in, in dollars.
+     */
+    margin_usd?: number;
+    market?: string;
+    reason?: PulsightInternalCoreUsecasesBacktestPerpDeclineReason;
+    rule?: PulsightInternalCoreUsecasesBacktestOrderRule;
+    side?: PulsightInternalCoreDomainStrategyPerpSide;
+    signature?: string;
+    trader?: string;
+    ts?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestPerpDeclineReason = 'cooldown' | 'unpriced' | 'zero_size' | 'max_positions' | 'daily_loss' | 'other_side' | 'opens_per_position' | 'opens_per_hour' | 'margin_cap' | 'not_enough_margin' | 'over_leverage' | 'thin_book' | 'price_limit' | 'nothing_to_close';
+
+export type PulsightInternalCoreUsecasesBacktestPerpHeld = {
+    entry_price?: number;
+    /**
+     * The mark price that would close it by force. Absent when none would.
+     */
+    liquidation_price?: number;
+    margin_usd?: number;
+    size?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestPerpOpenPosition = {
+    entry_price?: number;
+    funding_usd?: number;
+    leverage?: number;
+    /**
+     * The mark price that would close it by force. Absent when none would.
+     */
+    liquidation_price?: number;
+    margin_usd?: number;
+    /**
+     * The mark price at the end.
+     */
+    mark?: number;
+    market?: string;
+    /**
+     * When it was opened, in epoch seconds.
+     */
+    opened_at?: number;
+    /**
+     * The result in percent of the margin.
+     */
+    result_pct?: number;
+    result_usd?: number;
+    side?: PulsightInternalCoreDomainStrategyPerpSide;
+    size?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestPerpOrder = {
+    /**
+     * `open`, `add`, `reduce`, `close` or `liquidate`.
+     */
+    act?: PulsightInternalCoreUsecasesBacktestPerpAct;
+    fee_usd?: number;
+    /**
+     * The funding received on the part it closed. Negative when it was paid.
+     */
+    funding_usd?: number;
+    /**
+     * What is held after the order. Absent once nothing is.
+     */
+    held?: PulsightInternalCoreUsecasesBacktestPerpHeld;
+    idx?: number;
+    leverage?: number;
+    /**
+     * The margin it put in, or the part of the margin it gave back.
+     */
+    margin_usd?: number;
+    /**
+     * The mark price at that moment.
+     */
+    mark?: number;
+    market?: string;
+    /**
+     * The price it was filled at.
+     */
+    price?: number;
+    /**
+     * The same result, in percent of the margin of that part.
+     */
+    result_pct?: number;
+    /**
+     * What the part it closed earned, fees and funding included. Absent on an opening.
+     */
+    result_usd?: number;
+    /**
+     * The block that placed the order and what made it act. Absent on a liquidation.
+     */
+    rule?: PulsightInternalCoreUsecasesBacktestOrderRule;
+    /**
+     * The part of the position it closed, from 0 to 1.
+     */
+    share?: number;
+    /**
+     * The side of the position, `long` or `short`.
+     */
+    side?: PulsightInternalCoreDomainStrategyPerpSide;
+    signature?: string;
+    /**
+     * The size of the order, in units of the market's asset.
+     */
+    size?: number;
+    /**
+     * The trader it follows, and the transaction it follows.
+     */
+    trader?: string;
+    /**
+     * When it was filled, in epoch seconds.
+     */
+    ts?: number;
+    /**
+     * The size of the order in dollars.
+     */
+    usd?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestPerpRows = {
+    alerts?: Array<PulsightInternalCoreUsecasesBacktestPerpAlert>;
+    declines?: Array<PulsightInternalCoreUsecasesBacktestPerpDecline>;
+    orders?: Array<PulsightInternalCoreUsecasesBacktestPerpOrder>;
+    /**
+     * True when the run did more than these lists keep: 20,000 orders, 5,000 refusals and 1,000
+     * alerts at most, the oldest ones.
+     */
+    truncated?: boolean;
+};
+
+export type PulsightInternalCoreUsecasesBacktestPerpSummary = {
+    alerts?: number;
+    /**
+     * What the run was worth over time: about 500 points, each an epoch second and dollars. A list
+     * of runs leaves it out.
+     */
+    curve?: Array<Array<number>>;
+    /**
+     * The orders a limit refused.
+     */
+    declined?: number;
+    /**
+     * What the balance and the open positions are worth at the end.
+     */
+    ending_usd?: number;
+    fees_usd?: number;
+    /**
+     * The funding received. Negative when it was paid.
+     */
+    funding_usd?: number;
+    liquidated?: number;
+    lost?: number;
+    max_drawdown_pct?: number;
+    /**
+     * The largest fall from a high, in dollars and in percent.
+     */
+    max_drawdown_usd?: number;
+    /**
+     * The positions still open at the end.
+     */
+    open?: Array<PulsightInternalCoreUsecasesBacktestPerpOpenPosition>;
+    /**
+     * The positions closed, and how they ended.
+     */
+    positions?: number;
+    /**
+     * The result in percent of the starting balance.
+     */
+    result_pct?: number;
+    result_usd?: number;
+    /**
+     * What the simulation leaves out, in plain sentences. A list of runs leaves it out.
+     */
+    simulation_assumptions?: Array<string>;
+    starting_usd?: number;
+    volume_usd?: number;
+    /**
+     * What to know about this run's data, such as a market whose prices start later than the period.
+     */
+    warnings?: Array<string>;
+    won?: number;
 };
 
 export type PulsightInternalCoreUsecasesBacktestPreviewMarker = {
@@ -5506,6 +5944,94 @@ export type PulsightInternalCoreUsecasesBacktestPreviewSkip = {
     ts?: number;
 };
 
+export type PulsightInternalCoreUsecasesBacktestRuleCause = {
+    /**
+     * The id of the condition, in the same graph.
+     */
+    node?: string;
+    /**
+     * What the condition read at that moment. Absent when it reads no number.
+     */
+    read?: PulsightInternalCoreUsecasesBacktestRuleReading;
+    /**
+     * The trader who acted. Present when the condition follows several traders.
+     */
+    trader?: string;
+};
+
+export type PulsightInternalCoreUsecasesBacktestRuleReading = {
+    /**
+     * The unit of the value, such as `sol`, `percent`, `gain`, `count` or `seconds`.
+     */
+    unit?: string;
+    value?: number;
+};
+
+export type PulsightInternalCoreUsecasesBacktestRunCurrency = 'SOL' | 'USD';
+
+export type PulsightInternalCoreUsecasesBacktestRunOverview = {
+    created_at?: string;
+    /**
+     * `SOL`, or `USD` on perpetual markets. The amounts below are in it.
+     */
+    currency?: PulsightInternalCoreUsecasesBacktestRunCurrency;
+    /**
+     * Why the run failed. Absent when it did not.
+     */
+    error?: string;
+    finished_at?: string;
+    id?: string;
+    /**
+     * The perpetual markets it played. Absent on tokens.
+     */
+    markets?: Array<string>;
+    /**
+     * The token of a run on a single one.
+     */
+    mint?: string;
+    progress_pct?: number;
+    /**
+     * What the run gave. Absent until it is done.
+     */
+    result?: PulsightInternalCoreUsecasesBacktestRunResult;
+    starting_balance?: number;
+    status?: PulsightInternalCoreUsecasesBacktestBacktestStatus;
+    strategy_id?: string;
+    /**
+     * The name the strategy has now.
+     */
+    strategy_name?: string;
+    /**
+     * The start of the period it played.
+     */
+    time_from?: string;
+    time_to?: string;
+    timeframe?: PulsightInternalCoreDomainAggregatorTimeframe;
+};
+
+export type PulsightInternalCoreUsecasesBacktestRunResult = {
+    /**
+     * What the run was worth over its period: 60 values at regular times. Absent when it did not trade.
+     */
+    curve?: Array<number>;
+    losses?: number;
+    /**
+     * The largest fall from a high.
+     */
+    max_drawdown?: number;
+    pnl?: number;
+    roi_pct?: number;
+    /**
+     * How many tokens it traded. Absent on perpetual markets.
+     */
+    tokens_traded?: number;
+    /**
+     * Every fill, buys included. On perpetual markets, the positions it closed.
+     */
+    trades?: number;
+    wins?: number;
+};
+
 export type PulsightInternalCoreUsecasesBacktestSide = 'buy' | 'sell';
 
 export type PulsightInternalCoreUsecasesBacktestTargetMintComparison = {
@@ -5528,7 +6054,13 @@ export type PulsightInternalCoreUsecasesBacktestTargetMintComparison = {
 };
 
 export type PulsightInternalCoreUsecasesBacktestTimeRange = {
+    /**
+     * First moment of the run.
+     */
     from?: string;
+    /**
+     * End of the run, not included. A moment to come is read as now.
+     */
     to?: string;
 };
 
@@ -6144,6 +6676,60 @@ export type GetBacktestsLimitsResponses = {
 
 export type GetBacktestsLimitsResponse = GetBacktestsLimitsResponses[keyof GetBacktestsLimitsResponses];
 
+export type GetBacktestsOverviewData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Keeps the backtests of one strategy
+         */
+        strategy_id?: string;
+        /**
+         * Keeps the backtests of the strategies whose name holds this text
+         */
+        name?: string;
+        /**
+         * Keeps the backtests that made money, lost some, are still running or failed
+         */
+        outcome?: 'gain' | 'loss' | 'running' | 'failed';
+        /**
+         * The best and the worst come by result in percent
+         */
+        sort?: 'latest' | 'best' | 'worst';
+        /**
+         * Page size (default 50, max 200)
+         */
+        limit?: number;
+        /**
+         * Page offset (default 0)
+         */
+        offset?: number;
+    };
+    url: '/api/backtests/overview';
+};
+
+export type GetBacktestsOverviewErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Unauthorized
+     */
+    401: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetBacktestsOverviewError = GetBacktestsOverviewErrors[keyof GetBacktestsOverviewErrors];
+
+export type GetBacktestsOverviewResponses = {
+    /**
+     * OK
+     */
+    200: Array<PulsightInternalCoreUsecasesBacktestRunOverview>;
+};
+
+export type GetBacktestsOverviewResponse = GetBacktestsOverviewResponses[keyof GetBacktestsOverviewResponses];
+
 export type PostBacktestsPickTokensData = {
     /**
      * The strategy, as `def` or `strategy_id`, and the window. The tokens returned are those that match at the end of it
@@ -6320,6 +6906,40 @@ export type GetBacktestsByIdDeclinesResponses = {
 };
 
 export type GetBacktestsByIdDeclinesResponse = GetBacktestsByIdDeclinesResponses[keyof GetBacktestsByIdDeclinesResponses];
+
+export type GetBacktestsByIdPerpsData = {
+    body?: never;
+    path: {
+        /**
+         * Backtest ID
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/backtests/{id}/perps';
+};
+
+export type GetBacktestsByIdPerpsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Not Found
+     */
+    404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetBacktestsByIdPerpsError = GetBacktestsByIdPerpsErrors[keyof GetBacktestsByIdPerpsErrors];
+
+export type GetBacktestsByIdPerpsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreUsecasesBacktestPerpRows;
+};
+
+export type GetBacktestsByIdPerpsResponse = GetBacktestsByIdPerpsResponses[keyof GetBacktestsByIdPerpsResponses];
 
 export type GetBacktestsByIdTradesData = {
     body?: never;
@@ -7009,9 +7629,13 @@ export type GetMintsByPubkeyActivityData = {
          */
         to: number;
         /**
-         * Opt-in parts, comma-separated: tips, traders, trader_base, launch
+         * Opt-in parts, comma-separated: tips, traders, trader_base, launch, volumes, buyers, sellers
          */
         fields?: string;
+        /**
+         * Wallets whose trades get points of their own, comma-separated, at most 200
+         */
+        apart?: string;
     };
     url: '/api/mints/{pubkey}/activity';
 };
@@ -9693,6 +10317,10 @@ export type PostStrategiesErrors = {
      * Too Many Requests
      */
     429: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
 
 export type PostStrategiesError = PostStrategiesErrors[keyof PostStrategiesErrors];
@@ -9810,6 +10438,10 @@ export type PostStrategiesValidateErrors = {
      * Bad Request
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
 
 export type PostStrategiesValidateError = PostStrategiesValidateErrors[keyof PostStrategiesValidateErrors];
@@ -9949,6 +10581,10 @@ export type PutStrategiesByIdErrors = {
      * Not Found
      */
     404: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
 };
 
 export type PutStrategiesByIdError = PutStrategiesByIdErrors[keyof PutStrategiesByIdErrors];
