@@ -154,10 +154,16 @@ export type InternalAdaptersPrimaryHttpHandlerPaginatedCreditLedger = {
 
 export type InternalAdaptersPrimaryHttpHandlerSimulationAssumptionsResponse = {
     /**
-     * The same for a backtest on perpetual markets, as in its
+     * The same for a backtest on the perpetual markets of Phoenix, as in its
      * `perp_summary.simulation_assumptions`.
      */
     perp_simulation_assumptions?: Array<string>;
+    /**
+     * The same for each venue of perpetual markets, such as `jupiter`.
+     */
+    perp_simulation_assumptions_by_venue?: {
+        [key: string]: Array<string>;
+    };
     /**
      * What a backtest leaves out, in plain sentences. It is the same list as in each run's
      * `summary.simulation_assumptions`.
@@ -3445,6 +3451,15 @@ export type PulsightInternalCoreDomainPerpsMarket = {
      * trades the market most.
      */
     price_venue?: PulsightInternalCoreDomainPerpsVenue;
+    /**
+     * The rates of the last hour on the venue that lists the market. Null when several
+     * venues are added up.
+     */
+    rates?: PulsightInternalCoreDomainPerpsRates | null;
+    /**
+     * When the market takes orders again. Null while a venue takes them.
+     */
+    reopens_at?: string | null;
     side?: PulsightInternalCoreDomainPerpsSideShare;
     symbol?: string;
     traders_24h?: number;
@@ -3483,6 +3498,15 @@ export type PulsightInternalCoreDomainPerpsMarketDetail = {
      * trades the market most.
      */
     price_venue?: PulsightInternalCoreDomainPerpsVenue;
+    /**
+     * The rates of the last hour on the venue that lists the market. Null when several
+     * venues are added up.
+     */
+    rates?: PulsightInternalCoreDomainPerpsRates | null;
+    /**
+     * When the market takes orders again. Null while a venue takes them.
+     */
+    reopens_at?: string | null;
     side?: PulsightInternalCoreDomainPerpsSideShare;
     symbol?: string;
     traders_24h?: number;
@@ -3932,6 +3956,29 @@ export type PulsightInternalCoreDomainPerpsTradePage = {
     next_before?: number | null;
 };
 
+export type PulsightInternalCoreDomainPerpsTradedMarket = {
+    class?: PulsightInternalCoreDomainPerpsClass;
+    closed?: number;
+    market?: string;
+    name?: string;
+    net?: PulsightInternalCoreDomainPerpsMoney;
+    /**
+     * Positions the wallets have open on it now.
+     */
+    open?: number;
+    /**
+     * The wallets that traded it over the period or hold it now, the largest volume first.
+     */
+    traders?: Array<string>;
+    venue?: PulsightInternalCoreDomainPerpsVenue;
+    volume?: PulsightInternalCoreDomainPerpsMoney;
+};
+
+export type PulsightInternalCoreDomainPerpsTradedMarkets = {
+    items?: Array<PulsightInternalCoreDomainPerpsTradedMarket>;
+    period?: PulsightInternalCoreDomainPerpsPeriod;
+};
+
 export type PulsightInternalCoreDomainPerpsTraderMarkets = {
     /**
      * The position closed over the period with the highest net result in dollars, and in
@@ -4188,6 +4235,16 @@ export type PulsightInternalCoreDomainStrategyNodeKind = {
 };
 
 export type PulsightInternalCoreDomainStrategyPerpSide = 'long' | 'short' | 'theirs';
+
+export type PulsightInternalCoreDomainStrategyPerpVenue = 'phoenix' | 'jupiter' | 'gmtrade';
+
+export type PulsightInternalCoreDomainStrategyPerpVenueMarket = {
+    /**
+     * The symbol, such as `SOL`.
+     */
+    market?: string;
+    venue?: PulsightInternalCoreDomainStrategyPerpVenue;
+};
 
 export type PulsightInternalCoreDomainStrategyRecord = {
     created_at?: string;
@@ -4536,6 +4593,26 @@ export type PulsightInternalCoreDomainTraderTrader = {
      * Activity
      */
     last_active_timestamp?: number;
+    /**
+     * The sells of the last day that lost money in SOL.
+     */
+    losing_sells_1d?: number;
+    losing_sells_1d_usd?: number;
+    /**
+     * The sells of the last 30 days that lost money in SOL.
+     */
+    losing_sells_30d?: number;
+    losing_sells_30d_usd?: number;
+    /**
+     * The sells of the last 7 days that lost money in SOL.
+     */
+    losing_sells_7d?: number;
+    losing_sells_7d_usd?: number;
+    /**
+     * Every sell that lost money in SOL.
+     */
+    losing_sells_all?: number;
+    losing_sells_all_usd?: number;
     median_buy_count_per_token?: number;
     median_first_buy_reactivity?: number;
     median_holding_time?: number;
@@ -4671,6 +4748,26 @@ export type PulsightInternalCoreDomainTraderTrader = {
     tx_fees_7d_usd?: number;
     updated_at?: string;
     wallet_address?: string;
+    /**
+     * The sells of the last day that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_1d?: number;
+    winning_sells_1d_usd?: number;
+    /**
+     * The sells of the last 30 days that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_30d?: number;
+    winning_sells_30d_usd?: number;
+    /**
+     * The sells of the last 7 days that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_7d?: number;
+    winning_sells_7d_usd?: number;
+    /**
+     * Every sell that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_all?: number;
+    winning_sells_all_usd?: number;
     winrate_1d?: number;
     winrate_1d_usd?: number;
     winrate_30d?: number;
@@ -5090,9 +5187,9 @@ export type PulsightInternalCoreUsecasesBacktestBacktestDecline = {
 
 export type PulsightInternalCoreUsecasesBacktestBacktestEstimate = {
     /**
-     * What the run should cost, in api credits: 10 per token and day, 20 below a one-minute
-     * timeframe, doubled when each pool is simulated, and doubled again when the strategy uses an
-     * `any_trade` block. At least 100, and never more than `credits_hold`.
+     * What the run should cost, in api credits: 10 per token or perpetual market and day, 20 below
+     * a one-minute timeframe, doubled when each pool is simulated, and doubled again when the
+     * strategy uses an `any_trade` block. At least 100, and never more than `credits_hold`.
      */
     credits?: number;
     /**
@@ -5101,8 +5198,8 @@ export type PulsightInternalCoreUsecasesBacktestBacktestEstimate = {
      */
     credits_hold?: number;
     /**
-     * The size of the run in ticks: the candles in the window, times its tokens, times their pools
-     * when each is simulated.
+     * The size of the run in ticks: the candles in the window, times its tokens or perpetual
+     * markets, times the pools of a token when each is simulated.
      */
     estimated_ticks?: number;
     /**
@@ -5115,11 +5212,12 @@ export type PulsightInternalCoreUsecasesBacktestBacktestEstimate = {
     max_window_secs?: number;
     /**
      * How many tokens the run would have: the ones you listed, or those the strategy's own
-     * selection finds over the window.
+     * selection finds over the window. On perpetual markets, how many markets: the ones it picks,
+     * or those its traders trade over the window.
      */
     mints_count?: number;
     /**
-     * What to know about the tokens found, such as a selection that stopped at its limit.
+     * What to know about the tokens or markets found, such as a selection that stopped at its limit.
      */
     warnings?: Array<string>;
     /**
@@ -5714,6 +5812,10 @@ export type PulsightInternalCoreUsecasesBacktestPerpAlert = {
     rule?: PulsightInternalCoreUsecasesBacktestOrderRule;
     text?: string;
     ts?: number;
+    /**
+     * The exchange of the market.
+     */
+    venue?: PulsightInternalCoreDomainStrategyPerpVenue;
 };
 
 export type PulsightInternalCoreUsecasesBacktestPerpDecline = {
@@ -5733,9 +5835,13 @@ export type PulsightInternalCoreUsecasesBacktestPerpDecline = {
     signature?: string;
     trader?: string;
     ts?: number;
+    /**
+     * The exchange of the market.
+     */
+    venue?: PulsightInternalCoreDomainStrategyPerpVenue;
 };
 
-export type PulsightInternalCoreUsecasesBacktestPerpDeclineReason = 'cooldown' | 'unpriced' | 'zero_size' | 'max_positions' | 'daily_loss' | 'other_side' | 'opens_per_position' | 'opens_per_hour' | 'margin_cap' | 'not_enough_margin' | 'over_leverage' | 'thin_book' | 'price_limit' | 'nothing_to_close';
+export type PulsightInternalCoreUsecasesBacktestPerpDeclineReason = 'cooldown' | 'unpriced' | 'zero_size' | 'max_positions' | 'daily_loss' | 'other_side' | 'opens_per_position' | 'opens_per_hour' | 'margin_cap' | 'not_enough_margin' | 'over_leverage' | 'margin_too_small' | 'thin_book' | 'pool_is_full' | 'price_limit' | 'nothing_to_close';
 
 export type PulsightInternalCoreUsecasesBacktestPerpHeld = {
     entry_price?: number;
@@ -5772,6 +5878,10 @@ export type PulsightInternalCoreUsecasesBacktestPerpOpenPosition = {
     result_usd?: number;
     side?: PulsightInternalCoreDomainStrategyPerpSide;
     size?: number;
+    /**
+     * The exchange of the market.
+     */
+    venue?: PulsightInternalCoreDomainStrategyPerpVenue;
 };
 
 export type PulsightInternalCoreUsecasesBacktestPerpOrder = {
@@ -5840,6 +5950,10 @@ export type PulsightInternalCoreUsecasesBacktestPerpOrder = {
      * The size of the order in dollars.
      */
     usd?: number;
+    /**
+     * The exchange of the market.
+     */
+    venue?: PulsightInternalCoreDomainStrategyPerpVenue;
 };
 
 export type PulsightInternalCoreUsecasesBacktestPerpRows = {
@@ -5875,6 +5989,10 @@ export type PulsightInternalCoreUsecasesBacktestPerpSummary = {
     funding_usd?: number;
     liquidated?: number;
     lost?: number;
+    /**
+     * The markets it traded: the ones you picked, or the ones your traders traded in the period.
+     */
+    markets?: Array<PulsightInternalCoreDomainStrategyPerpVenueMarket>;
     max_drawdown_pct?: number;
     /**
      * The largest fall from a high, in dollars and in percent.
@@ -5982,7 +6100,7 @@ export type PulsightInternalCoreUsecasesBacktestRunOverview = {
     finished_at?: string;
     id?: string;
     /**
-     * The perpetual markets it played. Absent on tokens.
+     * The perpetual markets it played, each named once whatever its exchanges. Absent on tokens.
      */
     markets?: Array<string>;
     /**
@@ -6284,6 +6402,26 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     landed_txs_7d?: number;
     landed_txs_all?: number;
     last_active_timestamp?: number;
+    /**
+     * The sells of the last day that lost money in SOL.
+     */
+    losing_sells_1d?: number;
+    losing_sells_1d_usd?: number;
+    /**
+     * The sells of the last 30 days that lost money in SOL.
+     */
+    losing_sells_30d?: number;
+    losing_sells_30d_usd?: number;
+    /**
+     * The sells of the last 7 days that lost money in SOL.
+     */
+    losing_sells_7d?: number;
+    losing_sells_7d_usd?: number;
+    /**
+     * Every sell that lost money in SOL.
+     */
+    losing_sells_all?: number;
+    losing_sells_all_usd?: number;
     median_buy_count_per_token?: number;
     /**
      * The median price move of the wallet's buys over the last 30 days, in percent.
@@ -6463,6 +6601,26 @@ export type PulsightInternalCoreUsecasesTraderTraderListItem = {
     tx_fees_7d_usd?: number;
     updated_at?: string;
     wallet_address?: string;
+    /**
+     * The sells of the last day that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_1d?: number;
+    winning_sells_1d_usd?: number;
+    /**
+     * The sells of the last 30 days that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_30d?: number;
+    winning_sells_30d_usd?: number;
+    /**
+     * The sells of the last 7 days that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_7d?: number;
+    winning_sells_7d_usd?: number;
+    /**
+     * Every sell that made a profit in SOL. The `_usd` fields count them in USD.
+     */
+    winning_sells_all?: number;
+    winning_sells_all_usd?: number;
     winrate_1d?: number;
     winrate_1d_usd?: number;
     winrate_30d?: number;
@@ -7455,6 +7613,10 @@ export type GetMintsData = {
          * The start of a token's address, a part of its name or symbol, or a pool address, which lists that pool's tokens first with `matched_pool`. It also lifts the default liquidity floor
          */
         search?: string;
+        /**
+         * Only these tokens, at most 100 (repeatable or comma-separated). It also lifts the default liquidity floor, and a token that did not trade in the last 24 hours is left out
+         */
+        mint?: Array<string>;
         /**
          * trades, traders, recent, volume, buys, sells, net_buy, price_change, liquidity_usdc, age (newest first) or organic (number of organic traders)
          */
@@ -9322,6 +9484,44 @@ export type GetPerpsPositioningResponses = {
 
 export type GetPerpsPositioningResponse = GetPerpsPositioningResponses[keyof GetPerpsPositioningResponses];
 
+export type GetPerpsTradedMarketsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The wallets, at most 100 (repeatable or comma-separated)
+         */
+        trader: Array<string>;
+        /**
+         * Period
+         */
+        period?: '1d' | '7d' | '30d' | 'all';
+    };
+    url: '/api/perps/traded-markets';
+};
+
+export type GetPerpsTradedMarketsErrors = {
+    /**
+     * Bad Request
+     */
+    400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+    /**
+     * Internal Server Error
+     */
+    500: InternalAdaptersPrimaryHttpHandlerErrorResponse;
+};
+
+export type GetPerpsTradedMarketsError = GetPerpsTradedMarketsErrors[keyof GetPerpsTradedMarketsErrors];
+
+export type GetPerpsTradedMarketsResponses = {
+    /**
+     * OK
+     */
+    200: PulsightInternalCoreDomainPerpsTradedMarkets;
+};
+
+export type GetPerpsTradedMarketsResponse = GetPerpsTradedMarketsResponses[keyof GetPerpsTradedMarketsResponses];
+
 export type GetPerpsTradersData = {
     body?: never;
     path?: never;
@@ -9343,13 +9543,17 @@ export type GetPerpsTradersData = {
          */
         unit?: 'usd' | 'sol';
         /**
-         * known keeps the wallets that carry a public label, all ranks everyone. When absent, known once 20 of them trade, all until then: `scope` in the answer says which. A search ignores it.
+         * known keeps the wallets that carry a public label, all ranks everyone. When absent, known once 20 of them trade, all until then: `scope` in the answer says which. A search and `trader` ignore it.
          */
         scope?: 'known' | 'all';
         /**
-         * Wallet address, or its first characters
+         * A wallet address, its first characters, or a part of a known wallet's name
          */
         search?: string;
+        /**
+         * Only these wallets, at most 100 (repeatable or comma-separated)
+         */
+        trader?: Array<string>;
         /**
          * Only traders with a position open now on this market, by its symbol (SOL)
          */
@@ -11282,13 +11486,21 @@ export type GetTradersData = {
          */
         direction?: string;
         /**
-         * The window the page is ranked over. It lists the traders with at least 10 trades in the last 30 days who traded in the window, or all of them for the lifetime. A `search`, `favorites_only` or `tracked_only` page matches wallets whatever their activity. An `f=` filter without a window reads 30 days when window=30d, and 7 days otherwise.
+         * The window the page is ranked over. It lists the traders with at least 10 trades in the last 30 days who traded in the window, or all of them for the lifetime. A `search`, `wallet`, `favorites_only` or `tracked_only` page matches wallets whatever their activity. An `f=` filter without a window reads 30 days when window=30d, and 7 days otherwise.
          */
         window?: '1d' | '7d' | '30d' | 'all';
         /**
          * Filters as `key[_window]|op|value[|value2]`, combined with AND. A key without a window reads 30 days when window=30d, and 7 days otherwise. A buy-impact key needs its window on a 1d or all page. `label|any|<category>[,<category>]` keeps the known wallets of these categories, such as kol, pumpfun or fomo, and `label|any|*` every known wallet.
          */
         f?: Array<string>;
+        /**
+         * A wallet address, its first characters, or a part of a known wallet's name
+         */
+        search?: string;
+        /**
+         * Only these wallets, at most 100 (repeatable or comma-separated)
+         */
+        wallet?: Array<string>;
         /**
          * Restrict to the caller's favorited traders (authenticated only)
          */
@@ -11315,7 +11527,7 @@ export type GetTradersData = {
 
 export type GetTradersErrors = {
     /**
-     * INVALID_INPUT: a sort_by with no figure for the window, an unknown unit, or a `ref` that is missing, not a wallet, or has fewer than 3 traits measured
+     * INVALID_INPUT: a sort_by with no figure for the window, an unknown unit, a `wallet` that is no address or more than 100 of them, or a `ref` that is missing, not a wallet, or has fewer than 3 traits measured
      */
     400: InternalAdaptersPrimaryHttpHandlerErrorResponse;
     /**
@@ -11402,7 +11614,7 @@ export type GetTradersSearchData = {
     path?: never;
     query?: {
         /**
-         * Wallet address or address prefix
+         * A wallet address, its first characters, or a part of a known wallet's name
          */
         q?: string;
         /**
